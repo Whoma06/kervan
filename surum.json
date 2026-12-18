@@ -1,18 +1,18 @@
 {
- "surum": "1.4",
- "notlar": "Başlatıcı Python'a taşındı (kervan_baslat.pyw); VBScript ve gizli PowerShell kaldırıldı, bazı antivirüslerin yanlış virüs uyarısı vermesi düzeltildi. Masaüstü kısayolları ilk açılışta kendiliğinden yenilenir.",
+ "surum": "1.5",
+ "notlar": "Guild modu: guild kadrosu artık herkese açık bir siteden (kervan.kervan.workers.dev) anlık paylaşılıyor; aynı guild'dekiler birbirinin değişikliğini birkaç saniyede görür. Oyunda olan üyeler 🟢 olarak gösterilir (giriş/çıkış anlık). Başlatıcı takılı kalan eski Kervan'ı kapatıp yeniden açar, açılamazsa sebebini gösterir.",
  "dosyalar": {
   "arayuz.html": {
    "url": "arayuz.html",
-   "sha256": "a8bcad9a62acaf68f274990ea1aa329913b05b44aa3f208c896d5d71d4b3c40c"
+   "sha256": "8cfeb7cd08d2a7b1adab031eecb5547c888c124dc6126ae6f787997ea5d03a19"
   },
   "albion_market.py": {
    "url": "albion_market.py",
-   "sha256": "8059c7e3df791a9d361ff40edc6954d53c830cf42e83fafcf85b0e10dce28981"
+   "sha256": "5ae2d4343e81893d7edd04faa27a8538e11699732d6924949c8121f1b5e657c3"
   },
   "kervan_baslat.pyw": {
    "url": "kervan_baslat.pyw",
-   "sha256": "ef7c0038756247f7337e64dd8a6195c6381947024a56bb71071ed1326f6fe220"
+   "sha256": "d6cf913898c62bff1a10e77588532ad4cc84d41a75ea429fb200c4eb3cd0a135"
   },
   "baslat.bat": {
    "url": "baslat.bat",
@@ -37,6 +37,10 @@
   "kadro_apps_script.gs": {
    "url": "kadro_apps_script.gs",
    "sha256": "b0a3582eaed28e76ec1e2a36ac55b872006eaae384a109f097a470d635eee607"
+  },
+  "guild_merkez.gs": {
+   "url": "guild_merkez.gs",
+   "sha256": "14b9bfb9a0e3f93fc614338a8a63cde5223a79d2f8720b5f9c99832d117b5004"
   }
  }
 }

@@ -153,16 +153,68 @@ def mini_main():
             return
 
 
+SRV_LOG = os.path.join(HERE, "baslatma.log")
+
+
 def start_server():
-    return run_hidden([python_exe(), os.path.join(HERE, "albion_market.py"), "--no-browser"])
+    """Programı gizli başlat; çıktısını baslatma.log'a yaz (açılmazsa sebebi orada görünür)."""
+    try:
+        out = open(SRV_LOG, "w", encoding="utf-8", errors="replace")
+    except OSError:
+        out = subprocess.DEVNULL
+    env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUNBUFFERED="1")
+    return subprocess.Popen([python_exe(), os.path.join(HERE, "albion_market.py"), "--no-browser"],
+                            cwd=HERE, creationflags=NOWIN, stdin=subprocess.DEVNULL,
+                            stdout=out, stderr=subprocess.STDOUT, env=env)
+
+
+def port_owner():
+    """8090 portunu dinleyen işlemin numarası (yoksa None)."""
+    try:
+        txt = subprocess.run(["netstat", "-ano", "-p", "TCP"], capture_output=True, text=True,
+                             creationflags=NOWIN, timeout=10).stdout
+    except Exception:
+        return None
+    for line in txt.splitlines():
+        parts = line.split()
+        if len(parts) >= 5 and parts[1].endswith(":%d" % PORT) and parts[2] in ("0.0.0.0:0", "[::]:0"):
+            try:
+                return int(parts[4])
+            except ValueError:
+                pass
+    return None
+
+
+def free_port():
+    """Port takılı kalmış eski bir Kervan'da duruyorsa (cevap vermiyorsa) onu kapat."""
+    pid = port_owner()
+    if pid and pid != os.getpid():
+        subprocess.call(["taskkill", "/pid", str(pid), "/f"], creationflags=NOWIN,
+                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        time.sleep(1)
+
+
+def last_lines(n=6):
+    try:
+        with open(SRV_LOG, encoding="utf-8", errors="replace") as f:
+            lines = [l.rstrip() for l in f if l.strip()]
+        return "\n".join(lines[-n:])
+    except OSError:
+        return ""
 
 
 def main():
     os.chdir(HERE)
     # Kervan zaten çalışıyorsa yalnızca pencereyi aç (Data Client'ı yeniden başlatma: konum kaybolur)
     if server_up():
-        open_window()
-        return
+        time.sleep(1.5)  # kapanmakta olan eski Kervan olabilir: tekrar bak
+        if server_up():
+            open_window()
+            return
+        for _ in range(10):
+            time.sleep(0.5)
+            if not server_up():
+                break
     adc = find_adc()
     if not adc:
         say("Albion Data Client bulunamadı. Önce '1 Kurulum.bat' dosyasını çalıştır.\n\n"
@@ -183,13 +235,19 @@ def main():
     # varsayılan ayarla (herkese açık sunucuya gönderen) çalışan client'ı kapat
     kill_image("albiondata-client.exe")
     time.sleep(0.8)
+    free_port()
     srv = start_server()
-    for _ in range(40):
+    for _ in range(60):
         if server_up():
             break
+        if srv.poll() is not None:
+            break
         time.sleep(0.5)
-    else:
-        say("Kervan başlatılamadı. Ayrıntılar: program\\hatalar.log")
+    if not server_up():
+        if srv.poll() is None:
+            srv.kill()
+        say("Kervan başlatılamadı.\n\n" + (last_lines() or "Ayrıntı yok.") +
+            "\n\nAyrıntılar: program\\baslatma.log")
         return
     log = os.path.join(HERE, "albiondata-client.log")
     if os.path.exists(log):

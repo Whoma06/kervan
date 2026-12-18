@@ -23,6 +23,7 @@ import sys
 import threading
 import time
 import urllib.request
+import urllib.error
 import subprocess
 import webbrowser
 from collections import deque
@@ -32,7 +33,7 @@ from urllib.parse import parse_qs, urlparse, urlencode, urljoin
 import hashlib
 import shutil
 
-KERVAN_VER = "1.4"
+KERVAN_VER = "1.5"
 
 # ---------------------------------------------------------------- ayarlar
 PORT = 8090
@@ -1019,10 +1020,13 @@ def combat_line(line, live):
     m = _RE_EVNAME.search(line)
     if not m:
         return
+    if live:
+        OYUN["son_olay"] = time.time()
     name = m.group(1)
     p = _params(line)
     if name == "opJoin":
         COMBAT["me_id"], COMBAT["me"] = p.get(0), p.get(2)
+        _ben_guncelle(p.get(2), p.get(58), p.get(79))
         return
     if name == "evNewCharacter":
         if p.get(0) and p.get(1):
@@ -1442,10 +1446,196 @@ def kadro_post(body):
         return {"ok": False, "hata": str(e)[:200]}
 
 
+# ---------------------------------------------------------------- Guild: karakter + guild oyundan, ortak guild sayfası
+BEN_PATH = os.path.join(BASE, "karakter.json")
+BEN = {"ad": None, "guild": None, "ittifak": None, "ts": 0}
+GUILD_URL_PATH = os.path.join(BASE, "guild_merkez_adresi.txt")
+GUILD_URL_DEFAULT = "https://kervan-api.kervan.workers.dev/api/guild"   # Kervan guild API'si (Cloudflare)
+
+
+def _ben_yukle():
+    try:
+        with open(BEN_PATH, encoding="utf-8") as f:
+            BEN.update(json.load(f))
+    except (OSError, ValueError):
+        pass
+
+
+def _ben_guncelle(ad, guild, ittifak):
+    if not ad:
+        return
+    yeni = {"ad": ad, "guild": guild or "", "ittifak": ittifak or "", "ts": int(time.time())}
+    degisti = (BEN.get("ad"), BEN.get("guild"), BEN.get("ittifak")) != (yeni["ad"], yeni["guild"], yeni["ittifak"])
+    BEN.update(yeni)
+    if degisti:
+        try:
+            with open(BEN_PATH, "w", encoding="utf-8") as f:
+                json.dump(BEN, f, ensure_ascii=False)
+        except OSError:
+            pass
+
+
+# ---- guild çevrimiçi durumu: oyun açık mı, guild merkezine sürekli bildir
+OYUN = {"son_olay": 0.0, "proc_gordu": False, "gonderilen": None, "gonderim": 0.0}
+NABIZ_ARALIK = 20  # oyundayken kaç saniyede bir "hâlâ oyundayım" denir
+
+
+def _oyun_proc():
+    """Albion oyunu açık mı? True/False; kontrol edilemezse None."""
+    if os.name != "nt":
+        return None
+    try:
+        out = subprocess.run(["tasklist", "/fo", "csv", "/nh"], capture_output=True, text=True,
+                             creationflags=0x08000000, timeout=10).stdout
+    except Exception:
+        return None
+    for line in out.splitlines():
+        n = line.split(",")[0].strip().strip('"').lower()
+        if (n.startswith("albion-online") or n.startswith("albiononline")) and "launcher" not in n:
+            return True
+    return False
+
+
+def oyunda_mi():
+    p = _oyun_proc()
+    if p:
+        OYUN["proc_gordu"] = True
+        return True
+    if p is False and OYUN["proc_gordu"]:
+        return False  # oyun kapandı
+    return time.time() - OYUN["son_olay"] < 120  # süreç bulunamazsa: son 2 dakikada oyun verisi geldi mi
+
+
+def _nabiz(on, timeout=8):
+    u = _guild_url()
+    if not u or not BEN.get("ad") or not BEN.get("guild"):
+        return False
+    q = _guild_ortak({"nabiz": "1", "oyunda": "1" if on else "0"})
+    req = urllib.request.Request(u + "?" + urlencode(q), headers={"User-Agent": "Kervan/" + KERVAN_VER})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return bool(json.loads(r.read().decode("utf-8")).get("ok"))
+    except Exception:
+        return False
+
+
+def nabiz_loop():
+    """Oyuna girince/çıkınca hemen, oyundayken 20 saniyede bir guild merkezine bildirir."""
+    while True:
+        try:
+            on = oyunda_mi()
+            durum = (BEN.get("ad"), on)
+            now = time.time()
+            if durum != OYUN["gonderilen"] or (on and now - OYUN["gonderim"] >= NABIZ_ARALIK):
+                if _nabiz(on):
+                    OYUN["gonderilen"], OYUN["gonderim"] = durum, now
+        except Exception as e:
+            log_error("nabiz", e)
+        time.sleep(5)
+
+
+def _guild_url():
+    """Öncelik: guild_merkez_adresi.txt (Worker: https://.../api/guild) > varsayılan."""
+    try:
+        with open(GUILD_URL_PATH, encoding="utf-8") as f:
+            u = f.read().strip()
+            if u.startswith("https://"):
+                return u
+    except OSError:
+        pass
+    return GUILD_URL_DEFAULT
+
+
+def _guild_ortak(extra):
+    d = {"ad": BEN.get("ad") or "", "guild": BEN.get("guild") or "", "ittifak": BEN.get("ittifak") or "",
+         "bolge": EXT.get("region") or "europe"}
+    d.update(extra)
+    return d
+
+
+GUILD_HATA = {"karakter": "Karakterin henüz bilinmiyor. Oyuna gir (ya da bölge değiştir), Kervan adını ve guild'ini kendisi alır.",
+              "guildyok": "Karakterin bir guild'de değil.",
+              "uyedegil": "Albion'un oyuncu servisine göre bu karakter bu guild'de görünmüyor. Guild'e yeni girdiysen servis birkaç saat sonra güncellenir.",
+              "servis": "Albion'un oyuncu servisine şu an ulaşılamadı; biraz sonra tekrar dene.",
+              "sifre": "Bu guild'in sayfası şifreli. Guild şifresini yaz.", "islem": "Bilinmeyen işlem.", "istek": "İstek okunamadı."}
+
+
+def _guild_cevap(d):
+    if not d.get("ok") and not d.get("mesaj"):
+        d["mesaj"] = GUILD_HATA.get(d.get("hata"), "Guild merkezi hata verdi: %s" % d.get("hata"))
+    d["ben"] = {k: BEN.get(k) for k in ("ad", "guild", "ittifak")}
+    return d
+
+
+def _guild_fetch(req):
+    """Merkeze istek; Google'ın HTML hata sayfasını anlaşılır mesaja çevirir."""
+    try:
+        with urllib.request.urlopen(req, timeout=25) as r:
+            txt = r.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as e:
+        txt = e.read().decode("utf-8", "replace")
+    try:
+        return json.loads(txt)
+    except ValueError:
+        if "doGet" in txt or "doPost" in txt or "işlevi bulunamadı" in txt or "function not found" in txt.lower():
+            m = ("Merkezin yayındaki sürümünde kod yok. Apps Script'te kodu kaydet (Ctrl+S), sonra "
+                 "Dağıt > Dağıtımları yönet > ✏️ > Sürüm: Yeni sürüm > Dağıt.")
+        elif "accounts.google.com" in txt or "ServiceLogin" in txt:
+            m = "Merkez giriş istiyor. Dağıtımda 'Erişimi olanlar: Herkes' seçilmeli (Google hesabı olan herkes değil)."
+        else:
+            t = re.sub(r"<[^>]+>", " ", txt)
+            m = "Merkez beklenmeyen cevap verdi: " + " ".join(t.split())[:160]
+        return {"ok": False, "hata": "merkez", "mesaj": m}
+
+
+def api_guild(qs):
+    u = _guild_url()
+    if not u:
+        return {"ok": False, "hata": "merkezyok", "ben": {k: BEN.get(k) for k in ("ad", "guild", "ittifak")},
+                "mesaj": "Guild merkezi henüz kurulmadı."}
+    if not BEN.get("ad"):
+        return _guild_cevap({"ok": False, "hata": "karakter"})
+    try:
+        q = _guild_ortak({"sifre": qs.get("sifre", [""])[0]})
+        req = urllib.request.Request(u + "?" + urlencode(q), headers={"User-Agent": "Kervan/" + KERVAN_VER})
+        return _guild_cevap(_guild_fetch(req))
+    except Exception as e:
+        return _guild_cevap({"ok": False, "hata": "baglanti", "mesaj": "Guild merkezine ulaşılamadı: %s" % str(e)[:120]})
+
+
+def guild_post(body):
+    u = _guild_url()
+    if not u:
+        return {"ok": False, "hata": "merkezyok", "mesaj": "Guild merkezi henüz kurulmadı."}
+    try:
+        b = json.loads(body.decode("utf-8") or "{}")
+        if b.get("islem") not in ("kaydet", "sil", "sifre"):
+            return _guild_cevap({"ok": False, "hata": "islem"})
+        q = _guild_ortak({k: b.get(k) for k in ("islem", "satir", "id", "sifre", "yeni") if k in b})
+        req = urllib.request.Request(u, data=json.dumps(q).encode("utf-8"), method="POST",
+                                     headers={"Content-Type": "text/plain;charset=utf-8", "User-Agent": "Kervan/" + KERVAN_VER})
+        return _guild_cevap(_guild_fetch(req))
+    except Exception as e:
+        return _guild_cevap({"ok": False, "hata": "baglanti", "mesaj": "Guild merkezine ulaşılamadı: %s" % str(e)[:120]})
+
+
+def guild_merkez_post(body):
+    b = json.loads(body.decode("utf-8") or "{}")
+    u = (b.get("url") or "").strip()
+    try:
+        if u and not u.startswith("https://"):
+            raise ValueError("Adres https:// ile başlamalı.")
+        with open(GUILD_URL_PATH, "w", encoding="utf-8") as f:
+            f.write(u)
+        return {"ok": True, "url": _guild_url()}
+    except Exception as e:
+        return {"ok": False, "mesaj": str(e)}
+
+
 # ---------------------------------------------------------------- Kervan güncellemesi (yayın adresinden, onaylı)
 UPD_PATH = os.path.join(BASE, "guncelleme_adresi.txt")
 UPD_FILES = ("arayuz.html", "albion_market.py", "kervan_baslat.pyw", "baslat.bat", "mini.bat",
-             "kisayol_olustur.bat", "veri_indir.py", "kurulum.bat", "kadro_apps_script.gs")
+             "kisayol_olustur.bat", "veri_indir.py", "kurulum.bat", "kadro_apps_script.gs", "guild_merkez.gs")
 UPD = {"ver": KERVAN_VER, "url": "", "latest": None, "notes": "", "files": {}, "err": None, "checked": 0,
        "state": "", "update": False}
 RESTART_FLAG = os.path.join(BASE, "yeniden_baslat.flag")
@@ -2106,7 +2296,8 @@ def api_status():
     return {"orders": n_orders, "items": n_items, "price_log": n_log, "histories": n_hist,
             "captures": list(CAPTURES), "raw": list(RAW_LAST), "names": len(ITEM_NAMES),
             "divisor": PRICE_DIVISOR, "db": DB_PATH, "now": int(time.time()), "bandit": BANDIT, **STATS,
-            "kervan": KERVAN_VER, "upd": {k: v for k, v in UPD.items() if k != "files"}}
+            "kervan": KERVAN_VER, "upd": {k: v for k, v in UPD.items() if k != "files"},
+            "ben": {k: BEN.get(k) for k in ("ad", "guild", "ittifak")}}
 
 
 def export_csv(qs):
@@ -2143,7 +2334,63 @@ class Server(ThreadingHTTPServer):
     daemon_threads = True
 
 
+SITE_ORIGINS_PATH = os.path.join(BASE, "site_adresi.txt")
+SITE_ORIGINS_DEFAULT = ("https://kervan.kervan.workers.dev",)   # Kervan sitesi
+LOCAL_ORIGINS = ("http://127.0.0.1:%d" % PORT, "http://localhost:%d" % PORT)
+# Siteden (başka adresten) gelen isteklerde bile yapılamayacak işler
+SITE_BLOCKED = ("/api/guncelle", "/api/guild/merkez", "/api/shutdown", "/api/settings/reset")
+
+
+def site_origins():
+    out = list(SITE_ORIGINS_DEFAULT)
+    try:
+        with open(SITE_ORIGINS_PATH, encoding="utf-8") as f:
+            out += [x.strip().rstrip("/") for x in f.read().split() if x.strip().startswith("https://")]
+    except OSError:
+        pass
+    return out
+
+
 class Handler(BaseHTTPRequestHandler):
+    def _origin_ok(self):
+        """Kendi penceremiz ya da Kervan sitesi dışındaki sayfaların Kervan'a komut göndermesini engelle."""
+        o = (self.headers.get("Origin") or "").rstrip("/")
+        if not o:
+            ref = self.headers.get("Referer") or ""
+            if not ref:
+                return "yerel"           # tarayıcı dışı (Data Client, başlatıcı) ya da adres çubuğu
+            o = "/".join(ref.split("/")[:3])
+        if o in LOCAL_ORIGINS:
+            return "yerel"
+        if o in site_origins():
+            return "site"
+        return None
+
+    def _cors(self):
+        o = (self.headers.get("Origin") or "").rstrip("/")
+        if o and o in site_origins():
+            self.send_header("Access-Control-Allow-Origin", o)
+            self.send_header("Vary", "Origin")
+            self.send_header("Access-Control-Allow-Private-Network", "true")
+
+    def do_OPTIONS(self):
+        o = (self.headers.get("Origin") or "").rstrip("/")
+        self.send_response(204 if o in site_origins() else 403)
+        if o in site_origins():
+            self._cors()
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+            self.send_header("Access-Control-Allow-Headers", "Content-Type")
+            self.send_header("Access-Control-Max-Age", "600")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def _guard(self):
+        kim = self._origin_ok()
+        if kim is None or (kim == "site" and any(self.path.startswith(x) for x in SITE_BLOCKED)):
+            self.send(403, {"ok": False, "hata": "izin", "mesaj": "Bu istek Kervan'a izinli bir sayfadan gelmiyor."})
+            return False
+        return True
+
     def log_message(self, *a):
         pass
 
@@ -2159,10 +2406,13 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header("Cache-Control", "no-store")
         for k, v in (extra or {}).items():
             self.send_header(k, v)
+        self._cors()
         self.end_headers()
         self.wfile.write(body)
 
     def do_POST(self):
+        if not self._guard():
+            return
         try:
             n = int(self.headers.get("Content-Length") or 0)
             body = self.rfile.read(n) if n else b""
@@ -2177,6 +2427,10 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200, savas_auto(body))
             if self.path.startswith("/api/kadro"):
                 return self.send(200, kadro_post(body))
+            if self.path.startswith("/api/guild/merkez"):
+                return self.send(200, guild_merkez_post(body))
+            if self.path.startswith("/api/guild"):
+                return self.send(200, guild_post(body))
             if self.path.startswith("/api/guncelle"):
                 return self.send(200, upd_post(body))
             if self.path.startswith("/api/savas/reset"):
@@ -2202,6 +2456,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         u = urlparse(self.path)
         qs = parse_qs(u.query)
+        if u.path.startswith("/api/") and not self._guard():
+            return
         try:
             if u.path.startswith("/icon/"):
                 from urllib.parse import unquote
@@ -2241,8 +2497,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200, api_est())
             if u.path == "/api/kadro":
                 return self.send(200, api_kadro(qs))
-            if u.path == "/api/kadro/kod":
-                with open(os.path.join(BASE, "kadro_apps_script.gs"), encoding="utf-8") as f:
+            if u.path == "/api/guild":
+                return self.send(200, api_guild(qs))
+            if u.path == "/api/guild/merkez":
+                return self.send(200, {"url": _guild_url()})
+            if u.path in ("/api/kadro/kod", "/api/guild/kod"):
+                with open(os.path.join(BASE, "guild_merkez.gs" if "guild" in u.path else "kadro_apps_script.gs"), encoding="utf-8") as f:
                     return self.send(200, f.read(), "text/plain; charset=utf-8")
             if u.path == "/api/guncelle":
                 return self.send(200, dict({k: v for k, v in UPD.items() if k != "files"}, n=len(UPD["files"])))
@@ -2328,9 +2588,11 @@ def main():
     threading.Thread(target=spells_background, daemon=True).start()
     threading.Thread(target=adc_update_loop, daemon=True).start()
     session_load()
+    _ben_yukle()
     threading.Thread(target=session_loop, daemon=True).start()
     _shortcut_migrate()
     threading.Thread(target=upd_loop, daemon=True).start()
+    threading.Thread(target=nabiz_loop, daemon=True).start()
     try:
         with open(os.path.join(BASE, "etkinlikler.json"), encoding="utf-8") as f:
             FESTIVALS.update(json.load(f))
@@ -2367,6 +2629,8 @@ def main():
     except KeyboardInterrupt:
         pass
     session_save()
+    if OYUN["gonderilen"] and OYUN["gonderilen"][1]:
+        _nabiz(False, timeout=3)  # Kervan kapanıyor: guild'de oyunda görünme
     # veritabanini duzgun kapat (WAL dosyasini ana dosyaya yaz)
     try:
         with db_lock:
