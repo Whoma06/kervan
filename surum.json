@@ -1,6 +1,6 @@
 {
- "surum": "1.3",
- "notlar": "Güncellemeleri kontrol et düğmesi (üstteki 🔄 ve Ayarlar > Kervan güncellemesi). Otomatik kontrol 6 saatte bir devam ediyor.",
+ "surum": "1.4",
+ "notlar": "Başlatıcı Python'a taşındı (kervan_baslat.pyw); VBScript ve gizli PowerShell kaldırıldı, bazı antivirüslerin yanlış virüs uyarısı vermesi düzeltildi. Masaüstü kısayolları ilk açılışta kendiliğinden yenilenir.",
  "dosyalar": {
   "arayuz.html": {
    "url": "arayuz.html",
@@ -8,31 +8,23 @@
   },
   "albion_market.py": {
    "url": "albion_market.py",
-   "sha256": "3fd9e6de12ecebf502b653eab94422868d3a6a2ed76f2fbe0fbf59e26f186b8e"
+   "sha256": "8059c7e3df791a9d361ff40edc6954d53c830cf42e83fafcf85b0e10dce28981"
   },
-  "kervan.ps1": {
-   "url": "kervan.ps1",
-   "sha256": "437d12883743e13afe3496f57e5a12119514827d0fbd64b3eb8f2e1ed541d107"
-  },
-  "kervan.vbs": {
-   "url": "kervan.vbs",
-   "sha256": "ebc11dace885c96c1ea323c17ad0d3e184b196cfcb89d600bb136c3a17fddbec"
-  },
-  "mini.ps1": {
-   "url": "mini.ps1",
-   "sha256": "e8036b5d10f2d1fb6959a66502ffe768bbeadba2de0724ed4e0f7dd9f8aa4013"
+  "kervan_baslat.pyw": {
+   "url": "kervan_baslat.pyw",
+   "sha256": "ef7c0038756247f7337e64dd8a6195c6381947024a56bb71071ed1326f6fe220"
   },
   "baslat.bat": {
    "url": "baslat.bat",
-   "sha256": "cec048534e9b27a35612ab477876c990f320eedcd539b6432583975aa9ac65f1"
+   "sha256": "30a9b3793fd40cd70c28362437dca27d764e690336ad65b3a12f5ff93b1e2ccf"
   },
   "mini.bat": {
    "url": "mini.bat",
-   "sha256": "1bb8a277b1b7657e110d803273e2400280177c5cb633bc448778dfa5b0a9e743"
+   "sha256": "8c4293a16e434389ef49906664fa55f3c0b53d38bb94f1e2d6f16d726c5cc5b4"
   },
   "kisayol_olustur.bat": {
    "url": "kisayol_olustur.bat",
-   "sha256": "bdf082d9af0bfa84fe959256abed6444583f53ab32d53f458e37515b5608555f"
+   "sha256": "d74be017cd1a8766c43c1f32609c45b1a583aa47cba01b30541d24c5ab738bfe"
   },
   "veri_indir.py": {
    "url": "veri_indir.py",

@@ -32,7 +32,7 @@ from urllib.parse import parse_qs, urlparse, urlencode, urljoin
 import hashlib
 import shutil
 
-KERVAN_VER = "1.3"
+KERVAN_VER = "1.4"
 
 # ---------------------------------------------------------------- ayarlar
 PORT = 8090
@@ -1332,6 +1332,21 @@ def session_load(max_age=3 * 3600):
         log_error("oturum-yukle", e)
 
 
+def _shortcut_migrate():
+    """Eski (VBScript/PowerShell) başlatıcıdan yeni Python başlatıcıya geçişte masaüstü kısayollarını bir kez yenile."""
+    try:
+        mark = os.path.join(BASE, "simge_ayarli4.txt")
+        bat = os.path.join(BASE, "kisayol_olustur.bat")
+        if os.name == "nt" and not os.path.exists(mark) and os.path.exists(bat) and \
+                os.path.exists(os.path.join(BASE, "kervan_baslat.pyw")):
+            subprocess.call(["cmd", "/c", bat], cwd=BASE, creationflags=0x08000000,
+                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
+            with open(mark, "w") as f:
+                f.write("ok")
+    except Exception as e:
+        log_error("kisayol", e)
+
+
 def session_loop():
     while True:
         time.sleep(30)
@@ -1429,7 +1444,7 @@ def kadro_post(body):
 
 # ---------------------------------------------------------------- Kervan güncellemesi (yayın adresinden, onaylı)
 UPD_PATH = os.path.join(BASE, "guncelleme_adresi.txt")
-UPD_FILES = ("arayuz.html", "albion_market.py", "kervan.ps1", "kervan.vbs", "mini.ps1", "baslat.bat", "mini.bat",
+UPD_FILES = ("arayuz.html", "albion_market.py", "kervan_baslat.pyw", "baslat.bat", "mini.bat",
              "kisayol_olustur.bat", "veri_indir.py", "kurulum.bat", "kadro_apps_script.gs")
 UPD = {"ver": KERVAN_VER, "url": "", "latest": None, "notes": "", "files": {}, "err": None, "checked": 0,
        "state": "", "update": False}
@@ -2314,6 +2329,7 @@ def main():
     threading.Thread(target=adc_update_loop, daemon=True).start()
     session_load()
     threading.Thread(target=session_loop, daemon=True).start()
+    _shortcut_migrate()
     threading.Thread(target=upd_loop, daemon=True).start()
     try:
         with open(os.path.join(BASE, "etkinlikler.json"), encoding="utf-8") as f:
