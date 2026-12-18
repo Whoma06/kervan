@@ -1,14 +1,14 @@
 {
- "surum": "1.2",
- "notlar": "Kervan 1.2: Kişisel/Guild modları, Kadro (ortak build ve rol listesi), gelişmiş DPS meter (skill kullanımı, ölüm özeti, rekorlar), otomatik güncelleme.",
+ "surum": "1.3",
+ "notlar": "Güncellemeleri kontrol et düğmesi (üstteki 🔄 ve Ayarlar > Kervan güncellemesi). Otomatik kontrol 6 saatte bir devam ediyor.",
  "dosyalar": {
   "arayuz.html": {
    "url": "arayuz.html",
-   "sha256": "39ae099bba66ad54222b60a26e8fa34c97c45b2a603425c2b09965b8970bd2da"
+   "sha256": "a8bcad9a62acaf68f274990ea1aa329913b05b44aa3f208c896d5d71d4b3c40c"
   },
   "albion_market.py": {
    "url": "albion_market.py",
-   "sha256": "d875a173e5612073120648134a49451b93aca233c1291fbd7a31a951ed72a37e"
+   "sha256": "3fd9e6de12ecebf502b653eab94422868d3a6a2ed76f2fbe0fbf59e26f186b8e"
   },
   "kervan.ps1": {
    "url": "kervan.ps1",

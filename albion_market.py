@@ -32,7 +32,7 @@ from urllib.parse import parse_qs, urlparse, urlencode, urljoin
 import hashlib
 import shutil
 
-KERVAN_VER = "1.2"
+KERVAN_VER = "1.3"
 
 # ---------------------------------------------------------------- ayarlar
 PORT = 8090
