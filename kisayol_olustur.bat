@@ -1,0 +1,3 @@
+@echo off
+rem Masaustune "Kervan" ve "Kervan Mini" kisayollarini olusturur (hic pencere acmadan baslar)
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$d=[Environment]::GetFolderPath('Desktop'); $ws=New-Object -ComObject WScript.Shell; $w=Join-Path $env:SystemRoot 'System32\wscript.exe'; $s=$ws.CreateShortcut((Join-Path $d 'Kervan.lnk')); $s.TargetPath=$w; $s.Arguments='\"%~dp0kervan.vbs\" kervan.ps1'; $s.WorkingDirectory='%~dp0'; $s.IconLocation='%~dp0kervan.ico,0'; $s.Save(); $m=$ws.CreateShortcut((Join-Path $d 'Kervan Mini.lnk')); $m.TargetPath=$w; $m.Arguments='\"%~dp0kervan.vbs\" mini.ps1'; $m.WorkingDirectory='%~dp0'; $m.IconLocation='%~dp0kervan_mini.ico,0'; $m.Save()"

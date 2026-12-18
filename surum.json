@@ -1,0 +1,50 @@
+{
+ "surum": "1.2",
+ "notlar": "Kervan 1.2: Kişisel/Guild modları, Kadro (ortak build ve rol listesi), gelişmiş DPS meter (skill kullanımı, ölüm özeti, rekorlar), otomatik güncelleme.",
+ "dosyalar": {
+  "arayuz.html": {
+   "url": "arayuz.html",
+   "sha256": "39ae099bba66ad54222b60a26e8fa34c97c45b2a603425c2b09965b8970bd2da"
+  },
+  "albion_market.py": {
+   "url": "albion_market.py",
+   "sha256": "d875a173e5612073120648134a49451b93aca233c1291fbd7a31a951ed72a37e"
+  },
+  "kervan.ps1": {
+   "url": "kervan.ps1",
+   "sha256": "437d12883743e13afe3496f57e5a12119514827d0fbd64b3eb8f2e1ed541d107"
+  },
+  "kervan.vbs": {
+   "url": "kervan.vbs",
+   "sha256": "ebc11dace885c96c1ea323c17ad0d3e184b196cfcb89d600bb136c3a17fddbec"
+  },
+  "mini.ps1": {
+   "url": "mini.ps1",
+   "sha256": "e8036b5d10f2d1fb6959a66502ffe768bbeadba2de0724ed4e0f7dd9f8aa4013"
+  },
+  "baslat.bat": {
+   "url": "baslat.bat",
+   "sha256": "cec048534e9b27a35612ab477876c990f320eedcd539b6432583975aa9ac65f1"
+  },
+  "mini.bat": {
+   "url": "mini.bat",
+   "sha256": "1bb8a277b1b7657e110d803273e2400280177c5cb633bc448778dfa5b0a9e743"
+  },
+  "kisayol_olustur.bat": {
+   "url": "kisayol_olustur.bat",
+   "sha256": "bdf082d9af0bfa84fe959256abed6444583f53ab32d53f458e37515b5608555f"
+  },
+  "veri_indir.py": {
+   "url": "veri_indir.py",
+   "sha256": "080636f1c99493ccdd97b688f57239c6c75da92af83034749a786e7e64f18994"
+  },
+  "kurulum.bat": {
+   "url": "kurulum.bat",
+   "sha256": "8d379b92645dfdfc13e134425c59b0339b1dc331d802b68e06c697c922b24460"
+  },
+  "kadro_apps_script.gs": {
+   "url": "kadro_apps_script.gs",
+   "sha256": "b0a3582eaed28e76ec1e2a36ac55b872006eaae384a109f097a470d635eee607"
+  }
+ }
+}

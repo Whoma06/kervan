@@ -1,0 +1,2364 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Kervan - Albion piyasa ve uretim asistani
+-------------------
+Albion Data Client'in yakaladigi market verisini SADECE bu bilgisayarda toplar,
+hepsini SQLite veritabanina kaydeder ve tarayicida karsilastirma ekrani gosterir.
+
+Calistirma:  py albion_market.py            (tarayici kendiliginden acilir)
+             py albion_market.py --no-browser
+Data Client: albiondata-client.exe -i http://127.0.0.1:8090 -p http://127.0.0.1:8090
+
+Sadece Python'un kendi kutuphanelerini kullanir, ek kurulum gerekmez.
+"""
+import csv
+import gzip
+import io
+import json
+import os
+import re
+import sqlite3
+import sys
+import threading
+import time
+import urllib.request
+import subprocess
+import webbrowser
+from collections import deque
+from datetime import datetime, timezone
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, urlparse, urlencode, urljoin
+import hashlib
+import shutil
+
+KERVAN_VER = "1.2"
+
+# ---------------------------------------------------------------- ayarlar
+PORT = 8090
+# Data Client fiyatlari oyunun ic biriminde (silver x 10000) gonderir.
+# Ekrandaki fiyatlar oyundakinin 10.000 kati ya da 10.000'de biri cikarsa bunu degistir.
+PRICE_DIVISOR = 10000
+BASE = os.path.dirname(os.path.abspath(__file__))
+DB_PATH = os.path.join(BASE, "albion_market.db")
+ITEMS_PATH = os.path.join(BASE, "items.txt")
+ITEMS_URL = "https://raw.githubusercontent.com/ao-data/ao-bin-dumps/master/formatted/items.txt"
+DUMPS = "https://raw.githubusercontent.com/ao-data/ao-bin-dumps/master/"
+ITEMDATA_URL = DUMPS + "items.json"
+ITEMDATA_PATH = os.path.join(BASE, "esya_verisi_v5.json")
+RAW_DIR = os.path.join(BASE, "oyun_verisi")
+BACKUP_DIR = os.path.join(BASE, "yedek")
+CLUSTER_CITY = {"0000": "Thetford", "1000": "Lymhurst", "2000": "Bridgewatch", "3004": "Martlock",
+                "4000": "Fort Sterling", "3003": "Caerleon", "5000": "Brecilien", "4300": "Arthur's Rest",
+                "1012": "Merlyn's Rest", "0008": "Morgana's Rest"}
+FESTIVALS = {"events": [], "ts": 0}
+BANDIT = {"time": 0, "phase": None, "ts": 0}
+EXT = {"want": set(), "last": {}, "hlast": {}, "glast": 0, "region": "europe", "enabled": True, "error": None}
+STOK_PATH = os.path.join(BASE, "stok.json")
+ITEMDATA = {"items": {}, "ready": False, "error": None}
+
+LOCATIONS = {
+    "7": "Thetford", "1002": "Lymhurst", "2004": "Bridgewatch", "3008": "Martlock",
+    "4002": "Fort Sterling", "3005": "Caerleon", "3013": "Caerleon", "3003": "Black Market",
+    "5003": "Brecilien", "301": "Thetford Portal", "1301": "Lymhurst Portal",
+    "2301": "Bridgewatch Portal", "3301": "Martlock Portal", "4301": "Fort Sterling Portal",
+    "4300": "Arthur's Rest", "1012": "Merlyn's Rest", "8": "Morgana's Rest",
+    # sehrin kendi bolgesi ve bankasi (oyun bazen marketi bu numarayla bildiriyor)
+    "0": "Thetford", "6": "Thetford", "1000": "Lymhurst", "1001": "Lymhurst",
+    "2000": "Bridgewatch", "2003": "Bridgewatch", "3004": "Martlock", "3007": "Martlock",
+    "4000": "Fort Sterling", "4001": "Fort Sterling", "3006": "Caerleon",
+    "5000": "Brecilien", "5001": "Brecilien", "5002": "Brecilien",
+}
+CITY_ORDER = ["Thetford", "Fort Sterling", "Lymhurst", "Bridgewatch", "Martlock",
+              "Caerleon", "Brecilien", "Black Market"]
+
+ITEM_NAMES = {}      # "T4_BAG" -> "Adept's Bag"
+INDEX_TO_ID = {}     # 1234 -> "T4_BAG"  (market gecmisi icin)
+
+CAPTURES = deque(maxlen=60)   # son yakalamalar
+RAW_LAST = deque(maxlen=3)    # son ham veriler (hata ayiklama)
+STATS = {"posts": 0, "unknown": 0, "errors": 0, "last_post": 0, "gold": None, "gold_ts": 0}
+
+db_lock = threading.Lock()
+SERVER = None
+conn = sqlite3.connect(DB_PATH, check_same_thread=False)
+
+
+# ---------------------------------------------------------------- veritabani
+def fix_unknown_locations():
+    """Eskiden 'Konum 3004' gibi kaydedilen sehir bolgelerini sehir adina cevir."""
+    try:
+        with db_lock:
+            for t in ("orders", "price_log", "histories", "ext_prices", "ext_hist"):
+                for (loc,) in conn.execute("SELECT DISTINCT location FROM %s WHERE location LIKE 'Konum %%'" % t).fetchall():
+                    name = loc_name(loc[6:])
+                    if not name.startswith("Konum"):
+                        conn.execute("UPDATE OR IGNORE %s SET location=? WHERE location=?" % t, (name, loc))
+                        conn.execute("DELETE FROM %s WHERE location=?" % t, (loc,))
+            conn.commit()
+    except Exception as e:
+        log_error("konum-duzelt", e)
+
+
+def init_db():
+    with db_lock:
+        conn.executescript("""
+        PRAGMA journal_mode=WAL;
+        CREATE TABLE IF NOT EXISTS orders(
+            id INTEGER PRIMARY KEY, item TEXT, quality INT, location TEXT, location_raw TEXT,
+            type TEXT, price REAL, amount INT, expires_ts INT,
+            first_seen INT, last_seen INT, gone INT DEFAULT 0);
+        CREATE INDEX IF NOT EXISTS ix_orders_grp ON orders(item, quality, location, type);
+        CREATE INDEX IF NOT EXISTS ix_orders_seen ON orders(last_seen);
+        CREATE TABLE IF NOT EXISTS price_log(
+            ts INT, item TEXT, quality INT, location TEXT, type TEXT,
+            best REAL, best_amount INT, n_orders INT);
+        CREATE INDEX IF NOT EXISTS ix_plog ON price_log(item, quality, ts);
+        CREATE TABLE IF NOT EXISTS histories(
+            item TEXT, location TEXT, quality INT, timescale INT, ts INT,
+            amount INT, silver REAL, PRIMARY KEY(item, location, quality, timescale, ts));
+        CREATE TABLE IF NOT EXISTS gold(ts INT PRIMARY KEY, price REAL);
+        CREATE TABLE IF NOT EXISTS ext_prices(
+            item TEXT, quality INT, location TEXT, sell REAL, sell_ts INT, buy REAL, buy_ts INT, fetched INT,
+            PRIMARY KEY(item, quality, location));
+        CREATE TABLE IF NOT EXISTS ext_hist(
+            item TEXT, quality INT, location TEXT, day INT, count INT, avg REAL,
+            PRIMARY KEY(item, quality, location, day));
+        CREATE TABLE IF NOT EXISTS fights(id INTEGER PRIMARY KEY AUTOINCREMENT, ts INT, name TEXT, data TEXT);
+        CREATE TABLE IF NOT EXISTS est(item TEXT PRIMARY KEY, v REAL, ts INT);
+        CREATE TABLE IF NOT EXISTS sessions(id INTEGER PRIMARY KEY AUTOINCREMENT, start INT, end INT, note TEXT);
+        CREATE TABLE IF NOT EXISTS ledger(
+            id INTEGER PRIMARY KEY AUTOINCREMENT, mail_id INT UNIQUE, ts INT, kind TEXT,
+            item TEXT, quality INT, location TEXT, amount INT, price REAL, note TEXT);
+        """)
+        conn.commit()
+
+
+# ---------------------------------------------------------------- yardimcilar
+def low(d):
+    return {str(k).lower(): v for k, v in d.items()} if isinstance(d, dict) else {}
+
+
+def to_int(v, default=0):
+    try:
+        return int(v)
+    except (TypeError, ValueError):
+        try:
+            return int(float(v))
+        except (TypeError, ValueError):
+            return default
+
+
+def loc_name(raw):
+    s = str(raw).strip() if raw is not None else ""
+    if not s or s.lower() == "none":
+        return "?"
+    base, suffix = (s.split("-", 1) + [""])[:2] if "-" in s else (s, "")
+    key = base.lstrip("0") or "0"
+    name = LOCATIONS.get(key)
+    if name is None and s.startswith("@"):
+        kind = s.strip("@").split("@")[0].upper()
+        return {"ISLAND": "Ada", "HIDEOUT": "Sığınak (hideout)", "MISTS": "Mists", "MISTSDUNGEON": "Mists",
+                "PLAYERISLAND": "Ada", "GUILDISLAND": "Lonca adası"}.get(kind, kind.title())
+    if name is None:
+        return "Konum " + s
+    return name + (" (" + suffix + ")" if suffix else "")
+
+
+def parse_expires(v):
+    if not v:
+        return 0
+    s = str(v).strip().replace("Z", "+00:00")
+    s = re.sub(r"(\.\d{6})\d+", r"\1", s)
+    try:
+        dt = datetime.fromisoformat(s)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return int(dt.timestamp())
+    except ValueError:
+        return 0
+
+
+def ticks_to_unix(t):
+    t = to_int(t)
+    if t > 10**15:  # C# ticks
+        return (t - 621355968000000000) // 10000000
+    return t
+
+
+def display_name(item):
+    m = re.match(r"T(\d)_", item)
+    ench = item.split("@", 1)[1] if "@" in item else "0"
+    name = ITEM_NAMES.get(item) or ITEM_NAMES.get(item.split("@")[0]) or item
+    return ("T%s.%s %s" % (m.group(1), ench, name)) if m else name
+
+
+def load_items():
+    if not os.path.exists(ITEMS_PATH):
+        return 0
+    names, idx = {}, {}
+    rx = re.compile(r"^\s*(\d+):\s*(\S+)\s*(?::\s*(.*?))?\s*$")
+    with open(ITEMS_PATH, encoding="utf-8", errors="replace") as f:
+        for line in f:
+            m = rx.match(line)
+            if not m:
+                continue
+            i, iid, nm = int(m.group(1)), m.group(2), (m.group(3) or "").strip()
+            idx[i] = iid
+            if nm:
+                names[iid] = nm
+    ITEM_NAMES.clear(); ITEM_NAMES.update(names)
+    INDEX_TO_ID.clear(); INDEX_TO_ID.update(idx)
+    return len(names)
+
+
+def items_background():
+    if not os.path.exists(ITEMS_PATH):
+        try:
+            print("Esya isim listesi indiriliyor (bir kerelik)...")
+            with urllib.request.urlopen(ITEMS_URL, timeout=30) as r:
+                data = r.read()
+            with open(ITEMS_PATH, "wb") as f:
+                f.write(data)
+        except Exception as e:  # internet yoksa sadece kodlar gorunur
+            print("Esya isimleri indirilemedi (%s). Esyalar kod olarak gorunecek." % e)
+            return
+    n = load_items()
+    print("Esya isimleri yuklendi: %d" % n)
+
+
+# ---------------------------------------------------------------- oyunun esya verisi (agirlik, tarif)
+def _arr(x):
+    return x if isinstance(x, list) else ([x] if x else [])
+
+
+def _mid(name, ench):
+    ench = to_int(ench)
+    return name + ("@%d" % ench if ench > 0 else "")
+
+
+_TRADE_TOKEN = re.compile(r"^T1_FACTION_[A-Z]+_TOKEN_1$")  # sehir kalpleri: markette alinip satilir
+
+
+def _recipe(reqs):
+    """Jetonsuz ilk tarif; yoksa sadece markette satilan sehir kalbi iceren tarif.
+    {'a': adet, 'f': focus, 's': silver, 'in': [[id, adet, geri_donmez], ...]}"""
+    reqs = _arr(reqs)
+    ok = lambda r, allow: _arr(r.get("craftresource")) and all(
+        "TOKEN" not in x.get("@uniquename", "") or (allow and _TRADE_TOKEN.match(x.get("@uniquename", "")))
+        for x in _arr(r.get("craftresource")))
+    pick = [r for r in reqs if ok(r, False)] or [r for r in reqs if ok(r, True)]
+    for r in pick[:1]:
+        res = _arr(r.get("craftresource"))
+        return {"a": to_int(r.get("@amountcrafted"), 1) or 1, "f": to_int(r.get("@craftingfocus")),
+                "s": to_int(r.get("@silver")),
+                "in": [[_mid(x["@uniquename"], x.get("@enchantmentlevel")), to_int(x.get("@count"), 1),
+                        1 if str(x.get("@maxreturnamount", "")) == "0" else 0] for x in res]}
+    return None
+
+
+def _loot_avg(loot, name):
+    for it in _arr((loot.get(name) or {}).get("Item")):
+        if float(it.get("@chance") or 0) >= 1:
+            a = str(it.get("@amount") or "1").split("-")
+            lo, hi = float(a[0]), float(a[-1])
+            return it.get("@type"), (lo + hi) / 2
+    return None, 0
+
+
+def build_itemdata(raw, loot=None, mods=None, formatted=None):
+    items, farm, journals = {}, {"plants": {}, "animals": {}}, {}
+    loot_by = {}
+    if loot:
+        for x in _arr(((loot.get("LootDefinition") or {}).get("Lootlist"))):
+            loot_by[x.get("@name")] = x
+    for key, lst in raw.get("items", {}).items():
+        if key.startswith("@") or key == "shopcategories":
+            continue
+        for it in _arr(lst):
+            if not isinstance(it, dict) or "@uniquename" not in it:
+                continue
+            base = it["@uniquename"]
+            mid = _mid(base, it.get("@enchantmentlevel"))
+            cat = it.get("@craftingcategory", "")
+            if not cat and it.get("@shopcategory") == "capes" and not base.startswith("UNIQUE_"):
+                cat = "cape"  # sehir ve fraksiyon pelerinleri pelerin grubunda
+            d = {"w": float(it.get("@weight") or 0), "c": cat,
+                 "s": [it.get("@shopcategory", ""), it.get("@shopsubcategory1", ""), it.get("@shopsubcategory2", "")]}
+            if it.get("@itemvalue") is not None:
+                d["v"] = float(it["@itemvalue"])
+            if it.get("@destinyandjournalcraftfamefactor"):
+                d["jf"] = float(it["@destinyandjournalcraftfamefactor"])
+            if it.get("@nutrition"):
+                d["nu"] = float(it["@nutrition"])
+            rc = _recipe(it.get("craftingrequirements"))
+            if rc:
+                d["f"] = rc["f"]
+                d["r"] = rc
+            items[mid] = d
+            for en in _arr((it.get("enchantments") or {}).get("enchantment")):
+                lvl = to_int(en.get("@enchantmentlevel"))
+                if lvl <= 0:
+                    continue
+                e = {k: v for k, v in d.items() if k not in ("r", "f")}
+                rc = _recipe(en.get("craftingrequirements"))
+                if rc:
+                    e["f"] = rc["f"]
+                    e["r"] = rc
+                items[base + "@%d" % lvl] = e
+            # ciftlik
+            if key == "farmableitem":
+                hv = it.get("harvest")
+                if hv:
+                    crop, avg = _loot_avg(loot_by, hv.get("@lootlist"))
+                    seed = hv.get("seed") or {}
+                    farm["plants"][base] = {"crop": crop, "avg": avg, "grow": to_int(hv.get("@growtime")),
+                                            "seed": float(seed.get("@chance") or 0),
+                                            "bonus": float(it.get("@activefarmbonus") or 0)}
+                gi = it.get("grownitem")
+                if gi:
+                    food = ((it.get("consumption") or {}).get("food") or {})
+                    acc = food.get("acceptedfood") or {}
+                    farm["animals"][base] = {"grown": gi.get("@uniquename"), "grow": to_int(gi.get("@growtime")),
+                                             "off": float((gi.get("offspring") or {}).get("@chance") or 0),
+                                             "bonus": float(it.get("@activefarmbonus") or 0),
+                                             "nutr": float(food.get("@nutritionmax") or 0),
+                                             "fav": acc.get("@favorite"), "favb": float(acc.get("@favoritebonus") or 0)}
+                pr = (it.get("products") or {}).get("product")
+                if pr and isinstance(pr, dict):
+                    prod, avg = _loot_avg(loot_by, pr.get("@lootlist"))
+                    food = ((it.get("consumption") or {}).get("food") or {})
+                    farm["animals"].setdefault("_products", {})[base] = {
+                        "prod": prod, "avg": avg, "time": to_int(pr.get("@productiontime")),
+                        "nutr": float(food.get("@nutritionmax") or 0),
+                        "fav": (food.get("acceptedfood") or {}).get("@favorite"),
+                        "favb": float((food.get("acceptedfood") or {}).get("@favoritebonus") or 0)}
+            # journal
+            if key == "journalitem":
+                cf = ((it.get("famefillingmissions") or {}).get("craftitemfame"))
+                if cf:
+                    for v in _arr(cf.get("validitem")):
+                        journals[v.get("@id")] = {"j": base, "fame": float(cf.get("@value") or 0),
+                                                  "max": float(it.get("@maxfame") or 0)}
+    # kesim (grown -> et) tarifleri zaten "r" icinde: T6_MEAT r.in = [[T6_FARM_SHEEP_GROWN,1,1]]
+    bonus = {}
+    if mods:
+        for loc in _arr((mods.get("craftingmodifiers") or {}).get("craftinglocation")):
+            city = CLUSTER_CITY.get(str(loc.get("@clusterid")))
+            if not city:
+                continue
+            bonus[city] = {"ref": float((loc.get("refiningbonus") or {}).get("@value") or 0) * 100,
+                           "craft": float((loc.get("craftingbonus") or {}).get("@value") or 0) * 100,
+                           "mods": {m.get("@name"): float(m.get("@value") or 0) * 100
+                                    for m in _arr(loc.get("craftingmodifier"))}}
+    tr, en = {}, {}
+    if formatted:
+        for x in formatted:
+            ln = x.get("LocalizedNames") or {}
+            u = x.get("UniqueName")
+            if not u:
+                continue
+            if ln.get("TR-TR"):
+                tr[u] = ln["TR-TR"]
+            if ln.get("EN-US"):
+                en[u] = ln["EN-US"]
+    return {"items": items, "farm": farm, "journals": journals, "bonus": bonus, "tr": tr, "en": en, "v": 4}
+
+
+def _fetch_json(name, url):
+    """Once oyun_verisi klasorune bak, yoksa indir."""
+    path = os.path.join(RAW_DIR, name)
+    fresh = os.path.exists(path) and time.time() - os.path.getmtime(path) < 14 * 86400
+    if not fresh:
+        os.makedirs(RAW_DIR, exist_ok=True)
+        print("Indiriliyor: %s" % name)
+        with urllib.request.urlopen(url, timeout=300) as r:
+            data = r.read()
+        with open(path, "wb") as f:
+            f.write(data)
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def itemdata_background():
+    try:
+        fresh = os.path.exists(ITEMDATA_PATH) and time.time() - os.path.getmtime(ITEMDATA_PATH) < 14 * 86400
+        if not fresh:
+            print("Oyunun esya verisi hazirlaniyor (tarifler, agirliklar, bonuslar, Turkce isimler)...")
+            raw = _fetch_json("items.json", ITEMDATA_URL)
+            loot = mods = formatted = None
+            try:
+                loot = _fetch_json("loot.json", DUMPS + "loot.json")
+            except Exception as e:
+                print("loot.json alinamadi:", e)
+            try:
+                mods = _fetch_json("craftingmodifiers.json", DUMPS + "craftingmodifiers.json")
+            except Exception as e:
+                print("craftingmodifiers.json alinamadi:", e)
+            try:
+                formatted = _fetch_json("items_formatted.json", DUMPS + "formatted/items.json")
+            except Exception as e:
+                print("Turkce isimler alinamadi:", e)
+            data = build_itemdata(raw, loot, mods, formatted)
+            with open(ITEMDATA_PATH, "w", encoding="utf-8") as f:
+                json.dump(data, f, separators=(",", ":"), ensure_ascii=False)
+        with open(ITEMDATA_PATH, encoding="utf-8") as f:
+            data = json.load(f)
+        ITEMDATA.update(data)
+        ITEMDATA["ready"] = True
+        print("Esya verisi hazir: %d esya, %d Turkce isim" % (len(data["items"]), len(data.get("tr", {}))))
+    except Exception as e:
+        ITEMDATA["error"] = str(e)
+        print("Esya verisi alinamadi (%s). Bazi hesaplar eksik kalir." % e)
+
+
+# ---------------------------------------------------------------- veri alma
+def handle_payload(path, body):
+    STATS["posts"] += 1
+    STATS["last_post"] = int(time.time())
+    if body[:2] == b"\x1f\x8b":
+        body = gzip.decompress(body)
+    text = body.decode("utf-8", errors="replace")
+    RAW_LAST.appendleft({"ts": int(time.time()), "path": path, "body": text[:4000]})
+    data = json.loads(text)
+    d = low(data)
+    p = path.lower()
+    if "orders" in d:
+        return ingest_orders(d["orders"] or [])
+    if isinstance(data, list) and "marketorder" in p:
+        return ingest_orders(data)
+    if "prices" in d and "timestamps" in d:
+        return ingest_gold(d)
+    if "markethistories" in d:
+        return ingest_history(d)
+    if "notificationtype" in d:
+        return ingest_notification(d)
+    if "events" in d:
+        FESTIVALS["events"] = [low(e) for e in (d.get("events") or [])]
+        FESTIVALS["ts"] = int(time.time())
+        try:
+            with open(os.path.join(BASE, "etkinlikler.json"), "w", encoding="utf-8") as f:
+                json.dump(FESTIVALS, f)
+        except OSError:
+            pass
+        return len(FESTIVALS["events"])
+    if "eventtime" in d and "phase" in d:  # Bandit Assault
+        BANDIT["time"] = ticks_to_unix(d.get("eventtime"))
+        BANDIT["phase"] = d.get("phase")
+        BANDIT["ts"] = int(time.time())
+        return 1
+    if "zoneid" in d and "buildingtype" in d:  # harita bina bilgisi (kullanılmıyor)
+        return 0
+    STATS["unknown"] += 1
+    with open(os.path.join(BASE, "bilinmeyen_veri.log"), "a", encoding="utf-8") as f:
+        f.write("%s %s %s\n" % (datetime.now().isoformat(timespec="seconds"), path, text[:2000]))
+    return 0
+
+
+def clean(lst, typ, key=lambda x: x[0]):
+    """Sacma emirleri at: satista medyanin 10 kati ustu, alista onda biri alti."""
+    if len(lst) < 3:
+        return lst
+    ps = sorted(key(x) for x in lst)
+    med = ps[len(ps) // 2]
+    if med <= 0:
+        return lst
+    if typ == "offer":  # cok ucuz satis gercek bir firsat olabilir, sadece ust ucu at
+        return [x for x in lst if key(x) <= med * 10]
+    return [x for x in lst if med / 10 <= key(x) <= med * 10]
+
+
+def ingest_orders(orders):
+    now = int(time.time())
+    groups = {}
+    rows = []
+    for o in orders:
+        lo = low(o)
+        oid = to_int(lo.get("id"), None)
+        item = str(lo.get("itemtypeid") or lo.get("itemid") or "")
+        if oid is None or not item:
+            continue
+        ench = to_int(lo.get("enchantmentlevel"))
+        if ench > 0 and "@" not in item:
+            item += "@%d" % ench
+        quality = to_int(lo.get("qualitylevel"), 1) or 1
+        raw_loc = lo.get("locationid")
+        loc = loc_name(raw_loc)
+        price = to_int(lo.get("unitpricesilver")) / PRICE_DIVISOR
+        amount = to_int(lo.get("amount"))
+        typ = str(lo.get("auctiontype") or "").lower()
+        typ = "offer" if typ.startswith("offer") else ("request" if typ.startswith("request") else typ)
+        rows.append((oid, item, quality, loc, str(raw_loc), typ, price, amount,
+                     parse_expires(lo.get("expires")), now, now))
+        g = groups.setdefault((item, quality, loc, typ), [])
+        g.append((price, amount))
+    if not rows:
+        return 0
+    with db_lock:
+        conn.executemany("""
+            INSERT INTO orders(id,item,quality,location,location_raw,type,price,amount,expires_ts,first_seen,last_seen,gone)
+            VALUES(?,?,?,?,?,?,?,?,?,?,?,0)
+            ON CONFLICT(id) DO UPDATE SET price=excluded.price, amount=excluded.amount,
+                expires_ts=excluded.expires_ts, last_seen=excluded.last_seen,
+                location=excluded.location, gone=0""", rows)
+        for (item, q, loc, typ), lst in groups.items():
+            lst = clean(lst, typ) or lst
+            prices = [p for p, _ in lst]
+            # Market ucuzdan pahaliya (alis emirlerinde tersine) siralar. Sayfada gorunmeyen,
+            # sayfadakinden daha iyi fiyatli eski emir artik yok demektir (satilmis/iptal).
+            # Sayfa fiyata gore sirali geldigi icin sayfanin fiyat araligindaki (en kotu fiyat haric)
+            # ama bu bakista gorunmeyen eski emirler de artik yok demektir.
+            if typ == "offer":
+                best, edge = min(prices), max(prices)
+                conn.execute("""UPDATE orders SET gone=1 WHERE item=? AND quality=? AND location=?
+                    AND type='offer' AND gone=0 AND price<? AND last_seen<?""",
+                             (item, q, loc, edge if edge > best else best, now - 120))
+            else:
+                best, edge = max(prices), min(prices)
+                conn.execute("""UPDATE orders SET gone=1 WHERE item=? AND quality=? AND location=?
+                    AND type='request' AND gone=0 AND price>? AND last_seen<?""",
+                             (item, q, loc, edge if edge < best else best, now - 120))
+            best_amt = sum(a for p, a in lst if p == best)
+            conn.execute("INSERT INTO price_log VALUES(?,?,?,?,?,?,?,?)",
+                         (now, item, q, loc, typ, best, best_amt, len(lst)))
+        conn.commit()
+    locs = sorted({k[2] for k in groups})
+    items = sorted({display_name(k[0]) for k in groups})
+    CAPTURES.appendleft({"ts": now, "locs": locs, "n": len(rows),
+                         "items": items[:6], "more": max(0, len(items) - 6)})
+    print("[%s] %s: %d emir - %s%s" % (datetime.now().strftime("%H:%M:%S"), ", ".join(locs),
+          len(rows), ", ".join(items[:3]), " ..." if len(items) > 3 else ""))
+    return len(rows)
+
+
+def ingest_notification(d):
+    """Dolan satis emri postasi (oyunda posta acilinca gelir). Fiyat zaten silver."""
+    if str(d.get("notificationtype", "")).lower() != "salesnotification":
+        return 0
+    n = low(d.get("notification") or {})
+    item = str(n.get("itemtypeid") or "")
+    amount = to_int(n.get("amount"))
+    price = float(n.get("unitpricesilver") or 0)
+    if not item or amount <= 0:
+        return 0
+    with db_lock:
+        cur = conn.execute("""INSERT OR IGNORE INTO ledger(mail_id, ts, kind, item, quality, location, amount, price, note)
+            VALUES(?,?,?,?,?,?,?,?,?)""", (to_int(n.get("id"), None), int(time.time()), "sell", item, 0,
+                                          loc_name(n.get("locationid")), amount, price, "posta"))
+        conn.commit()
+    if not cur.rowcount:
+        return 0
+    print("[%s] Satis kaydedildi: %d x %s @ %s" % (datetime.now().strftime("%H:%M:%S"), amount, display_name(item), price))
+    return 1
+
+
+
+# ---------------------------------------------------------------- posta okuyucu (client gunlugunden)
+# Client 0.1.61 posta listesini tanimadigi icin ("Mail Info is not valid") satislari kendisi gondermiyor.
+# Client -debug ile calisinca her paketi albiondata-client.log'a yaziyor; postalari oradan okuyoruz.
+CLIENT_LOG = os.path.join(BASE, "albiondata-client.log")
+MAILINFO = {}
+MAILPEND = {}
+MAILSTAT = {"read": 0, "added": 0, "pos": 0, "error": None}
+STATS["mail"] = MAILSTAT
+_RE_IDS = re.compile(r" 3:\[([\d ]+)\]")
+_RE_LOCS = re.compile(r" 7:\[(.*?)\] 8:")
+_RE_TYPES = re.compile(r" 11:\[(.*?)\] 12:")
+_RE_TIMES = re.compile(r" 12:\[([\d ]+)\]")
+_RE_READ = re.compile(r'opReadMail - 0:(\d+) 1:"([^"]*)"')
+
+
+def _mail_loc(x):
+    x = str(x or "").strip('"')
+    if "BLACK_MARKET" in x:
+        return "Black Market"
+    if x.isdigit():
+        return loc_name(str(int(x)))
+    return x
+
+
+def _mail_save(mid, body):
+    info = MAILINFO.get(mid)
+    if not info:
+        MAILPEND[mid] = body
+        return 0
+    typ, loc, ts = info
+    if "SELLORDER_FINISHED" in typ:
+        kind = "sell"
+    elif "BUYORDER_FINISHED" in typ:
+        kind = "buy"
+    else:
+        return 0
+    parts = body.split("|")
+    if len(parts) < 4:
+        return 0
+    amount, item = to_int(parts[0]), parts[1]
+    total = to_int(parts[2]) / 10000.0
+    price = total / amount if amount else to_int(parts[3]) / 10000.0
+    if not item or amount <= 0:
+        return 0
+    with db_lock:
+        cur = conn.execute("""INSERT OR IGNORE INTO ledger(mail_id, ts, kind, item, quality, location, amount, price, note)
+            VALUES(?,?,?,?,?,?,?,?,?)""", (mid, ts or int(time.time()), kind, item, 0, loc, amount, price, "posta"))
+        conn.commit()
+    if cur.rowcount:
+        MAILSTAT["added"] += 1
+        print("[%s] %s kaydedildi: %d x %s @ %s (%s)" % (datetime.now().strftime("%H:%M:%S"),
+              "Satis" if kind == "sell" else "Alis", amount, display_name(item), round(price), loc))
+        return 1
+    return 0
+
+
+def _mail_line(line):
+    if "opGetMailInfos - 0" in line:
+        a, b, c, d = _RE_IDS.search(line), _RE_LOCS.search(line), _RE_TYPES.search(line), _RE_TIMES.search(line)
+        if not (a and b and c):
+            return
+        ids = [int(x) for x in a.group(1).split()]
+        locs = re.findall(r'"([^"]*)"', b.group(1))
+        types = re.findall(r'"([^"]*)"', c.group(1))
+        times = [int(x) for x in d.group(1).split()] if d else []
+        for i, mid in enumerate(ids):
+            MAILINFO[mid] = (types[i] if i < len(types) else "",
+                             _mail_loc(locs[i]) if i < len(locs) else "",
+                             ticks_to_unix(times[i]) if i < len(times) else 0)
+            if mid in MAILPEND:
+                _mail_save(mid, MAILPEND.pop(mid))
+    elif "opReadMail - 0:" in line:
+        m = _RE_READ.search(line)
+        if m:
+            MAILSTAT["read"] += 1
+            _mail_save(int(m.group(1)), m.group(2))
+
+
+
+# ---------------------------------------------------------------- savas: DPS, iyilestirme, fame, loot (client gunlugunden)
+_RE_PARAM = re.compile(r'(\d+):(\[\]byte\(len=\d+\) \S+|"(?:[^"\\]|\\.)*"|\[[^\]]*\]|\{[^}]*\}|\S+)')
+_RE_EVNAME = re.compile(r"\[\d+\]((?:ev|op)[A-Za-z]+) - ")
+_RE_LOGTS = re.compile(r"\[(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)")
+COMBAT_KEYS = (b"evHealthUpdate", b"GrabbedLoot", b"evTakeSilver", b"evNewCharacter", b"opJoin - 0", b"Fame", b"Party",
+               b"evDied", b"evUpdateMoney", b"evCharacterEquipmentChanged", b"evCraftItemFinished", b"Harvest",
+               b"Might", b"Favor", b"ReSpec", b"Respec", b"Currency", b"FactionPoint", b"Fishing",
+               b"EstimatedMarketValueUpdate", b"evCastSpell", b"evEnergyUpdate", b"evDuelStarted")
+SAMPLES_PATH = os.path.join(BASE, "olay_ornekleri.log")
+ENC_GAP = 15          # varsayılan: bu kadar saniye savaş olmazsa karşılaşma biter (Savaş sayfasından değişir)
+ACT_GAP = 5           # iki vuruş arası bundan uzunsa aradaki süre "savaşta" sayılmaz
+COMBAT = {"me_id": None, "me": None, "chars": {}, "guild": {}, "start": int(time.time()), "players": {},
+          "fame": 0.0, "fame_total": None, "silver": 0.0, "loot": [], "samples": {}, "party": set(), "live": False,
+          "deaths": [], "tl": {}, "enc": None, "encs": deque(maxlen=100), "money0": None, "money": None,
+          "autosave": False, "fame_ts": [], "eq": {}, "hp": {}, "fsrc": {}, "last": {}, "kills": 0, "fame_log": [],
+          "might": None, "favor": None, "respec": 0.0, "inc": {}, "recaps": deque(maxlen=60), "duel": None}
+SESSION_PATH = os.path.join(BASE, "savas_oturum.json")
+RECAP_SEC = 15        # ölüm özeti: ölmeden önceki bu kadar saniye
+SKIP_SPELL = ("MOUNT", "DYNAMIC_EVENT", "PORTAL_", "UNIQUE_AVATAR", "SILVERBAG", "LOOTBAG", "PASSIVE_", "EMOTE",
+              "VANITY", "HALFMOUNTED", "TRACKING", "GATHER", "FISHING", "RESPAWN", "TELEPORT", "REVIVE_SICKNESS",
+              "_REMOVE", "REBIRTH")
+ITEM_INDEX = {}
+SPELLS = []           # skill index -> uniquename (oyunun spells.xml sırası)
+
+
+def load_item_index():
+    try:
+        with open(os.path.join(RAW_DIR, "items_formatted.json"), encoding="utf-8") as f:
+            for x in json.load(f):
+                if x.get("Index") and x.get("UniqueName"):
+                    ITEM_INDEX[int(x["Index"])] = x["UniqueName"]
+    except (OSError, ValueError):
+        pass
+
+
+def spells_background():
+    """Skill adları için oyunun spells.xml dosyası (bir kez indirilir, 14 günde bir yenilenir)."""
+    try:
+        import xml.etree.ElementTree as ET
+        path = os.path.join(RAW_DIR, "spells.xml")
+        fresh = os.path.exists(path) and time.time() - os.path.getmtime(path) < 14 * 86400
+        if not fresh:
+            os.makedirs(RAW_DIR, exist_ok=True)
+            with urllib.request.urlopen(DUMPS + "spells.xml", timeout=300) as r:
+                data = r.read()
+            with open(path, "wb") as f:
+                f.write(data)
+        root = ET.parse(path).getroot()
+        out = []
+        for el in root:
+            if el.tag in ("passivespell", "activespell", "togglespell"):
+                out.append(el.get("uniquename") or "")
+        SPELLS[:] = out
+    except Exception as e:
+        print("Skill listesi alinamadi:", e)
+
+
+def spell_name(idx):
+    try:
+        i = int(idx)
+    except (TypeError, ValueError):
+        return "?"
+    if i < 0:
+        return "Normal saldırı / etki"
+    if i < len(SPELLS) and SPELLS[i]:
+        n = SPELLS[i]
+        for pre in ("PASSIVE_", "ACTIVE_"):
+            if n.startswith(pre):
+                n = n[len(pre):]
+        return n.replace("_", " ").title()
+    return "#%d" % i
+
+
+def _params(line):
+    i = line.find(" - ")
+    out = {}
+    for k, v in _RE_PARAM.findall(line[i + 3:] if i >= 0 else line):
+        if v.startswith('"'):
+            v = v[1:-1]
+        elif v.startswith("[") and not v.startswith("[]byte"):
+            v = [x.strip('"') for x in re.findall(r'"[^"]*"|\S+', v[1:-1])]
+        out[int(k)] = v
+    return out
+
+
+def _num(v, d=0.0):
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return d
+
+
+def _sample(name, line):
+    n = COMBAT["samples"].get(name, 0)
+    if n >= 40:
+        return
+    COMBAT["samples"][name] = n + 1
+    try:
+        with open(SAMPLES_PATH, "a", encoding="utf-8") as f:
+            f.write(line[:1500] + "\n")
+    except OSError:
+        pass
+
+
+def _blank():
+    return {"dmg": 0.0, "heal": 0.0, "eheal": 0.0, "over": 0.0, "taken": 0.0, "first": 0, "last": 0, "hits": 0, "act": 0,
+            "deaths": 0, "kills": 0, "sp": {}, "hsp": {}, "big": 0.0, "bigsp": None, "b5": 0.0, "b10": 0.0,
+            "win": deque(), "tgt": {}, "typ": {}, "casts": {}, "mana": 0.0, "cons": {}, "src": {}, "insp": {},
+            "hin": {}, "ncast": 0}
+
+
+def _pl(name):
+    p = COMBAT["players"].get(name)
+    if not p:
+        p = COMBAT["players"][name] = _blank()
+    return p
+
+
+def _active(p, ts):
+    """Sadece savaşta geçen süre: iki olay arası ACT_GAP'ten kısaysa aradaki süre eklenir."""
+    if p["last"] and 0 <= ts - p["last"] <= ACT_GAP:
+        p["act"] += ts - p["last"]
+    elif not p["last"] or ts != p["last"]:
+        p["act"] += 1
+    p["first"] = p["first"] or ts
+    p["last"] = ts
+
+
+def _ours(name):
+    return bool(name) and (name == COMBAT["me"] or name in COMBAT["party"])
+
+
+def _enc_close(force_ts=None):
+    e = COMBAT["enc"]
+    if not e:
+        return
+    COMBAT["enc"] = None
+    dur = max(e["last"] - e["start"], 1)
+    tot = sum(p["dmg"] for p in e["players"].values())
+    if tot <= 0 or dur < 3:
+        return
+    ps = [x for x in _ps_out(e["players"], True) if x["dmg"] > 0 or x["heal"] > 0]
+    ps.sort(key=lambda x: -x["dmg"])
+    enc = {"start": e["start"], "end": e["last"], "dur": dur, "players": ps, "deaths": e["deaths"],
+           "fame": round(COMBAT["fame"] - e["fame0"]), "silver": round(COMBAT["silver"] - e["silver0"]),
+           "label": e.get("label", ""), "zone": e.get("zone", ""),
+           "recaps": [r for r in COMBAT["recaps"] if e["start"] <= r["ts"] <= e["last"] + 2]}
+    COMBAT["encs"].appendleft(enc)
+    if COMBAT["autosave"] and any(p["me"] or p["party"] for p in ps):
+        try:
+            snap = {"me": COMBAT["me"], "start": e["start"], "now": e["last"], "players": ps, "fame": enc["fame"],
+                    "silver": enc["silver"], "loot": [l for l in COMBAT["loot"] if e["start"] <= l["ts"] <= e["last"] + 5],
+                    "party": sorted(COMBAT["party"]), "deaths": e["deaths"], "auto": True,
+                    "label": enc["label"], "zone": enc["zone"], "recaps": enc["recaps"]}
+            name = (enc["label"] or ("Otomatik" + (" · " + enc["zone"] if enc["zone"] else ""))) + " " + \
+                datetime.fromtimestamp(e["start"]).strftime("%H:%M")
+            with db_lock:
+                conn.execute("INSERT INTO fights(ts, name, data) VALUES(?,?,?)", (int(time.time()), name, json.dumps(snap)))
+                conn.commit()
+        except Exception as ex:
+            log_error("autosave", ex)
+
+
+def _enc_touch(ts):
+    e = COMBAT["enc"]
+    if e and ts - e["last"] > _gap():
+        _enc_close()
+        e = None
+    if not e:
+        du = COMBAT.get("duel")
+        label = ("Düello: " + du["opp"]) if du and ts - du["ts"] <= 120 else ""
+        zone = MAILSTAT.get("loc") if "MAILSTAT" in globals() else None
+        e = COMBAT["enc"] = {"start": ts, "last": ts, "players": {}, "deaths": [], "fame0": COMBAT["fame"],
+                             "silver0": COMBAT["silver"], "label": label, "zone": zone or ""}
+    e["last"] = max(e["last"], ts)
+    return e
+
+
+def _encp(e, name):
+    p = e["players"].get(name)
+    if not p:
+        p = e["players"][name] = _blank()
+    return p
+
+
+def _health(target, delta, causer, spell, ts, newhp=None, etype=None):
+    chars, me = COMBAT["chars"], COMBAT["me_id"]
+    cname = COMBAT["me"] if causer == me else chars.get(causer)
+    tname = COMBAT["me"] if target == me else chars.get(target)
+    mine = _ours(cname) or _ours(tname)
+    if mine:
+        COMBAT["last"]["fight"] = ts
+    e = _enc_touch(ts) if mine else None
+    sp = str(spell if spell not in (None, "") else -1)
+    prev = COMBAT["hp"].get(target)
+    if newhp is not None:
+        COMBAT["hp"][target] = newhp
+        if len(COMBAT["hp"]) > 5000:
+            COMBAT["hp"].clear()
+    if delta < 0:
+        dmg = -delta
+        if cname and causer != target:
+            typ = {"1": "fiz", "2": "buyu"}.get(str(etype), "diger")
+            for p in ([_pl(cname)] + ([_encp(e, cname)] if e else [])):
+                p["dmg"] += dmg
+                p["hits"] += 1
+                p["sp"][sp] = p["sp"].get(sp, 0) + dmg
+                p["typ"][typ] = p["typ"].get(typ, 0) + dmg
+                tk = tname or ("#%s" % target)
+                p["tgt"][tk] = p["tgt"].get(tk, 0) + dmg
+                if len(p["tgt"]) > 300:
+                    for k in sorted(p["tgt"], key=p["tgt"].get)[:100]:
+                        p["tgt"].pop(k, None)
+                if dmg > p["big"]:
+                    p["big"], p["bigsp"] = dmg, sp
+                w = p["win"]
+                w.append((ts, dmg))
+                while w and ts - w[0][0] >= 10:
+                    w.popleft()
+                s10 = sum(x[1] for x in w)
+                s5 = sum(x[1] for x in w if ts - x[0] < 5)
+                p["b10"] = max(p["b10"], s10)
+                p["b5"] = max(p["b5"], s5)
+                if newhp is not None and newhp <= 0 and (prev is None or prev > 0):
+                    p["kills"] += 1
+                _active(p, ts)
+            if newhp is not None and newhp <= 0 and (prev is None or prev > 0) and _ours(cname):
+                COMBAT["kills"] += 1
+            b = ts - ts % 5
+            row = COMBAT["tl"].setdefault(b, {})
+            row[cname] = row.get(cname, 0) + dmg
+            if len(COMBAT["tl"]) > 1500:
+                for k in sorted(COMBAT["tl"])[:300]:
+                    COMBAT["tl"].pop(k, None)
+        if tname and cname != tname:
+            who = cname if cname else "Yaratık"
+            for p in ([_pl(tname)] + ([_encp(e, tname)] if e else [])):
+                p["taken"] += dmg
+                p["src"][who] = p["src"].get(who, 0) + dmg
+                p["insp"][sp] = p["insp"].get(sp, 0) + dmg
+                if len(p["src"]) > 200:
+                    for k in sorted(p["src"], key=p["src"].get)[:80]:
+                        p["src"].pop(k, None)
+            if _ours(tname):
+                _recap_add(tname, ts, who, sp, -dmg, newhp)
+                if newhp is not None and newhp <= 0 and (prev is None or prev > 0):
+                    _recap_close(tname, ts, who)
+    elif delta > 0 and cname:
+        eff = delta
+        if prev is not None and newhp is not None:
+            eff = max(0.0, min(delta, newhp - prev))
+        for p in ([_pl(cname)] + ([_encp(e, cname)] if e else [])):
+            p["heal"] += delta
+            p["eheal"] += eff
+            p["over"] += delta - eff
+            p["hsp"][sp] = p["hsp"].get(sp, 0) + delta
+            _active(p, ts)
+        if tname and eff > 0 and (_ours(tname) or tname in COMBAT["players"]):
+            for p in ([_pl(tname)] + ([_encp(e, tname)] if e else [])):
+                p["hin"][cname] = p["hin"].get(cname, 0) + eff
+            if _ours(tname):
+                _recap_add(tname, ts, cname, sp, eff, newhp)
+
+
+def _recap_add(name, ts, who, sp, amt, hp):
+    q = COMBAT["inc"].setdefault(name, deque(maxlen=120))
+    q.append((ts, who, sp, round(amt), None if hp is None else round(hp)))
+    while q and ts - q[0][0] > RECAP_SEC:
+        q.popleft()
+
+
+def _recap_close(name, ts, killer):
+    q = COMBAT["inc"].get(name)
+    if not q:
+        return
+    last = COMBAT["recaps"][0] if COMBAT["recaps"] else None
+    if last and last["victim"] == name and ts - last["ts"] <= 3:
+        return
+    hits = [[t, w, spell_name(s), _spname(s), a, h] for t, w, s, a, h in q if ts - t <= RECAP_SEC]
+    dmg = {}
+    for t, w, s, a, h in q:
+        if a < 0:
+            dmg[w] = dmg.get(w, 0) - a
+    COMBAT["recaps"].appendleft({"ts": ts, "victim": name, "killer": killer, "hits": hits[-40:],
+                                 "by": sorted(([k, round(v)] for k, v in dmg.items()), key=lambda z: -z[1])[:6],
+                                 "taken": round(sum(dmg.values())),
+                                 "healed": round(sum(a for _, _, _, a, _ in q if a > 0))})
+    q.clear()
+
+
+def _spell_kind(idx):
+    """skill / iksir-yemek / yoksay"""
+    u = _spname(idx) or ""
+    if not u:
+        return "skill"
+    if any(k in u for k in SKIP_SPELL):
+        return None
+    if "POTION" in u or "FOOD" in u or "MEAL" in u or "FISHSAUCE" in u:
+        return "cons"
+    return "skill"
+
+
+def _cast(caster, spell, ts):
+    name = COMBAT["me"] if caster == COMBAT["me_id"] else COMBAT["chars"].get(caster)
+    if not name or not (_ours(name) or name in COMBAT["players"]):
+        return
+    kind = _spell_kind(spell)
+    if not kind:
+        return
+    sp = str(spell)
+    e = COMBAT["enc"]
+    e = e if e and ts - e["last"] <= _gap() else None
+    for p in ([_pl(name)] + ([_encp(e, name)] if e else [])):
+        if kind == "cons":
+            p["cons"][sp] = p["cons"].get(sp, 0) + 1
+        else:
+            p["casts"][sp] = p["casts"].get(sp, 0) + 1
+            p["ncast"] += 1
+            p["cfirst"] = p.get("cfirst") or ts
+            p["clast"] = ts
+
+
+def _energy(target, delta, causer):
+    if delta >= 0 or target != causer:
+        return
+    name = COMBAT["me"] if target == COMBAT["me_id"] else COMBAT["chars"].get(target)
+    if not name or not (_ours(name) or name in COMBAT["players"]):
+        return
+    e = COMBAT["enc"]
+    for p in ([_pl(name)] + ([_encp(e, name)] if e else [])):
+        p["mana"] += -delta
+
+
+def _est_update(p, line):
+    """Oyunun 'Est. Market Value' değerleri (eşya numarası listesi + değer x10000)."""
+    ids, vals = p.get(0), p.get(1)
+    if not isinstance(ids, list) or not isinstance(vals, list):
+        return
+    tm = _RE_LOGTS.search(line)
+    ts = int(datetime.fromisoformat(tm.group(1)).timestamp()) if tm else int(time.time())
+    rows = []
+    for i, v in zip(ids, vals):
+        u = ITEM_INDEX.get(int(_num(i, -1)))
+        val = _num(v, None)
+        if u and val and val > 0:
+            rows.append((u, val / 10000.0, ts))
+    if rows:
+        with db_lock:
+            conn.executemany("INSERT INTO est(item, v, ts) VALUES(?,?,?) ON CONFLICT(item) DO UPDATE SET v=excluded.v, ts=excluded.ts "
+                             "WHERE excluded.ts >= est.ts", rows)
+            conn.commit()
+
+
+def api_est():
+    with db_lock:
+        rows = conn.execute("SELECT item, v, ts FROM est").fetchall()
+    return {"rows": {i: [round(v, 2), t] for i, v, t in rows}}
+
+
+def _party_event(name, p):
+    party = COMBAT["party"]
+    if name == "evPartyJoined":
+        names = p.get(9)
+        if isinstance(names, list):
+            party.clear()
+            party.update(x for x in names if x)
+    elif name in ("evPartyDisbanded", "evPartyLeft"):
+        party.clear()
+    elif name == "evPartyPlayerJoined":
+        for v in p.values():
+            if isinstance(v, str) and v and not v.isdigit() and " " not in v and len(v) >= 2:
+                party.add(v)
+                break
+    elif name == "evPartyPlayerLeft":
+        gone = {v for v in p.values() if isinstance(v, str)}
+        party.difference_update(gone)
+    elif name in ("evPartyInvitationAnswer", "evPartyJoinRequestAnswer"):
+        if p.get(1) == "true" and isinstance(p.get(0), str):
+            party.add(p[0])
+    if COMBAT["me"]:
+        party.discard(COMBAT["me"])
+
+
+def combat_line(line, live):
+    m = _RE_EVNAME.search(line)
+    if not m:
+        return
+    name = m.group(1)
+    p = _params(line)
+    if name == "opJoin":
+        COMBAT["me_id"], COMBAT["me"] = p.get(0), p.get(2)
+        return
+    if name == "evNewCharacter":
+        if p.get(0) and p.get(1):
+            COMBAT["chars"][p[0]] = p[1]
+            if p.get(8):
+                COMBAT["guild"][p[1]] = p[8]
+            eq = p.get(40)
+            if isinstance(eq, list) and len(eq) >= 2:
+                COMBAT["eq"][p[1]] = [ITEM_INDEX.get(int(_num(x, 0))) if _num(x, 0) > 0 else None for x in eq]
+        return
+    if "Party" in name:
+        _sample(name, line)
+        _party_event(name, p)
+        return
+    if name == "evEstimatedMarketValueUpdate":
+        _est_update(p, line)
+        return
+    if not live:
+        return
+    tm = _RE_LOGTS.search(line)
+    ts = int(datetime.fromisoformat(tm.group(1)).timestamp()) if tm else int(time.time())
+    if name == "evHealthUpdate":
+        _health(p.get(0), _num(p.get(2)), p.get(6), p.get(7), ts, _num(p.get(3), 0.0), p.get(4))
+    elif name == "evHealthUpdates":
+        ds, cs, ss, hs = p.get(2) or [], p.get(6) or [], p.get(7) or [], p.get(3) or []
+        ty = p.get(4) or ""
+        tys = re.findall(r"..", ty.split(" ")[-1]) if isinstance(ty, str) and "byte" in ty else []
+        for i, d in enumerate(ds):
+            _health(p.get(0), _num(d), cs[i] if i < len(cs) else None, ss[i] if i < len(ss) else None, ts,
+                    _num(hs[i], 0.0) if i < len(hs) else None, str(int(tys[i], 16)) if i < len(tys) and re.match(r"^[0-9a-f]{2}$", tys[i]) else None)
+    elif name == "evCastSpell":
+        # alan 6 = oyuncunun tuş basış sırası; 0 ise skill'in yan etkisidir (basış değil)
+        if p.get(0) is not None and p.get(3) is not None and p.get(6) not in (None, "0"):
+            _cast(p.get(0), p.get(3), ts)
+    elif name == "evEnergyUpdate":
+        _energy(p.get(0), _num(p.get(2)), p.get(5))
+    elif name == "evDuelStarted":
+        me = COMBAT["me_id"]
+        if me in (p.get(0), p.get(1)):
+            other = p.get(1) if p.get(0) == me else p.get(0)
+            COMBAT["duel"] = {"opp": COMBAT["chars"].get(other, "?"), "ts": ts}
+    elif name == "evCharacterEquipmentChanged":
+        who = COMBAT["me"] if p.get(0) == COMBAT["me_id"] else COMBAT["chars"].get(p.get(0))
+        if who and isinstance(p.get(2), list):
+            COMBAT["eq"][who] = [ITEM_INDEX.get(int(_num(x, 0))) if _num(x, 0) > 0 else None for x in p[2]]
+    elif name == "evCraftItemFinished":
+        COMBAT["last"]["craft"] = ts
+    elif "Harvest" in name or "Fishing" in name:
+        COMBAT["last"]["gather"] = ts
+        _sample(name, line)
+    elif any(k in name for k in ("Might", "Favor", "ReSpec", "Respec", "Currency", "FactionPoint")):
+        _sample(name, line)
+        if "Respec" in name or "ReSpec" in name:
+            g = _num(p.get(2), None)
+            if g is not None and g > 0:
+                COMBAT["respec"] += g / 10000.0
+    elif name == "evDied":
+        victim, vg, killer, kg = p.get(2) or "?", p.get(3) or "", p.get(10) or "", p.get(11) or ""
+        d = {"ts": ts, "victim": victim, "vguild": vg, "killer": killer if killer != victim else "", "kguild": kg}
+        if _ours(victim) or _ours(killer) or victim in COMBAT["players"]:
+            COMBAT["deaths"].append(d)
+            del COMBAT["deaths"][:-300]
+            _pl(victim)["deaths"] += 1
+            if d["killer"]:
+                _pl(d["killer"])["kills"] += 1
+            if _ours(victim):
+                _recap_close(victim, ts, d["killer"] or "?")
+            e = COMBAT["enc"]
+            if e and ts - e["last"] <= _gap():
+                e["deaths"].append(d)
+                _encp(e, victim)["deaths"] += 1
+    elif name == "evUpdateMoney":
+        if p.get(0) == COMBAT["me_id"]:
+            v = _num(p.get(1), None)
+            if v is not None:
+                v /= 10000.0
+                if COMBAT["money0"] is None:
+                    COMBAT["money0"] = v
+                COMBAT["money"] = v
+    elif name == "evTakeSilver":
+        if p.get(0) == COMBAT["me_id"]:
+            COMBAT["silver"] += _num(p.get(3)) / 10000.0
+    elif name in ("evOtherGrabbedLoot", "evGrabbedLoot"):
+        _sample(name + ("_esya" if p.get(3) != "true" else "_silver"), line)
+        who = p.get(2) or (COMBAT["me"] if name == "evGrabbedLoot" else "?")
+        if p.get(3) == "true":
+            COMBAT["loot"].append({"ts": ts, "who": who, "item": "SILVER", "qty": _num(p.get(5)) / 10000.0,
+                                   "mine": who == COMBAT["me"]})
+        else:
+            idx = int(_num(p.get(4), -1))
+            COMBAT["loot"].append({"ts": ts, "who": who, "item": ITEM_INDEX.get(idx, "#%d" % idx), "qty": _num(p.get(5), 1),
+                                   "mine": who == COMBAT["me"]})
+        del COMBAT["loot"][:-2000]
+    elif "Fame" in name:
+        _sample(name, line)
+        gain = _num(p.get(2), None)
+        tot = _num(p.get(1), None)
+        if gain is not None and gain > 0:
+            g = gain / 10000.0
+            COMBAT["fame"] += g
+            L = COMBAT["last"]
+            src = "savas" if ts - L.get("fight", 0) <= 15 else "craft" if ts - L.get("craft", 0) <= 15 else \
+                "toplama" if ts - L.get("gather", 0) <= 15 else "diger"
+            COMBAT["fsrc"][src] = COMBAT["fsrc"].get(src, 0) + g
+            b = ts - ts % 60
+            fl = COMBAT["fame_log"]
+            if fl and fl[-1][0] == b:
+                fl[-1][1] += g
+            else:
+                fl.append([b, g])
+                del fl[:-600]
+        elif tot is not None and tot > 0 and COMBAT["fame_total"] is not None and tot >= COMBAT["fame_total"]:
+            COMBAT["fame"] += (tot - COMBAT["fame_total"]) / 10000.0
+        if tot is not None and tot > 0:
+            COMBAT["fame_total"] = tot
+
+
+def _role(eq):
+    w = (eq or [None])[0] or ""
+    o = (eq or [None, None])[1] or "" if eq and len(eq) > 1 else ""
+    if any(k in w for k in ("HOLYSTAFF", "NATURESTAFF", "_2H_DIVINESTAFF", "_MAIN_HOLYSTAFF")):
+        return "heal"
+    if "SHIELD" in o or any(k in w for k in ("_MACE", "_HAMMER", "_2H_RAM")):
+        return "tank"
+    return "dps" if w else ""
+
+
+def _spname(k):
+    try:
+        i = int(k)
+    except (TypeError, ValueError):
+        return None
+    return SPELLS[i] if 0 <= i < len(SPELLS) else None
+
+
+def _ps_out(players, with_spells=False):
+    ps = []
+    for n, p in players.items():
+        d = max(p["act"], 1)
+        eq = COMBAT["eq"].get(n)
+        x = {"name": n, "guild": COMBAT["guild"].get(n, ""), "me": n == COMBAT["me"], "party": n in COMBAT["party"],
+             "dmg": round(p["dmg"]), "heal": round(p["heal"]), "eheal": round(p.get("eheal", 0)), "over": round(p.get("over", 0)),
+             "taken": round(p["taken"]), "dps": round(p["dmg"] / d, 1), "hps": round(p["heal"] / d, 1), "dur": d,
+             "last": p["last"], "span": max(p["last"] - p["first"], 1) if p["first"] else 0, "hits": p["hits"],
+             "deaths": p["deaths"], "kills": p["kills"], "big": round(p.get("big", 0)), "b5": round(p.get("b5", 0)),
+             "b10": round(p.get("b10", 0)), "tgtn": len(p.get("tgt", {})), "eq": eq, "role": _role(eq),
+             "bigsp": spell_name(p.get("bigsp")) if p.get("bigsp") is not None else None,
+             "ncast": p.get("ncast", 0), "cpm": round(p.get("ncast", 0) / (max(p["act"], (p.get("clast") or 0) - (p.get("cfirst") or 0) + 1, 20) / 60.0), 1)
+             if p.get("ncast") else 0,
+             "mana": round(p.get("mana", 0)), "ncons": sum(p.get("cons", {}).values())}
+        if with_spells:
+            x["sp"] = sorted(([spell_name(k), round(v), _spname(k)] for k, v in p["sp"].items()), key=lambda z: -z[1])[:15]
+            x["hsp"] = sorted(([spell_name(k), round(v), _spname(k)] for k, v in p["hsp"].items()), key=lambda z: -z[1])[:10]
+            x["typ"] = {k: round(v) for k, v in p.get("typ", {}).items()}
+            x["tgt"] = sorted(([k, round(v)] for k, v in p.get("tgt", {}).items()), key=lambda z: -z[1])[:8]
+            x["casts"] = sorted(([spell_name(k), v, _spname(k)] for k, v in p.get("casts", {}).items()), key=lambda z: -z[1])[:12]
+            x["cons"] = sorted(([spell_name(k), v, _spname(k)] for k, v in p.get("cons", {}).items()), key=lambda z: -z[1])[:8]
+            x["src"] = sorted(([k, round(v)] for k, v in p.get("src", {}).items()), key=lambda z: -z[1])[:8]
+            x["insp"] = sorted(([spell_name(k), round(v), _spname(k)] for k, v in p.get("insp", {}).items()), key=lambda z: -z[1])[:8]
+            x["hin"] = sorted(([k, round(v)] for k, v in p.get("hin", {}).items()), key=lambda z: -z[1])[:6]
+        ps.append(x)
+    ps.sort(key=lambda x: -x["dmg"])
+    return ps
+
+
+def api_savas():
+    now = int(time.time())
+    e = COMBAT["enc"]
+    if e and now - e["last"] > _gap():
+        _enc_close()
+    ps = _ps_out(COMBAT["players"], True)
+    keep = {p["name"] for p in ps[:8]} | {p["name"] for p in ps if p["me"] or p["party"]}
+    tl = [[b, {n: round(v) for n, v in row.items() if n in keep}] for b, row in sorted(COMBAT["tl"].items()) if b >= COMBAT["start"]]
+    cur = None
+    if COMBAT["enc"]:
+        ce = COMBAT["enc"]
+        cur = {"start": ce["start"], "end": ce["last"], "dur": max(ce["last"] - ce["start"], 1), "players": _ps_out(ce["players"])}
+    m0, m1 = COMBAT["money0"], COMBAT["money"]
+    return {"me": COMBAT["me"], "start": COMBAT["start"], "now": now, "players": ps, "fame": round(COMBAT["fame"]),
+            "silver": round(COMBAT["silver"]), "loot": COMBAT["loot"][-500:], "party": sorted(COMBAT["party"]),
+            "deaths": COMBAT["deaths"][-100:], "tl": tl[-720:], "encs": list(COMBAT["encs"])[:40], "enc": cur,
+            "wallet": (round(m1 - m0) if m0 is not None and m1 is not None else None), "autosave": COMBAT["autosave"],
+            "samples": COMBAT["samples"], "spells": len(SPELLS), "fsrc": {k: round(v) for k, v in COMBAT["fsrc"].items()},
+            "fame_log": [x for x in COMBAT["fame_log"] if x[0] >= COMBAT["start"] - 60], "kills": COMBAT["kills"],
+            "respec": round(COMBAT["respec"]), "my_eq": COMBAT["eq"].get(COMBAT["me"]),
+            "recaps": [r for r in COMBAT["recaps"] if r["ts"] >= COMBAT["start"]][:30],
+            "duel": COMBAT.get("duel"), "zone": MAILSTAT.get("loc"), "gap": _gap()}
+
+
+def savas_save(body):
+    """Su anki sayaclari bir bolum olarak kaydet (istege bagli: sonra sifirla)."""
+    data = json.loads(body.decode("utf-8") or "{}")
+    snap = api_savas()
+    snap["loot"] = [l for l in snap["loot"] if l["ts"] >= snap["start"]]
+    for k in ("samples", "tl", "encs", "enc", "spells", "fame_log", "duel"):
+        snap.pop(k, None)
+    for k in ("lootValue", "myLoot", "kind", "tier", "repair", "cons"):
+        if data.get(k) is not None:
+            snap[k] = data.get(k)
+    name = (data.get("name") or "").strip()[:60]
+    with db_lock:
+        if not name:
+            n = conn.execute("SELECT COUNT(*) FROM fights").fetchone()[0] + 1
+            name = "Bolum %d" % n
+        conn.execute("INSERT INTO fights(ts, name, data) VALUES(?,?,?)", (int(time.time()), name, json.dumps(snap)))
+        conn.commit()
+    if data.get("reset"):
+        savas_reset()
+    return {"ok": True, "name": name}
+
+
+def api_fights():
+    with db_lock:
+        rows = conn.execute("SELECT id, ts, name, data FROM fights ORDER BY id DESC LIMIT 300").fetchall()
+    return {"rows": [{"id": i, "ts": t, "name": n, **json.loads(d)} for i, t, n, d in rows]}
+
+
+def fights_post(body):
+    data = json.loads(body.decode("utf-8") or "{}")
+    with db_lock:
+        if data.get("action") == "delete":
+            conn.execute("DELETE FROM fights WHERE id=?", (to_int(data.get("id")),))
+        elif data.get("action") == "rename":
+            conn.execute("UPDATE fights SET name=? WHERE id=?", ((data.get("name") or "")[:60], to_int(data.get("id"))))
+        elif data.get("action") == "add":
+            snap = data.get("data") or {}
+            if isinstance(snap, dict) and snap.get("players") is not None:
+                conn.execute("INSERT INTO fights(ts, name, data) VALUES(?,?,?)",
+                             (int(time.time()), (data.get("name") or "Karşılaşma")[:60], json.dumps(snap)))
+        elif data.get("action") == "edit":
+            row = conn.execute("SELECT data FROM fights WHERE id=?", (to_int(data.get("id")),)).fetchone()
+            if row:
+                d = json.loads(row[0])
+                for k in ("kind", "tier", "repair", "cons", "lootValue", "myLoot"):
+                    if k in data:
+                        d[k] = data[k]
+                conn.execute("UPDATE fights SET data=? WHERE id=?", (json.dumps(d), to_int(data.get("id"))))
+        conn.commit()
+    return api_fights()
+
+
+def _gap():
+    return COMBAT.get("gap") or ENC_GAP
+
+
+def savas_auto(body):
+    data = json.loads(body.decode("utf-8") or "{}")
+    if "on" in data:
+        COMBAT["autosave"] = bool(data.get("on"))
+    if data.get("gap") is not None:
+        COMBAT["gap"] = max(3, min(1800, int(_num(data.get("gap"), ENC_GAP))))
+    return {"ok": True, "autosave": COMBAT["autosave"], "gap": _gap()}
+
+
+def savas_reset():
+    _enc_close()
+    COMBAT.update({"start": int(time.time()), "players": {}, "fame": 0.0, "silver": 0.0, "loot": [], "deaths": [],
+                   "tl": {}, "money0": COMBAT["money"], "fsrc": {}, "fame_log": [], "kills": 0, "respec": 0.0,
+                   "inc": {}})
+    COMBAT["encs"].clear()
+    COMBAT["recaps"].clear()
+    session_save()
+    return {"ok": True}
+
+
+SESSION_KEYS = ("start", "fame", "silver", "loot", "deaths", "fame_log", "fsrc", "kills", "respec", "money0", "autosave", "gap")
+
+
+def session_save():
+    """Savaş sayaçlarını diske yaz: Kervan yeniden açılınca kaldığı yerden devam etsin."""
+    try:
+        snap = {k: COMBAT.get(k) for k in SESSION_KEYS}
+        snap["saved"] = int(time.time())
+        snap["players"] = {n: {k: v for k, v in p.items() if k != "win"} for n, p in COMBAT["players"].items()}
+        snap["tl"] = [[b, row] for b, row in COMBAT["tl"].items()]
+        snap["encs"] = list(COMBAT["encs"])
+        snap["recaps"] = list(COMBAT["recaps"])
+        tmp = SESSION_PATH + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(snap, f)
+        os.replace(tmp, SESSION_PATH)
+    except Exception as e:
+        log_error("oturum-kaydet", e)
+
+
+def session_load(max_age=3 * 3600):
+    try:
+        with open(SESSION_PATH, encoding="utf-8") as f:
+            snap = json.load(f)
+    except (OSError, ValueError):
+        return
+    if time.time() - snap.get("saved", 0) > max_age:
+        return
+    try:
+        for k in SESSION_KEYS:
+            if k in snap and snap[k] is not None:
+                COMBAT[k] = snap[k]
+        for n, p in (snap.get("players") or {}).items():
+            b = _blank()
+            b.update(p)
+            b["win"] = deque()
+            COMBAT["players"][n] = b
+        COMBAT["tl"] = {int(b): row for b, row in snap.get("tl") or []}
+        COMBAT["encs"].extend(snap.get("encs") or [])
+        COMBAT["recaps"].extend(snap.get("recaps") or [])
+    except Exception as e:
+        log_error("oturum-yukle", e)
+
+
+def session_loop():
+    while True:
+        time.sleep(30)
+        session_save()
+
+
+ADC = {"ver": None, "latest": None, "url": None, "checked": 0, "err": None}
+STATS["adc"] = ADC
+ADC_RELEASES = "https://github.com/ao-data/albiondata-client/releases"
+
+
+def _vtuple(v):
+    try:
+        return tuple(int(x) for x in str(v).lstrip("v").split(".") if x.isdigit())
+    except ValueError:
+        return ()
+
+
+def adc_update_loop():
+    """Albion Data Client'in yeni surumu var mi? GitHub'daki resmi sayfaya 12 saatte bir bakar.
+    Sadece surum bilgisini okur; hicbir sey indirmez."""
+    time.sleep(20)
+    while True:
+        try:
+            req = urllib.request.Request(
+                "https://api.github.com/repos/ao-data/albiondata-client/releases/latest",
+                headers={"User-Agent": "Kervan/1.0", "Accept": "application/vnd.github+json"})
+            with urllib.request.urlopen(req, timeout=20) as r:
+                d = json.loads(r.read().decode("utf-8"))
+            ADC["latest"] = str(d.get("tag_name") or "").lstrip("v") or None
+            ADC["url"] = d.get("html_url") or ADC_RELEASES
+            ADC["err"] = None
+        except Exception as e:
+            ADC["err"] = str(e)[:120]
+        ADC["checked"] = int(time.time())
+        ADC["update"] = bool(ADC["ver"] and ADC["latest"] and _vtuple(ADC["latest"]) > _vtuple(ADC["ver"]))
+        time.sleep(12 * 3600)
+
+
+# ---------------------------------------------------------------- Kadro: Google E-Tablo (Apps Script) ile ortak liste
+KADRO = {"cache": {}, "err": None}
+KADRO_PREFIX = "https://script.google.com/macros/s/"
+
+
+def _kadro_url(u):
+    u = (u or "").strip()
+    if not u.startswith(KADRO_PREFIX) or not u.rstrip("/").endswith("/exec"):
+        raise ValueError("Adres 'https://script.google.com/macros/s/.../exec' biçiminde olmalı.")
+    return u
+
+
+def _kadro_fetch(req):
+    with urllib.request.urlopen(req, timeout=20) as r:
+        txt = r.read().decode("utf-8", "replace")
+    try:
+        d = json.loads(txt)
+    except ValueError:
+        raise ValueError("Apps Script JSON döndürmedi. Dağıtımda 'Erişimi olanlar: Herkes' seçili mi?")
+    if not d.get("ok"):
+        raise ValueError("Takım şifresi yanlış." if d.get("hata") == "sifre" else "Apps Script hata verdi: %s" % d.get("hata"))
+    return d
+
+
+def api_kadro(qs):
+    try:
+        u = _kadro_url(qs.get("u", [""])[0])
+        k = qs.get("k", [""])[0]
+        key = (u, k)
+        c = KADRO["cache"].get(key)
+        if c and time.time() - c[0] < 3 and not qs.get("taze"):
+            return c[1]
+        req = urllib.request.Request(u + "?" + urlencode({"key": k}), headers={"User-Agent": "Kervan/" + KERVAN_VER})
+        d = _kadro_fetch(req)
+        KADRO["cache"][key] = (time.time(), d)
+        return d
+    except Exception as e:
+        return {"ok": False, "hata": str(e)[:200]}
+
+
+def kadro_post(body):
+    try:
+        b = json.loads(body.decode("utf-8") or "{}")
+        u = _kadro_url(b.pop("u", ""))
+        b["key"] = b.pop("k", "")
+        if b.get("islem") not in ("kaydet", "sil"):
+            raise ValueError("bilinmeyen işlem")
+        req = urllib.request.Request(u, data=json.dumps(b).encode("utf-8"), method="POST",
+                                     headers={"Content-Type": "text/plain;charset=utf-8", "User-Agent": "Kervan/" + KERVAN_VER})
+        d = _kadro_fetch(req)
+        KADRO["cache"][(u, b["key"])] = (time.time(), d)
+        return d
+    except Exception as e:
+        return {"ok": False, "hata": str(e)[:200]}
+
+
+# ---------------------------------------------------------------- Kervan güncellemesi (yayın adresinden, onaylı)
+UPD_PATH = os.path.join(BASE, "guncelleme_adresi.txt")
+UPD_FILES = ("arayuz.html", "albion_market.py", "kervan.ps1", "kervan.vbs", "mini.ps1", "baslat.bat", "mini.bat",
+             "kisayol_olustur.bat", "veri_indir.py", "kurulum.bat", "kadro_apps_script.gs")
+UPD = {"ver": KERVAN_VER, "url": "", "latest": None, "notes": "", "files": {}, "err": None, "checked": 0,
+       "state": "", "update": False}
+RESTART_FLAG = os.path.join(BASE, "yeniden_baslat.flag")
+
+
+UPD_DEFAULT = "https://raw.githubusercontent.com/Whoma06/kervan/main/surum.json"
+
+
+def _upd_url():
+    """guncelleme_adresi.txt varsa o (boşsa güncelleme kapalı), yoksa resmi Kervan deposu."""
+    try:
+        with open(UPD_PATH, encoding="utf-8") as f:
+            return f.read().strip()
+    except OSError:
+        return UPD_DEFAULT
+
+
+def upd_check():
+    u = _upd_url()
+    UPD["url"] = u
+    if not u:
+        UPD.update(latest=None, update=False, err=None)
+        return
+    try:
+        if not u.startswith("https://"):
+            raise ValueError("Güncelleme adresi https:// ile başlamalı.")
+        req = urllib.request.Request(u + ("&" if "?" in u else "?") + "t=%d" % int(time.time()),
+                                     headers={"User-Agent": "Kervan/" + KERVAN_VER, "Cache-Control": "no-cache"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            d = json.loads(r.read().decode("utf-8"))
+        files = {}
+        for name, x in (d.get("dosyalar") or {}).items():
+            if name in UPD_FILES and isinstance(x, dict) and re.fullmatch(r"[0-9a-f]{64}", str(x.get("sha256", ""))):
+                files[name] = {"url": urljoin(u, x.get("url") or name), "sha256": x["sha256"]}
+        UPD.update(latest=str(d.get("surum") or ""), notes=str(d.get("notlar") or "")[:2000], files=files, err=None)
+        UPD["update"] = bool(UPD["latest"] and files and _vtuple(UPD["latest"]) > _vtuple(KERVAN_VER))
+    except Exception as e:
+        UPD["err"] = str(e)[:200]
+    UPD["checked"] = int(time.time())
+
+
+def upd_loop():
+    time.sleep(15)
+    while True:
+        upd_check()
+        time.sleep(6 * 3600)
+
+
+def upd_post(body):
+    b = json.loads(body.decode("utf-8") or "{}")
+    if b.get("islem") == "adres":
+        u = (b.get("url") or "").strip()
+        if u and not u.startswith("https://"):
+            return {"ok": False, "hata": "Adres https:// ile başlamalı."}
+        with open(UPD_PATH, "w", encoding="utf-8") as f:
+            f.write(u)
+        upd_check()
+        return {"ok": True, **UPD}
+    if b.get("islem") == "kontrol":
+        upd_check()
+        return {"ok": True, **UPD}
+    if b.get("islem") == "uygula":
+        if not UPD.get("update"):
+            return {"ok": False, "hata": "Uygulanacak güncelleme yok."}
+        got = {}
+        try:
+            for name, x in UPD["files"].items():
+                req = urllib.request.Request(x["url"] + ("&" if "?" in x["url"] else "?") + "t=%d" % int(time.time()),
+                                             headers={"User-Agent": "Kervan/" + KERVAN_VER})
+                with urllib.request.urlopen(req, timeout=60) as r:
+                    data = r.read()
+                if hashlib.sha256(data).hexdigest() != x["sha256"]:
+                    raise ValueError("%s doğrulanamadı (sha256 tutmuyor); hiçbir dosya değiştirilmedi." % name)
+                got[name] = data
+            bak = os.path.join(BASE, "yedek", "surum_" + KERVAN_VER + "_" + datetime.now().strftime("%Y%m%d_%H%M%S"))
+            os.makedirs(bak, exist_ok=True)
+            for name, data in got.items():
+                dst = os.path.join(BASE, name)
+                if os.path.exists(dst):
+                    shutil.copy2(dst, os.path.join(bak, name))
+                with open(dst + ".yeni", "wb") as f:
+                    f.write(data)
+                os.replace(dst + ".yeni", dst)
+        except Exception as e:
+            return {"ok": False, "hata": str(e)[:300]}
+        UPD["state"] = "yuklendi"
+        if b.get("yeniden"):
+            with open(RESTART_FLAG, "w") as f:
+                f.write(UPD["latest"] or "")
+            threading.Thread(target=lambda: (time.sleep(1), session_save(), SERVER.shutdown()), daemon=True).start()
+        return {"ok": True, "yedek": bak, "dosyalar": sorted(got), "yeniden": bool(b.get("yeniden"))}
+    return {"ok": False, "hata": "bilinmeyen işlem"}
+
+
+def mail_log_loop():
+    pos, ino = 0, None
+    load_item_index()
+    try:  # önceki oturumun günlüğündeki Est. değerlerini de al
+        old = CLIENT_LOG[:-4] + ".eski.log"
+        if os.path.exists(old):
+            with open(old, "rb") as f:
+                for raw in f:
+                    if b"EstimatedMarketValueUpdate" in raw:
+                        combat_line(raw.decode("utf-8", "replace"), False)
+    except Exception as e:
+        log_error("est-eski", e)
+    first = True
+    while True:
+        try:
+            if os.path.exists(CLIENT_LOG):
+                st = os.stat(CLIENT_LOG)
+                if st.st_size < pos or (ino is not None and getattr(st, "st_ctime", 0) != ino and st.st_size < pos):
+                    pos = 0
+                if st.st_size > pos:
+                    with open(CLIENT_LOG, "rb") as f:
+                        f.seek(pos)
+                        data = f.read()
+                    cut = data.rfind(b"\n")
+                    if cut >= 0:
+                        for raw in data[:cut].split(b"\n"):
+                            if b"MailInfos - 0" in raw or b"opReadMail - 0:" in raw:
+                                _mail_line(raw.decode("utf-8", "replace"))
+                            elif b"Starting Albion Data Client, version:" in raw:
+                                m = re.search(rb"version:\s*v?([0-9][0-9.]*)", raw)
+                                if m:
+                                    ADC["ver"] = m.group(1).decode()
+                            elif b"Updating player location to" in raw:
+                                m = re.search(rb"location to (\S+?)\.?\s*$", raw.strip())
+                                if m:
+                                    MAILSTAT["loc"] = loc_name(m.group(1).decode())
+                                    MAILSTAT["loc_ts"] = int(time.time())
+                                    MAILSTAT["noloc_ts"] = 0
+                            elif b"not yet been set" in raw:
+                                MAILSTAT["noloc_ts"] = int(time.time())
+                            elif any(k in raw for k in COMBAT_KEYS):
+                                combat_line(raw.decode("utf-8", "replace"), not first)
+                        pos += cut + 1
+                MAILSTAT["pos"] = pos
+                MAILSTAT["log_ts"] = int(st.st_mtime)
+            first = False
+            MAILSTAT["error"] = None
+        except Exception as e:
+            MAILSTAT["error"] = str(e)
+        time.sleep(1)
+
+
+
+def find_edge():
+    for base in (os.environ.get("ProgramFiles(x86)"), os.environ.get("ProgramFiles"), os.environ.get("LOCALAPPDATA")):
+        if base:
+            p = os.path.join(base, "Microsoft", "Edge", "Application", "msedge.exe")
+            if os.path.exists(p):
+                return p
+    return None
+
+
+def open_app(url):
+    """Windows'ta siteyi kendi penceresinde (sekmesiz, adres cubugu yok) ac; olmazsa normal tarayici."""
+    edge = find_edge() if os.name == "nt" else None
+    if edge:
+        try:
+            prof = os.path.join(os.environ.get("LOCALAPPDATA", BASE), "AlbionMarketUygulama")
+            subprocess.Popen([edge, "--app=" + url, "--user-data-dir=" + prof, "--window-size=1440,920",
+                              "--no-first-run", "--no-default-browser-check"])
+            return
+        except OSError:
+            pass
+    webbrowser.open(url)
+
+def api_ledger(qs):
+    days = float(qs.get("days", ["30"])[0] or 30)
+    with db_lock:
+        rows = conn.execute("""SELECT id, ts, kind, item, quality, location, amount, price, note FROM ledger
+            WHERE ts>=? ORDER BY ts DESC""", (int(time.time() - days * 86400),)).fetchall()
+    out = []
+    for r in rows:
+        d = dict(zip(["id", "ts", "kind", "item", "q", "loc", "amount", "price", "note"], r))
+        d.update(item_meta(d["item"]))
+        out.append(d)
+    return {"rows": out}
+
+
+def ledger_post(path, body):
+    data = json.loads(body.decode("utf-8") or "{}")
+    with db_lock:
+        if path.endswith("/delete"):
+            conn.execute("DELETE FROM ledger WHERE id=?", (to_int(data.get("id")),))
+        else:
+            conn.execute("""INSERT INTO ledger(ts, kind, item, quality, location, amount, price, note)
+                VALUES(?,?,?,?,?,?,?,?)""", (to_int(data.get("ts"), int(time.time())) or int(time.time()),
+                                            data.get("kind", "buy"), data.get("item", ""), to_int(data.get("q"), 1),
+                                            data.get("loc", ""), to_int(data.get("amount")), float(data.get("price") or 0),
+                                            data.get("note", "")))
+        conn.commit()
+    return {"ok": True}
+
+
+def stok_get():
+    try:
+        with open(STOK_PATH, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {"rows": []}
+
+
+def stok_post(body):
+    data = json.loads(body.decode("utf-8") or "{}")
+    rows = [r for r in data.get("rows", []) if isinstance(r, dict) and r.get("item")]
+    with open(STOK_PATH, "w", encoding="utf-8") as f:
+        json.dump({"rows": rows, "ts": int(time.time())}, f, ensure_ascii=False)
+    return {"ok": True, "n": len(rows)}
+
+
+def api_itemdata():
+    items = ITEMDATA.get("items", {})
+    ids = set()
+    for k, d in items.items():
+        if "r" in d:
+            ids.add(k)
+            ids.update(x[0] for x in d["r"]["in"])
+    for p in (ITEMDATA.get("farm", {}).get("plants", {}) or {}).values():
+        ids.add(p.get("crop") or "")
+    names = {i: display_name(i) for i in ids if i}
+    return {"ready": ITEMDATA["ready"], "error": ITEMDATA["error"], "items": items, "names": names,
+            "farm": ITEMDATA.get("farm", {}), "journals": ITEMDATA.get("journals", {}),
+            "bonus": ITEMDATA.get("bonus", {}), "tr": ITEMDATA.get("tr", {}), "en": ITEMDATA.get("en", {})}
+
+
+def api_festivals():
+    now = time.time()
+    act = []
+    for e in FESTIVALS.get("events", []):
+        st, en = ticks_to_unix(e.get("starttime")), ticks_to_unix(e.get("endtime"))
+        act.append({"name": e.get("uniquename"), "cat": e.get("category"), "kind": e.get("kind"),
+                    "start": st, "end": en, "active": st <= now <= en})
+    return {"events": act, "ts": FESTIVALS.get("ts", 0)}
+
+
+def api_gold(qs):
+    days = float(qs.get("days", ["30"])[0] or 30)
+    with db_lock:
+        rows = conn.execute("SELECT ts, price FROM gold WHERE ts>=? ORDER BY ts", (int(time.time() - days * 86400),)).fetchall()
+    return {"rows": rows}
+
+
+SETTINGS_PATH = os.path.join(BASE, "ayarlar.json")
+
+
+def api_settings():
+    try:
+        with open(SETTINGS_PATH, encoding="utf-8") as f:
+            return {"s": json.load(f)}
+    except (OSError, ValueError):
+        return {"s": None}
+
+
+def settings_post(body):
+    data = json.loads(body.decode("utf-8") or "{}")
+    tmp = SETTINGS_PATH + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(data.get("s") or {}, f, ensure_ascii=False)
+    os.replace(tmp, SETTINGS_PATH)
+    return {"ok": True}
+
+
+def api_session():
+    with db_lock:
+        rows = conn.execute("SELECT id, start, end, note FROM sessions ORDER BY id DESC LIMIT 30").fetchall()
+    return {"rows": [dict(zip(["id", "start", "end", "note"], r)) for r in rows]}
+
+
+def session_post(body):
+    data = json.loads(body.decode("utf-8") or "{}")
+    now = int(time.time())
+    with db_lock:
+        if data.get("action") == "start":
+            conn.execute("UPDATE sessions SET end=? WHERE end IS NULL", (now,))
+            conn.execute("INSERT INTO sessions(start, end, note) VALUES(?, NULL, ?)", (now, data.get("note", "")))
+        elif data.get("action") == "end":
+            conn.execute("UPDATE sessions SET end=? WHERE end IS NULL", (now,))
+        conn.commit()
+    return api_session()
+
+
+# ---------------------------------------------------------------- disaridan eksik fiyat (sadece okuma)
+EXT_HOSTS = {"europe": "https://europe.albion-online-data.com", "west": "https://west.albion-online-data.com",
+             "east": "https://east.albion-online-data.com"}
+EXT_CITIES = ["Thetford", "Fort Sterling", "Lymhurst", "Bridgewatch", "Martlock", "Caerleon", "Brecilien", "Black Market"]
+
+
+def ext_post(body):
+    data = json.loads(body.decode("utf-8") or "{}")
+    if "enabled" in data:
+        EXT["enabled"] = bool(data["enabled"])
+    if data.get("region") in EXT_HOSTS:
+        EXT["region"] = data["region"]
+    for i in (data.get("want") or [])[:3000]:
+        if isinstance(i, str) and re.match(r"^T\d_[A-Z0-9_]+(@\d)?$", i):
+            EXT["want"].add(i)
+            if data.get("add"):
+                EXT.setdefault("prio", []).insert(0, i)
+    return {"ok": True, "want": len(EXT["want"])}
+
+
+def _iso_ts(v):
+    try:
+        t = int(datetime.fromisoformat(str(v).replace("Z", "")).replace(tzinfo=timezone.utc).timestamp())
+        return t if t > 1600000000 else 0
+    except ValueError:
+        return 0
+
+
+def _ext_get(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "Kervan/1.0", "Accept-Encoding": "gzip"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        raw = r.read()
+    if raw[:2] == b"\x1f\x8b":
+        raw = gzip.decompress(raw)
+    return json.loads(raw.decode("utf-8"))
+
+
+def ext_loop():
+    while True:
+        try:
+            if EXT["enabled"] and (EXT["want"] or EXT.get("prio")):
+                now = time.time()
+                prio = EXT.pop("prio", [])
+                due = [i for i in prio if now - EXT["last"].get(i, 0) > 600]
+                due += [i for i in EXT["want"] if i not in due and now - EXT["last"].get(i, 0) > 1800]
+                due = due[:80]
+                for k in range(0, len(due), 40):
+                    chunk = due[k:k + 40]
+                    url = "%s/api/v2/stats/prices/%s.json?locations=%s" % (
+                        EXT_HOSTS[EXT["region"]], ",".join(chunk), ",".join(c.replace(" ", "%20") for c in EXT_CITIES))
+                    req = urllib.request.Request(url, headers={"User-Agent": "Kervan/1.0", "Accept-Encoding": "gzip"})
+                    with urllib.request.urlopen(req, timeout=60) as r:
+                        raw = r.read()
+                        if raw[:2] == b"\x1f\x8b":
+                            raw = gzip.decompress(raw)
+                    rows = []
+                    for x in json.loads(raw.decode("utf-8")):
+                        def ts(v):
+                            try:
+                                t = int(datetime.fromisoformat(str(v).replace("Z", "")).replace(tzinfo=timezone.utc).timestamp())
+                                return t if t > 1600000000 else 0
+                            except ValueError:
+                                return 0
+                        rows.append((x.get("item_id"), to_int(x.get("quality"), 1), x.get("city"),
+                                     x.get("sell_price_min") or None, ts(x.get("sell_price_min_date")),
+                                     x.get("buy_price_max") or None, ts(x.get("buy_price_max_date")), int(now)))
+                    with db_lock:
+                        conn.executemany("INSERT OR REPLACE INTO ext_prices VALUES(?,?,?,?,?,?,?,?)", rows)
+                        conn.commit()
+                    for i in chunk:
+                        EXT["last"][i] = now
+                    EXT["error"] = None
+                    time.sleep(3)
+                # gunluk satis gecmisi (6 saatte bir)
+                due = [i for i in prio if now - EXT["hlast"].get(i, 0) > 3600]
+                due += [i for i in EXT["want"] if i not in due and now - EXT["hlast"].get(i, 0) > 6 * 3600]
+                due = due[:40]
+                for k in range(0, len(due), 20):
+                    chunk = due[k:k + 20]
+                    url = "%s/api/v2/stats/history/%s.json?time-scale=24&locations=%s" % (
+                        EXT_HOSTS[EXT["region"]], ",".join(chunk), ",".join(c.replace(" ", "%20") for c in EXT_CITIES))
+                    rows = []
+                    for x in _ext_get(url):
+                        for d in x.get("data") or []:
+                            day = _iso_ts(d.get("timestamp"))
+                            if day:
+                                rows.append((x.get("item_id"), to_int(x.get("quality"), 1), x.get("location"),
+                                             day, to_int(d.get("item_count")), float(d.get("avg_price") or 0)))
+                    with db_lock:
+                        conn.executemany("INSERT OR REPLACE INTO ext_hist VALUES(?,?,?,?,?,?)", rows)
+                        conn.commit()
+                    for i in chunk:
+                        EXT["hlast"][i] = now
+                    time.sleep(3)
+                # gold (saatte bir)
+                if now - EXT.get("glast", 0) > 3600:
+                    rows = [(_iso_ts(g.get("timestamp")), float(g.get("price") or 0))
+                            for g in _ext_get("%s/api/v2/stats/gold.json?count=720" % EXT_HOSTS[EXT["region"]])]
+                    with db_lock:
+                        conn.executemany("INSERT OR IGNORE INTO gold VALUES(?,?)", [r for r in rows if r[0] and r[1]])
+                        conn.commit()
+                    EXT["glast"] = now
+        except Exception as e:
+            EXT["error"] = str(e)
+        time.sleep(20)
+
+
+# ---------------------------------------------------------------- gunluk yedek
+def backup_loop():
+    while True:
+        try:
+            os.makedirs(BACKUP_DIR, exist_ok=True)
+            name = os.path.join(BACKUP_DIR, "albion_market_%s.db" % datetime.now().strftime("%Y%m%d"))
+            if not os.path.exists(name):
+                dst = sqlite3.connect(name)
+                with db_lock:
+                    conn.backup(dst)
+                dst.close()
+                olds = sorted(f for f in os.listdir(BACKUP_DIR) if f.startswith("albion_market_") and f.endswith(".db"))
+                for f in olds[:-7]:
+                    os.remove(os.path.join(BACKUP_DIR, f))
+                print("Yedek alindi: %s" % name)
+        except Exception as e:
+            print("Yedek alinamadi:", e)
+        time.sleep(3600)
+
+
+def ingest_gold(d):
+    prices, stamps = d.get("prices") or [], d.get("timestamps") or []
+    rows = [(ticks_to_unix(t), to_int(p) / PRICE_DIVISOR) for p, t in zip(prices, stamps)]
+    if rows:
+        with db_lock:
+            conn.executemany("INSERT OR REPLACE INTO gold VALUES(?,?)", rows)
+            conn.commit()
+        last = max(rows)
+        STATS["gold"], STATS["gold_ts"] = last[1], last[0]
+    return len(rows)
+
+
+def ingest_history(d):
+    item = d.get("albionidstring") or d.get("itemtypeid")
+    if not item:
+        aid = to_int(d.get("albionid"), -1)
+        item = INDEX_TO_ID.get(aid) or "#%s" % aid
+    loc = loc_name(d.get("locationid"))
+    q = to_int(d.get("qualitylevel"), 1) or 1
+    scale = to_int(d.get("timescale"))
+    rows = []
+    for h in d.get("markethistories") or []:
+        lh = low(h)
+        rows.append((item, loc, q, scale, ticks_to_unix(lh.get("timestamp")),
+                     to_int(lh.get("itemamount")), to_int(lh.get("silveramount")) / PRICE_DIVISOR))
+    if rows:
+        with db_lock:
+            conn.executemany("INSERT OR REPLACE INTO histories VALUES(?,?,?,?,?,?,?)", rows)
+            conn.commit()
+        print("[%s] %s: %s satis gecmisi (%d kayit)" % (datetime.now().strftime("%H:%M:%S"),
+              loc, display_name(item), len(rows)))
+    return len(rows)
+
+
+# ---------------------------------------------------------------- hesaplar
+def build_book(hours):
+    """(item, quality) -> {sehir: {sell, sell_amt, sell_ts, buy, buy_amt, buy_ts}}"""
+    now = int(time.time())
+    with db_lock:
+        cur = conn.execute("""SELECT item, quality, location, type, price, amount, last_seen
+            FROM orders WHERE gone=0 AND last_seen>=? AND (expires_ts=0 OR expires_ts>?)""",
+                           (now - int(hours * 3600), now))
+        data = cur.fetchall()
+    groups = {}
+    for item, q, loc, typ, price, amount, seen in data:
+        groups.setdefault((item, q, loc, typ), []).append((price, amount, seen))
+    book = {}
+    for (item, q, loc, typ), lst in groups.items():
+        lst = clean(lst, typ)
+        c = book.setdefault((item, q), {}).setdefault(loc, {})
+        if typ == "offer":
+            best = min(p for p, _, _ in lst)
+            sel = [x for x in lst if x[0] == best]
+            c.update(sell=best, sell_amt=sum(x[1] for x in sel), sell_ts=max(x[2] for x in sel))
+        elif typ == "request":
+            best = max(p for p, _, _ in lst)
+            sel = [x for x in lst if x[0] == best]
+            c.update(buy=best, buy_amt=sum(x[1] for x in sel), buy_ts=max(x[2] for x in sel))
+    return book
+
+
+RAW = {"ORE": "METALBAR", "HIDE": "LEATHER", "FIBER": "CLOTH", "WOOD": "PLANKS", "ROCK": "STONEBLOCK"}
+REFINED = {v: k for k, v in RAW.items()}
+EQUIP = ("_HEAD_", "_ARMOR_", "_SHOES_", "_MAIN_", "_2H_", "_OFF_")
+
+
+def item_meta(item):
+    """kategori, aile, tier, enchant"""
+    base = item.split("@")[0]
+    m = re.match(r"T(\d)_(.*)", base)
+    t = int(m.group(1)) if m else 0
+    rest = m.group(2) if m else base
+    e = int(item.split("@")[1]) if "@" in item and item.split("@")[1].isdigit() else 0
+    word = re.sub(r"_LEVEL\d$", "", rest)
+    if word in RAW:
+        cat, fam = "ham", word
+    elif word in REFINED:
+        cat, fam = "rafine", REFINED[word]
+    elif word.startswith("BAG") or word.startswith("CAPE") or "CAPEITEM" in word:
+        cat, fam = "canta", ("BAG" if word.startswith("BAG") else "CAPE")
+    elif "MEAL" in word or word.startswith("FARM") or word.startswith("FISH") or "_FISH" in word:
+        cat, fam = "yemek", ""
+    elif "POTION" in word or "ALCHEMY" in word:
+        cat, fam = "iksir", ""
+    elif any(x in "_" + rest + "_" for x in EQUIP):
+        cat, fam = "ekipman", ""
+    elif "MOUNT" in word:
+        cat, fam = "binek", ""
+    else:
+        cat, fam = "diger", ""
+    return {"n": display_name(item), "t": t, "e": e, "cat": cat, "fam": fam}
+
+
+def ordered_cities(names):
+    known = [c for c in CITY_ORDER if c in names]
+    return known + sorted(n for n in names if n not in known)
+
+
+def volumes(src="mine"):
+    """(item, quality, sehir) -> [son 24 saat adet, 7 gun gunluk ort. adet, 7 gun ort. fiyat]"""
+    now = int(time.time())
+    with db_lock:
+        rows = conn.execute("""SELECT item, quality, location, timescale,
+                SUM(CASE WHEN ts>=? THEN amount ELSE 0 END),
+                SUM(CASE WHEN ts>=? THEN amount ELSE 0 END),
+                SUM(CASE WHEN ts>=? THEN silver ELSE 0 END)
+            FROM histories GROUP BY item, quality, location, timescale""",
+                            (now - 86400, now - 7 * 86400, now - 7 * 86400)).fetchall()
+    out = {}
+    for item, q, loc, scale, a1, a7, s7 in rows:
+        key = (item, q, loc)
+        if key in out and out[key][1] * 7 >= (a7 or 0):
+            continue
+        out[key] = [a1 or 0, round((a7 or 0) / 7, 1), round(s7 / a7) if a7 else None]
+    if src != "mine":
+        with db_lock:
+            ext = conn.execute("""SELECT item, quality, location, MAX(day),
+                    SUM(CASE WHEN day>=? THEN count ELSE 0 END), SUM(CASE WHEN day>=? THEN count*avg ELSE 0 END)
+                FROM ext_hist WHERE day>=? GROUP BY item, quality, location""",
+                               (now - 8 * 86400, now - 8 * 86400, now - 9 * 86400)).fetchall()
+            lastday = dict(((r[0], r[1], r[2], r[3]), r[4]) for r in conn.execute(
+                "SELECT item, quality, location, day, count FROM ext_hist WHERE day>=?", (now - 3 * 86400,)))
+        for item, q, loc, md, c7, s7 in ext:
+            key = (item, q, loc)
+            if key in out and out[key][1] > 0:
+                continue
+            out[key] = [lastday.get((item, q, loc, md), 0), round((c7 or 0) / 7, 1), round(s7 / c7) if c7 else None, 1]
+    return out
+
+
+def prev_prices():
+    """(item, q, sehir, tur) -> onceki oturumdaki en iyi fiyat (son gorulmeden en az 10 dk once)"""
+    now = int(time.time())
+    with db_lock:
+        rows = conn.execute("""SELECT item, quality, location, type, best, ts FROM price_log
+            WHERE ts>=? ORDER BY ts""", (now - 7 * 86400,)).fetchall()
+    series = {}
+    for item, q, loc, typ, best, ts in rows:
+        series.setdefault((item, q, loc, typ), []).append((ts, best))
+    out = {}
+    for key, pts in series.items():
+        last = pts[-1][0]
+        older = [p for p in pts if p[0] < last - 600]
+        if not older:
+            continue
+        ref = older[-1][0]
+        sess = [b for t, b in older if t >= ref - 600]
+        out[key] = min(sess) if key[3] == "offer" else max(sess)
+    return out
+
+
+def api_book(qs):
+    hours = float(qs.get("hours", ["24"])[0] or 24)
+    book = build_book(hours)
+    vol = {}
+    for (i, q, loc), v in volumes(qs.get("src", ["all"])[0] or "all").items():
+        vol.setdefault((i, q), {})[loc] = v
+    prev = prev_prices()
+    src = (qs.get("src", ["all"])[0] or "all")
+    ext = {}
+    if EXT["enabled"] and src != "mine":
+        with db_lock:
+            for item, q, loc, sp, st, bp, bt, fe in conn.execute("SELECT * FROM ext_prices"):
+                ext.setdefault((item, q), {})[loc] = (sp, st, bp, bt)
+    rows, cities = [], set(CITY_ORDER)
+    keys = set(book) | set(vol) | set(ext)
+    for item, q in keys:
+        cs = book.get((item, q), {})
+        c = {}
+        for loc, v in cs.items():
+            c[loc] = {"s": v.get("sell"), "sa": v.get("sell_amt"), "st": v.get("sell_ts"),
+                      "b": v.get("buy"), "ba": v.get("buy_amt"), "bt": v.get("buy_ts"),
+                      "ps": prev.get((item, q, loc, "offer")), "pb": prev.get((item, q, loc, "request"))}
+        for loc, (sp, st, bp, bt) in ext.get((item, q), {}).items():
+            cur = c.setdefault(loc, {"s": None, "sa": None, "st": None, "b": None, "ba": None, "bt": None})
+            lim = time.time() - 7 * 86400
+            if sp and st > lim and cur.get("s"):
+                cur["es"] = sp
+            if bp and bt > lim and cur.get("b"):
+                cur["eb"] = bp
+            # Acik veri: bizde yoksa ya da bizimki ondan 1 saatten daha eskiyse onu kullan
+            if sp and st > lim and (not cur.get("s") or (cur.get("st") or 0) < st - 3600):
+                cur.update(s=sp, sa=0, st=st, xs=1)
+            if bp and bt > lim and (not cur.get("b") or (cur.get("bt") or 0) < bt - 3600):
+                cur.update(b=bp, ba=0, bt=bt, xb=1)
+            if not cur.get("s") and not cur.get("b"):
+                del c[loc]
+        vv = vol.get((item, q), {})
+        cities.update(c)
+        cities.update(vv)
+        last = max([max(x["st"] or 0, x["bt"] or 0) for x in c.values()] or [0])
+        rows.append({"i": item, "q": q, "c": c, "v": vv, "last": last, **item_meta(item)})
+    return {"now": int(time.time()), "hours": hours, "rows": rows, "cities": ordered_cities(cities)}
+
+
+def api_detail(qs):
+    item = qs.get("item", [""])[0]
+    q = to_int(qs.get("quality", ["1"])[0], 1)
+    hours = float(qs.get("hours", ["24"])[0] or 24)
+    now = int(time.time())
+    with db_lock:
+        orders = conn.execute("""SELECT location, type, price, amount, last_seen FROM orders
+            WHERE item=? AND quality=? AND gone=0 AND last_seen>=? AND (expires_ts=0 OR expires_ts>?)
+            ORDER BY price""", (item, q, now - int(hours * 3600), now)).fetchall()
+        snaps = conn.execute("""SELECT ts, location, type, best, best_amount FROM price_log
+            WHERE item=? AND quality=? ORDER BY ts DESC LIMIT 2000""", (item, q)).fetchall()
+        hist = conn.execute("""SELECT location, timescale, ts, amount, silver FROM histories
+            WHERE item=? AND quality=? ORDER BY ts""", (item, q)).fetchall()
+        quals = [r[0] for r in conn.execute(
+            "SELECT DISTINCT quality FROM orders WHERE item=? ORDER BY 1", (item,))]
+    book = {}
+    for loc, typ, price, amount, seen in orders:
+        side = book.setdefault(loc, {"offer": [], "request": []}).setdefault(typ, [])
+        side.append([price, amount, seen])
+    for loc in book:
+        book[loc]["offer"] = clean(book[loc]["offer"], "offer")
+        book[loc]["request"] = sorted(clean(book[loc]["request"], "request"), key=lambda r: -r[0])
+    # her sehir icin en sik kaydedilen zaman olcegini kullan
+    best_scale = {}
+    for loc, scale, ts, a, s in hist:
+        best_scale.setdefault(loc, {}).setdefault(scale, 0)
+        best_scale[loc][scale] += 1
+    hist = [h for h in hist if best_scale[h[0]] and h[1] == max(best_scale[h[0]], key=best_scale[h[0]].get)]
+    out_hist = [[h[0], h[2], h[3], h[4]] for h in hist]
+    xlocs = []
+    if (qs.get("src", ["all"])[0] or "all") != "mine":
+        own = {h[0] for h in out_hist if h[1] >= now - 3 * 86400}
+        with db_lock:
+            ex = conn.execute("SELECT location, day, count, avg FROM ext_hist WHERE item=? AND quality=? AND day>=? ORDER BY day",
+                              (item, q, now - 31 * 86400)).fetchall()
+        for loc, day, c, a in ex:
+            if loc not in own:
+                out_hist.append([loc, day, c, c * a])
+                if loc not in xlocs:
+                    xlocs.append(loc)
+    return {"item": item, "q": q, "quals": quals, "meta": item_meta(item), "book": book,
+            "snaps": snaps, "hist": out_hist, "xhist": xlocs}
+
+
+def api_status():
+    with db_lock:
+        n_orders = conn.execute("SELECT COUNT(*) FROM orders").fetchone()[0]
+        n_items = conn.execute("SELECT COUNT(DISTINCT item) FROM orders").fetchone()[0]
+        n_log = conn.execute("SELECT COUNT(*) FROM price_log").fetchone()[0]
+        n_hist = conn.execute("SELECT COUNT(*) FROM histories").fetchone()[0]
+    ADC["update"] = bool(ADC["ver"] and ADC["latest"] and _vtuple(ADC["latest"]) > _vtuple(ADC["ver"]))
+    return {"orders": n_orders, "items": n_items, "price_log": n_log, "histories": n_hist,
+            "captures": list(CAPTURES), "raw": list(RAW_LAST), "names": len(ITEM_NAMES),
+            "divisor": PRICE_DIVISOR, "db": DB_PATH, "now": int(time.time()), "bandit": BANDIT, **STATS,
+            "kervan": KERVAN_VER, "upd": {k: v for k, v in UPD.items() if k != "files"}}
+
+
+def export_csv(qs):
+    hours = float(qs.get("hours", ["24"])[0] or 24)
+    buf = io.StringIO()
+    w = csv.writer(buf, delimiter=";")
+    w.writerow(["esya", "kod", "kalite", "sehir", "en_ucuz_satis", "satis_adet",
+                "en_yuksek_alis", "alis_adet", "son_gorulme"])
+    for (item, q), cs in sorted(build_book(hours).items()):
+        for loc, v in cs.items():
+            ts = max(v.get("sell_ts", 0), v.get("buy_ts", 0))
+            w.writerow([display_name(item), item, q, loc, v.get("sell", ""), v.get("sell_amt", ""),
+                        v.get("buy", ""), v.get("buy_amt", ""),
+                        datetime.fromtimestamp(ts).strftime("%Y-%m-%d %H:%M")])
+    return ("\ufeff" + buf.getvalue()).encode("utf-8")
+
+
+def log_error(where, e):
+    """Hatanın ayrıntısını hatalar.log'a yazar (dosya 1 MB'ı geçince baştan başlar)."""
+    try:
+        import traceback
+        path = os.path.join(BASE, "hatalar.log")
+        mode = "w" if os.path.exists(path) and os.path.getsize(path) > 1_000_000 else "a"
+        with open(path, mode, encoding="utf-8") as f:
+            f.write("%s %s %s\n%s\n" % (datetime.now().isoformat(timespec="seconds"), where, e, traceback.format_exc()))
+    except OSError:
+        pass
+
+
+# ---------------------------------------------------------------- web sunucu
+class Server(ThreadingHTTPServer):
+    # Windows'ta SO_REUSEADDR iki programin ayni portu acmasina izin veriyor; kapat.
+    allow_reuse_address = os.name != "nt"
+    daemon_threads = True
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+    def send(self, code, body, ctype="application/json; charset=utf-8", extra=None):
+        if isinstance(body, (dict, list)):
+            body = json.dumps(body, ensure_ascii=False).encode("utf-8")
+        elif isinstance(body, str):
+            body = body.encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(body)))
+        if not (extra and "Cache-Control" in extra):
+            self.send_header("Cache-Control", "no-store")
+        for k, v in (extra or {}).items():
+            self.send_header(k, v)
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_POST(self):
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+            body = self.rfile.read(n) if n else b""
+            if self.path.startswith("/api/miniping"):
+                STATS["mini_ts"] = int(time.time())
+                return self.send(200, {"ok": True})
+            if self.path.startswith("/api/savas/save"):
+                return self.send(200, savas_save(body))
+            if self.path.startswith("/api/fights"):
+                return self.send(200, fights_post(body))
+            if self.path.startswith("/api/savas/auto"):
+                return self.send(200, savas_auto(body))
+            if self.path.startswith("/api/kadro"):
+                return self.send(200, kadro_post(body))
+            if self.path.startswith("/api/guncelle"):
+                return self.send(200, upd_post(body))
+            if self.path.startswith("/api/savas/reset"):
+                return self.send(200, savas_reset())
+            if self.path.startswith("/api/settings"):
+                return self.send(200, settings_post(body))
+            if self.path.startswith("/api/ledger"):
+                return self.send(200, ledger_post(self.path, body))
+            if self.path.startswith("/api/stok"):
+                return self.send(200, stok_post(body))
+            if self.path.startswith("/api/session"):
+                return self.send(200, session_post(body))
+            if self.path.startswith("/api/ext"):
+                return self.send(200, ext_post(body))
+            handle_payload(self.path, body)
+            self.send(200, "OK", "text/plain")
+        except Exception as e:
+            STATS["errors"] += 1
+            print("Veri islenemedi:", e)
+            log_error(self.path, e)
+            self.send(200, "OK", "text/plain")  # client'i yormamak icin yine OK
+
+    def do_GET(self):
+        u = urlparse(self.path)
+        qs = parse_qs(u.query)
+        try:
+            if u.path.startswith("/icon/"):
+                from urllib.parse import unquote
+                name = unquote(u.path[6:])
+                if name.endswith(".png"):
+                    name = name[:-4]
+                size = 128 if qs.get("s", ["64"])[0] == "128" else 64
+                try:
+                    q = min(5, max(1, int(qs.get("q", ["1"])[0])))
+                except ValueError:
+                    q = 1
+                data = get_icon(name, size, q)
+                if data is None:
+                    return self.send(404, b"", "text/plain")
+                return self.send(200, data, "image/png", {"Cache-Control": "max-age=2592000"})
+            if u.path in ("/", "/index.html"):
+                return self.send(200, load_page(), "text/html; charset=utf-8")
+            if u.path == "/api/book":
+                return self.send(200, api_book(qs))
+            if u.path == "/api/detail":
+                return self.send(200, api_detail(qs))
+            if u.path == "/api/shutdown" and self.client_address[0] == "127.0.0.1":
+                self.send(200, {"ok": True})
+                threading.Thread(target=SERVER.shutdown, daemon=True).start()
+                return
+            if u.path == "/api/itemdata":
+                return self.send(200, api_itemdata())
+            if u.path == "/api/festivals":
+                return self.send(200, api_festivals())
+            if u.path == "/api/gold":
+                return self.send(200, api_gold(qs))
+            if u.path == "/api/session":
+                return self.send(200, api_session())
+            if u.path == "/api/fights":
+                return self.send(200, api_fights())
+            if u.path == "/api/est":
+                return self.send(200, api_est())
+            if u.path == "/api/kadro":
+                return self.send(200, api_kadro(qs))
+            if u.path == "/api/kadro/kod":
+                with open(os.path.join(BASE, "kadro_apps_script.gs"), encoding="utf-8") as f:
+                    return self.send(200, f.read(), "text/plain; charset=utf-8")
+            if u.path == "/api/guncelle":
+                return self.send(200, dict({k: v for k, v in UPD.items() if k != "files"}, n=len(UPD["files"])))
+            if u.path == "/api/savas":
+                return self.send(200, api_savas())
+            if u.path == "/api/settings":
+                return self.send(200, api_settings())
+            if u.path == "/api/ext":
+                return self.send(200, {"enabled": EXT["enabled"], "region": EXT["region"], "error": EXT["error"],
+                                       "want": len(EXT["want"]), "have": len(EXT["last"])})
+            if u.path == "/api/ledger":
+                return self.send(200, api_ledger(qs))
+            if u.path == "/api/stok":
+                return self.send(200, stok_get())
+            if u.path == "/api/status":
+                return self.send(200, api_status())
+            if u.path == "/api/export.csv":
+                name = "albion_fiyatlar_%s.csv" % datetime.now().strftime("%Y%m%d_%H%M")
+                return self.send(200, export_csv(qs), "text/csv; charset=utf-8",
+                                 {"Content-Disposition": 'attachment; filename="%s"' % name})
+            self.send(404, {"error": "yok"})
+        except Exception as e:
+            self.send(500, {"error": str(e)})
+
+
+PAGE_PATH = os.path.join(BASE, "arayuz.html")
+ICON_DIR = os.path.join(BASE, "resimler")
+ICON_SEM = threading.Semaphore(8)
+ICON_RE = re.compile(r"[A-Za-z0-9_@]{1,90}")
+
+
+def get_icon(name, size, quality):
+    """Esya resmi: once yerel klasor, yoksa Albion'un resmi resim sunucusundan bir kez indirip kaydet.
+    Disari sadece esya kodu gider."""
+    if not ICON_RE.fullmatch(name):
+        return None
+    fn = os.path.join(ICON_DIR, "%s_%d_%d.png" % (name.replace("@", "-"), size, quality))
+    try:
+        with open(fn, "rb") as f:
+            return f.read()
+    except OSError:
+        pass
+    url = "https://render.albiononline.com/v1/item/%s.png?size=%d&quality=%d" % (name, size, quality)
+    with ICON_SEM:
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Kervan/1.0"})
+            with urllib.request.urlopen(req, timeout=15) as r:
+                data = r.read()
+        except Exception:
+            return None
+    if not data.startswith(b"\x89PNG"):
+        return None
+    try:
+        os.makedirs(ICON_DIR, exist_ok=True)
+        tmp = fn + ".tmp%d" % threading.get_ident()
+        with open(tmp, "wb") as f:
+            f.write(data)
+        os.replace(tmp, fn)
+    except OSError:
+        pass
+    return data
+
+
+def load_page():
+    # Arayuz ayri dosyada: degisince programi yeniden baslatmak gerekmez.
+    try:
+        with open(PAGE_PATH, encoding="utf-8") as f:
+            return f.read()
+    except OSError:
+        return "<h1>arayuz.html bulunamadi</h1><p>albion_market.py ile ayni klasore koy.</p>"
+
+
+# ---------------------------------------------------------------- baslat
+def main():
+    init_db()
+    fix_unknown_locations()
+    load_items()
+    threading.Thread(target=items_background, daemon=True).start()
+    threading.Thread(target=itemdata_background, daemon=True).start()
+    threading.Thread(target=ext_loop, daemon=True).start()
+    threading.Thread(target=backup_loop, daemon=True).start()
+    threading.Thread(target=mail_log_loop, daemon=True).start()
+    threading.Thread(target=spells_background, daemon=True).start()
+    threading.Thread(target=adc_update_loop, daemon=True).start()
+    session_load()
+    threading.Thread(target=session_loop, daemon=True).start()
+    threading.Thread(target=upd_loop, daemon=True).start()
+    try:
+        with open(os.path.join(BASE, "etkinlikler.json"), encoding="utf-8") as f:
+            FESTIVALS.update(json.load(f))
+    except (OSError, ValueError):
+        pass
+    global SERVER
+    srv = None
+    for attempt in range(2):
+        try:
+            srv = Server(("127.0.0.1", PORT), Handler)
+            break
+        except OSError:
+            if attempt == 0:  # eski surum aciksa kapatmayi dene
+                try:
+                    urllib.request.urlopen("http://127.0.0.1:%d/api/shutdown" % PORT, timeout=3).read()
+                    time.sleep(1.5)
+                except Exception:
+                    pass
+    if srv is None:
+        print("Port %d dolu. Eski kayit penceresi acik olabilir; onu kapatip tekrar dene." % PORT)
+        input("Kapatmak icin Enter...")
+        return
+    SERVER = srv
+    url = "http://127.0.0.1:%d" % PORT
+    print("=" * 60)
+    print(" Kervan calisiyor:  " + url)
+    print(" Veriler: " + DB_PATH)
+    print(" Bu pencereyi KAPATMA. Kapatinca kayit durur.")
+    print("=" * 60)
+    if "--no-browser" not in sys.argv:
+        threading.Timer(1.0, lambda: open_app(url)).start()
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    session_save()
+    # veritabanini duzgun kapat (WAL dosyasini ana dosyaya yaz)
+    try:
+        with db_lock:
+            conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+            conn.close()
+    except Exception:
+        pass
+
+
+if __name__ == "__main__":
+    main()
