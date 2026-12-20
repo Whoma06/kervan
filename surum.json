@@ -1,14 +1,14 @@
 {
- "surum": "1.19",
- "notlar": "Content aşamaları düzeltildi (Tamamlandı kalıcı ve salt okunur), Ready/Not Ready göstergeleri, Empty Role, Kadro tablosunda sıralama, DPS meter Takım grubunda.",
+ "surum": "1.20",
+ "notlar": "Loot paylaşımı ve guild kasası kaldırıldı; Balance'a guild'den oyuncu seçici ve guild tax %; Türkçe/İngilizce çeviriler baştan düzeltildi",
  "dosyalar": {
   "arayuz.html": {
    "url": "arayuz.html",
-   "sha256": "7ed41b0638b2374c594524f5d0e5971128b234f4502b048117ad8adfc99ce045"
+   "sha256": "6c61cde619a8baa1c68ee83d84e787666993f3a40cfdf763d289932f0b732252"
   },
   "albion_market.py": {
    "url": "albion_market.py",
-   "sha256": "fcd1e20ecf3cf38c4423fbed4706ebf66eb737ac84677f916505a6db7c0a5acd"
+   "sha256": "1d3aff9883e286f77532a854cdba3d390820a6ab189b57906c32778ec84d465f"
   },
   "kervan_baslat.pyw": {
    "url": "kervan_baslat.pyw",
