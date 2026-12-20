@@ -1,14 +1,14 @@
 {
- "surum": "1.16",
- "notlar": "Yeni Content Details ekranı: party'ler ana ekranda, slota tıklayarak katılım/başvuru, onaylı modda Katılımcılar paneli, + Rol ekle, Composition içe aktar, Party ekle.",
+ "surum": "1.17",
+ "notlar": "Guild başlıkları iki gruba toplandı (Takım / Organizasyon, tıklayınca açılır-kapanır); yetenek açıklaması her zaman en önde görünür.",
  "dosyalar": {
   "arayuz.html": {
    "url": "arayuz.html",
-   "sha256": "0bd9f3111b389141785ffa1045f901466b43353b7ca1dd507e91bd41d64e1714"
+   "sha256": "2f2bf2df3f27b8faa42527c3d211630ba79866dea3612a7855b84f1e4f8d6d09"
   },
   "albion_market.py": {
    "url": "albion_market.py",
-   "sha256": "fee70b81228fba7368fcb2d4995adc3ca1583c865c9c2e97696da26247086ac6"
+   "sha256": "31feb66dfa9432f7208d2d276f4ee2f98681f673aec7f19e7fb7ffc62825449e"
   },
   "kervan_baslat.pyw": {
    "url": "kervan_baslat.pyw",
