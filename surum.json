@@ -1,14 +1,14 @@
 {
- "surum": "1.13",
- "notlar": "Kervan 1.13: Comp editöründe sağdaki seat paneli kaldırıldı (rol, battle mount, düzenle, çoğalt satır üzerinde); swap eşyaları ana eşya resminin köşesinde küçük resim olarak görünür; gereksiz açıklama yazıları kaldırıldı.",
+ "surum": "1.14",
+ "notlar": "Kervan 1.14: swap köşe resmi küçük ve çerçevesiz; Build ekranı sıkılaştırıldı, build özeti kaldırıldı; metin kutuları yalnız aşağı büyür; Content sadeleştirildi (özet kartları, tekrarlar ve açıklama yazıları kaldırıldı, simgeli bilgi satırı).",
  "dosyalar": {
   "arayuz.html": {
    "url": "arayuz.html",
-   "sha256": "221f3d2de09f34696a1bee905f52aeaf36f295a8c2d26f2dda579630a0017d75"
+   "sha256": "c0d683a8f463761017d0e8f897c088fc61967d0e21154e78c34dabb9e0dee4e5"
   },
   "albion_market.py": {
    "url": "albion_market.py",
-   "sha256": "d98575094b4570570281d610ba48fcb4f08609afa731be7bc9413a1ab03ffa7d"
+   "sha256": "7a96c58dad8faa1cce2d4f2415021d086fb9c3097aa355dbbd635827586633b4"
   },
   "kervan_baslat.pyw": {
    "url": "kervan_baslat.pyw",
