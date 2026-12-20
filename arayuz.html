@@ -456,6 +456,33 @@ html.webonly .appmode,html.webonly #gnav [data-gt="savas"],html.webonly #updChec
 .dsm{display:flex;gap:6px;align-items:center;padding:4px 8px;border-radius:8px;background:rgba(255,255,255,.03)}.dsm.on{background:var(--accbg)}.dsmn{flex:1}
 .dstab{max-height:420px;overflow:auto}.dstab table{width:100%;font-size:13px}.dstab tr.dsb td{background:rgba(59,130,246,.18)}.dstab tr.dso td{background:rgba(239,68,68,.18)}.dstab tr.dsb.dso td{background:rgba(168,85,247,.22)}.dstab tr.dsa td{outline:1px solid var(--acc)}
 body.dispop header,body.dispop #tabs,body.dispop .ptitle,body.dispop footer{display:none!important}body.dispop .dsgrid,body.dispop .dssonuc{grid-template-columns:1fr}body.dispop main{padding:6px}
+.bdwrap.solyok{grid-template-columns:minmax(420px,1fr) 380px}.bdwrap.sagyok{grid-template-columns:300px minmax(420px,1fr)}.bdwrap.solyok.sagyok{grid-template-columns:1fr}
+.bdwrap{grid-template-columns:290px minmax(420px,1fr) 380px}.bdsidecol{max-height:calc(100vh - 96px);overflow:auto;padding-right:4px;scrollbar-width:thin}
+#bdBody.bdtam{position:fixed;inset:0;z-index:60;background:var(--bg,#0b0f17);overflow:auto;padding:14px}#bdBody.bdtam .bdsidecol,#bdBody.bdtam .bdlist{top:8px;max-height:calc(100vh - 80px)}
+@media(max-width:1180px){.bdwrap,.bdwrap.solyok{grid-template-columns:260px 1fr}.bdwrap.solyok{grid-template-columns:1fr}.bdsidecol{grid-column:1/-1;position:static;max-height:none}}
+.bdsidecol>*,.cp3-sol>*,.cp3-sag>*{flex-shrink:0}.bdtumsk{display:flex;flex-direction:column;gap:10px}.skkomp{border:1px solid rgba(148,163,184,.14);border-radius:12px;padding:8px 10px;background:rgba(0,0,0,.14)}.skkomp.on{border-color:#a78bfa;box-shadow:0 0 0 1px rgba(167,139,250,.35)}
+.skkomp-b{display:flex;gap:8px;align-items:center;margin-bottom:6px}.skkomp-b>div{display:flex;flex-direction:column;min-width:0;flex:1;font-size:13px}.skkomp-b .m{font-size:11.5px}.skkomp-i{padding:0;border:0;background:rgba(0,0,0,.3);border-radius:8px;cursor:pointer;flex:none}
+.skkomp-t{display:flex;gap:4px;flex:none}.bdq{padding:3px 4px!important;font-size:12px!important;min-width:0}.skkomp .skgrp{margin-bottom:6px}.skkomp .skbtn{width:46px;height:46px;border-radius:50%;padding:2px}.skkomp .skbtn .skico,.skpanel .skbtn .skico{border-radius:50%}.skpanel .skbtn{border-radius:50%}
+.sksecme{color:#fbbf24}.bddz{color:#fbbf24}.bddirty{color:#fbbf24;margin-left:4px}
+.bdalt{margin-top:12px;border-top:1px dashed rgba(148,163,184,.25);padding-top:10px}.bdalt h5{margin:0 0 4px}.bdalt-i{border:1px solid rgba(148,163,184,.16);border-radius:12px;padding:8px;margin-bottom:8px;background:rgba(0,0,0,.12);display:flex;flex-direction:column;gap:6px}
+.bdalt-b{display:flex;gap:8px;align-items:center}.bdalt-ad{display:flex;flex-direction:column;flex:1;min-width:0;font-size:13px}.bdalt-ad .m{font-size:11.5px}.bdalt-ops{display:flex;gap:3px}.bdalt-ops .b{padding:2px 7px}.bdalt-f{display:flex;gap:4px;flex-wrap:wrap}.bdalt-f input{flex:1;min-width:120px}.bdalt-not{width:100%}
+.bdlbtn{display:flex;gap:6px;flex-wrap:wrap}.bdlbtn .b{flex:1}
+.cp3{display:grid;grid-template-columns:300px minmax(0,1fr) 340px;gap:12px;align-items:start}.cp3.solyok{grid-template-columns:minmax(0,1fr) 340px}.cp3.sagyok{grid-template-columns:300px minmax(0,1fr)}.cp3.solyok.sagyok{grid-template-columns:minmax(0,1fr)}
+.cp3-sol,.cp3-sag{position:sticky;top:76px;max-height:calc(100vh - 96px);overflow:auto;scrollbar-width:thin;display:flex;flex-direction:column;gap:10px}.cp3-sol .icgrid2{grid-template-columns:1fr!important}.cp3-sol .card{margin:0}.cp3-orta{min-width:0}
+.cpkolon{display:flex;gap:10px;overflow-x:auto;align-items:flex-start;padding:4px 2px 12px;scrollbar-width:thin}.cpkol{flex:0 0 300px;margin:0!important;max-height:calc(100vh - 170px);display:flex;flex-direction:column}.cpkol .cpseats{overflow:auto;flex:1;min-height:40px}
+.cpkolon-ekle{flex:0 0 160px;min-height:160px;border:2px dashed rgba(148,163,184,.3);border-radius:14px;background:transparent;color:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:22px}.cpkolon-ekle span{font-size:14px}.cpkolon-ekle small{font-size:11px;text-align:center;padding:0 8px}.cpkolon-ekle:hover{border-color:#a78bfa}
+.cpph{display:flex;gap:4px;align-items:center;flex-wrap:wrap}.cpph .cpbtns{display:flex;gap:2px;margin-left:auto}.cpph .cpbtns .b{padding:1px 6px;font-size:11px}.cpp-ad{flex:1;min-width:0;font-weight:700}.cpp-n{min-width:26px;text-align:center;font-weight:800;padding:2px 6px;border-radius:8px;background:color-mix(in srgb,var(--pc) 30%,transparent)}.cpp-alt{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 4px;font-size:12px;align-items:center}.cpdag{display:flex;height:5px;border-radius:4px;overflow:hidden;background:rgba(148,163,184,.15);margin-bottom:4px}.cpdag i{display:block;height:100%}
+.cpp-ayar summary{cursor:pointer;font-size:12px}.cpp-ayarf{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}.cpp-ayarf input.b{flex:1;min-width:110px}
+.cprow{display:grid!important;grid-template-columns:20px 38px minmax(0,1fr) auto;grid-template-areas:"n w m x" "n w i i" "n w b b";gap:0 8px;align-items:center;padding:4px 6px!important;flex-wrap:nowrap!important}.cprow .cpsn{grid-area:n;font-size:12px;color:var(--mut);text-align:center}.cprow .cpsw{grid-area:w;width:38px;height:38px;display:grid;place-items:center;border-radius:8px;background:rgba(0,0,0,.3)}.cpsw-bos{opacity:.5}
+.cprow .cpsm{grid-area:m;display:flex;gap:6px;align-items:center;min-width:0;font-size:13px}.cprow .cpsm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cprow .cpsm .cprc{font-size:10.5px;flex:none}.cprow .cpsi{grid-area:i;display:flex;gap:2px;align-items:center;min-width:0;overflow:hidden}.cprow .cpsi .cprc{font-size:10.5px;margin-right:3px;flex:none}.cprow .cpsi img{border-radius:4px}.cprow .cpsx{grid-area:x;display:flex;gap:4px;font-size:12px}.cprow .cpbtns{grid-area:b;display:none;justify-content:flex-end}.cprow:hover .cpbtns,.cprow.on .cpbtns,.cprow:focus-within .cpbtns{display:flex}.cprow .cpbtns .b{padding:1px 5px;font-size:11px}
+.cpover{outline:2px dashed #a78bfa!important;outline-offset:2px;background:rgba(124,58,237,.12)!important}.cpsurukle .cpseats{min-height:60px}.cpbosp{padding:16px 8px;text-align:center;border:1px dashed rgba(148,163,184,.25);border-radius:10px}
+.cplib{display:flex;flex-direction:column;gap:8px;margin:0}.cplib-ust{display:flex;gap:6px;justify-content:space-between;flex-wrap:wrap;position:sticky;top:0;z-index:2;background:inherit}.cplib-q{width:100%;position:sticky;top:34px;z-index:2}.cplib-not{font-size:11.5px;margin:0}.cplib-g h5{display:flex;align-items:center;gap:6px;margin:8px 0 4px;font-size:12px;letter-spacing:.06em}
+.cplib-gl{display:flex;flex-direction:column;gap:4px}.cplib-gl.izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+.cplib-k{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:10px;background:var(--panel2,#1b2130);border-left:3px solid var(--c);cursor:grab;position:relative}.cplib-k:hover{background:color-mix(in srgb,var(--c) 12%,var(--panel2,#1b2130))}.cplib-k.izgara{flex-direction:column;text-align:center;border-left:0;border-top:3px solid var(--c);padding:8px 4px}
+.cplib-w{flex:none;display:grid;place-items:center}.cplib-m{display:flex;flex-direction:column;min-width:0;flex:1;font-size:12.5px}.cplib-m b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cplib-k.izgara .cplib-m b{white-space:normal;font-size:11.5px}.cplib-i{display:flex;gap:2px;align-items:center;justify-content:inherit}.cplib-i img{border-radius:3px}.cplib-ekle{padding:2px 8px!important;flex:none}.cplib-k.izgara .cplib-ekle{position:absolute;top:2px;right:2px}
+.cppv{position:fixed;z-index:90;width:320px;padding:10px 12px;border-radius:12px;background:#151a26;border:1px solid #3b4357;box-shadow:0 12px 30px rgba(0,0,0,.55);font-size:12.5px;pointer-events:none}.cppv-l{display:flex;flex-direction:column;gap:4px;margin-top:6px}.cppv-l>div{display:flex;gap:8px;align-items:center}.cppv-l>div>span{display:flex;flex-direction:column}
+.cpsag-tab{margin-bottom:2px}#cpBody.cptam{position:fixed;inset:0;z-index:60;background:var(--bg,#0b0f17);overflow:auto;padding:14px}#cpBody.cptam .cp3-sol,#cpBody.cptam .cp3-sag{top:8px}
+@media(max-width:1180px){.cp3,.cp3.solyok,.cp3.sagyok{grid-template-columns:1fr}.cp3-sol,.cp3-sag{position:static;max-height:none}}
 </style>
 </head>
 <body>
@@ -2690,8 +2717,8 @@ let BD={kapsam:'guild',list:null,det:null,ed:null,dirty:false,busy:false,loading
 const BD_SLOTS=[['kafa','Kafa'],['pelerin','Pelerin'],['ana','Ana el'],['govde','Göğüs'],['yan','Off hand'],['iksir','İksir'],['ayak','Ayakkabı'],['yemek','Yemek'],['binek','Binek']];
 const BD_SLOTAD=Object.fromEntries(BD_SLOTS);
 const BD_IZGARA=[[null,'kafa','pelerin'],['ana','govde','yan'],['iksir','ayak','yemek'],[null,'binek',null]];
-const BD_ROLLER=['Caller','Main Tank','Off Tank','Healer','Support','DPS','Scout','BattleMount'];
-const BD_ROLRENK={Caller:'#b07cff','Main Tank':'#5aa9ff','Off Tank':'#5aa9ff',Healer:'#4ade80',Support:'#f59e0b',DPS:'#ef6b6b',Scout:'#9aa3b5',BattleMount:'#9aa3b5'};
+const BD_ROLLER=['Caller','Defensive Tank','Offensive Tank','Support','Healer','DPS','Melee DPS','Ranged DPS','Battle Mount','Fill/Any','Scout'];
+const BD_ROLRENK={Caller:'#b07cff','Main Tank':'#5aa9ff','Defensive Tank':'#5aa9ff','Off Tank':'#22d3ee','Offensive Tank':'#22d3ee',Healer:'#4ade80',Support:'#f59e0b',DPS:'#ef6b6b','Melee DPS':'#ef6b6b','Ranged DPS':'#fb7185',Scout:'#2dd4bf',BattleMount:'#9aa3b5','Battle Mount':'#9aa3b5','Fill/Any':'#64748b'};
 const BD_KALITELI=['kafa','govde','ayak','pelerin','ana','yan'];
 const BD_TIERWORD=/^(T\d\.\d\s+)?(Beginner's|Novice's|Journeyman's|Adept's|Expert's|Master's|Grandmaster's|Elder's|Acemi|Kalfa|Ehil|Uzman|Büyük Usta|Usta|Yüce|Çırak|Başlangıç)\s+/;
 let BDCAT=null;
@@ -2699,15 +2726,28 @@ function bdSlotOf(id){const x=IT[id];if(!x||!x.s)return null;const[a,b]=x.s;
  if(/_TOOL_|_BP$/.test(id))return null;
  if(a==='weapons'&&/^T\d_(MAIN|2H)_/.test(id))return'ana';if(a==='head'&&/^T\d_HEAD_/.test(id))return'kafa';if(a==='armors'&&/^T\d_ARMOR_/.test(id))return'govde';
  if(a==='shoes'&&/^T\d_SHOES_/.test(id))return'ayak';if(a==='capes'&&/^T\d_CAPE(ITEM_[A-Z0-9_]+)?$/.test(id))return'pelerin';if(a==='offhands'&&/^T\d_OFF_/.test(id))return'yan';
- if(a==='consumables'&&b==='food'&&/^T\d_MEAL_/.test(id))return'yemek';if(a==='consumables'&&b==='potions'&&/^T\d_POTION_/.test(id))return'iksir';if(a==='mounts'&&/^T[2-8]_MOUNT_/.test(id))return'binek';return null}
+ if(a==='consumables'&&b==='food'&&/^T\d_MEAL_/.test(id))return'yemek';if(a==='consumables'&&b==='potions'&&/^T\d_POTION_/.test(id))return'iksir';if(a==='mounts'&&(/^T[2-8]_MOUNT_/.test(id)||(/^UNIQUE_MOUNT_/.test(id)&&!/_TEST$/.test(id)&&bdParse(id))))return'binek';return null}
 function bdKatalog(){if(BDCAT&&BDCAT._n===Object.keys(IT).length)return BDCAT;const c={_n:Object.keys(IT).length};BD_SLOTS.forEach(([s])=>c[s]=new Map());
- for(const id of Object.keys(IT)){const m=id.match(/^T(\d)_([A-Z0-9_]+?)(?:@(\d))?$/);if(!m)continue;const sl=bdSlotOf(m[3]?`T${m[1]}_${m[2]}`:id)||bdSlotOf(id);if(!sl)continue;
-  if(sl==='yemek'||sl==='iksir'){if(+m[3]>3)continue}if(sl==='binek'&&m[3])continue;
+ for(const id of Object.keys(IT)){let m=id.match(/^T(\d)_([A-Z0-9_]+?)(?:@(\d))?$/);
+  // UNIQUE_MOUNT_* (battle mount varyantları, özel binekler): tier oyun dosyasındaki @tier değeri (Bronze 5 · Silver 6 · Gold 7 · Crystal 8)
+  if(!m){if(!/^UNIQUE_MOUNT_/.test(id))continue;const p=bdParse(id);if(!p||bdSlotOf(id)!=='binek')continue;m=[id,String(p.t),p.base,'']}
+  const sl=m[3]?(bdSlotOf(`T${m[1]}_${m[2]}`)||bdSlotOf(id)):bdSlotOf(id);if(!sl)continue;
+  if((sl==='yemek'||sl==='iksir')&&+m[3]>3)continue;if(sl==='binek'&&+m[3]>1)continue;
   let f=c[sl].get(m[2]);if(!f){f={base:m[2],fam:(IT[id].s||[])[1]||'',tiers:{}};c[sl].set(m[2],f)}(f.tiers[m[1]]=f.tiers[m[1]]||new Set()).add(+(m[3]||0))}
- for(const[s]of BD_SLOTS)for(const f of c[s].values()){const t=Object.keys(f.tiers).map(Number).sort((a,b)=>a-b);f.tl=t;const rep=`T${t[t.length-1]}_${f.base}`;f.ad=String(nameOf(rep)||f.base).replace(BD_TIERWORD,'');f.en=String((ITN_EN||{})[rep]||ITN[rep]||'').replace(BD_TIERWORD,'')}
+ for(const[s]of BD_SLOTS)for(const f of c[s].values()){const t=Object.keys(f.tiers).map(Number).sort((a,b)=>a-b);f.tl=t;const rep=bdFamId(f,t[t.length-1]);f.ad=String(nameOf(rep)||f.base).replace(BD_TIERWORD,'').replace(BD_VARWORD,'');f.en=String((ITN_EN||{})[rep]||ITN[rep]||'').replace(BD_TIERWORD,'').replace(BD_VARWORD,'')}
  return(BDCAT=c)}
-const bdParse=id=>{const m=String(id||'').match(/^T(\d)_([A-Z0-9_]+?)(?:@(\d))?$/);return m?{t:+m[1],base:m[2],e:+(m[3]||0)}:null};
-const bdId=(t,base,e)=>`T${t}_${base}${e?'@'+e:''}`;
+const BD_VARWORD=/^(Crystal|Gold|Silver|Bronze|Kristal|Altın|Gümüş|Bronz)\s+/;
+const BD_UNQSUF={5:'BRONZE',6:'SILVER',7:'GOLD',8:'CRYSTAL'},BD_UNQK={BRONZE:5,SILVER:6,GOLD:7,CRYSTAL:8};
+// varyant eki olmayan özel binekler: tier = oyun dosyasındaki @tier (ao-bin-dumps items.json)
+const BD_UNQT={"UNIQUE_MOUNT_RAM_XMAS":3,"UNIQUE_MOUNT_RAM_TELLAFRIEND":3,"UNIQUE_MOUNT_MOABIRD_TELLAFRIEND":6,"UNIQUE_MOUNT_BAT_TELLAFRIEND":3,"UNIQUE_MOUNT_GIANTTOAD_TELLAFRIEND":3,"UNIQUE_MOUNT_PANDA_TELLAFRIEND":6,"UNIQUE_MOUNT_GIANTTOAD_02_TELLAFRIEND":3,"UNIQUE_MOUNT_BAT_PERSONAL":7,"UNIQUE_MOUNT_BEAR_KEEPER_ADC":7,"UNIQUE_MOUNT_BLACK_PANTHER_ADC":8,"UNIQUE_MOUNT_MORGANA_RAVEN_ADC":6,"UNIQUE_MOUNT_GIANT_HORSE_ADC":7,"UNIQUE_MOUNT_UNDEAD_DIREBOAR_ADC":7,"UNIQUE_MOUNT_DIVINE_OWL_ADC":6,"UNIQUE_MOUNT_HERETIC_MULE_ADC":6,"UNIQUE_MOUNT_RHINO_TELLAFRIEND":3,"UNIQUE_MOUNT_GIANTSTAG_FOUNDER_EPIC":3};
+const bdParse=id=>{id=String(id||'');let m=id.match(/^T(\d)_([A-Z0-9_]+?)(?:@(\d))?$/);if(m)return{t:+m[1],base:m[2],e:+(m[3]||0)};
+ m=id.match(/^(UNIQUE_MOUNT_[A-Z0-9_]+?)_(BRONZE|SILVER|GOLD|CRYSTAL)$/);if(m)return{t:BD_UNQK[m[2]],base:m[1],e:0,u:1};
+ return BD_UNQT[id]?{t:BD_UNQT[id],base:id,e:0,u:2}:null};
+const bdId=(t,base,e)=>/^UNIQUE_/.test(base)?(BD_UNQT[base]?base:base+'_'+BD_UNQSUF[t]):`T${t}_${base}${e?'@'+e:''}`;
+// ailenin bir tier'daki gerçekten var olan en düşük enchant'ı (ör. Command Mammoth yalnız T8.1 olarak var)
+function bdFamId(f,t){const tt=f.tiers[t]?t:f.tl[f.tl.length-1];const E=[...(f.tiers[tt]||[0])];return bdId(tt,f.base,Math.min(...E))}
+// Battle mount bilgisi (oyun dosyasından): {bm:1, dz:Disarray puanı, t:tier}
+function bdBinek(id){const b=String(id||'').split('@')[0];return(SKL&&SKL.M&&SKL.M[b])||null}
 const bd2H=e=>!!(e&&e.ana&&/^T\d_2H_/.test(e.ana.id));
 function bdAd(id){return String(nameOf(id)||id)}
 function bdTierTxt(id){const p=bdParse(id);return p?`T${p.t}.${p.e}`:''}
@@ -2723,21 +2763,21 @@ async function bdLoadList(){if(WEB_ONLY&&!kdCfg().webAd){BD.hata='webad';BD.err=
  try{const d=await bdGet({build:'liste',kapsam:BD.kapsam});if(!d.ok){const ch=BD.hata!==d.hata;BD.hata=d.hata;BD.err=icMsg(d);return ch}
   const sig=JSON.stringify(d.liste);const ch=sig!==BD.sig||!!BD.hata;BD.sig=sig;BD.list=d.liste;BD.hata=null;BD.err=null;BD.ts=Date.now();return ch}
  catch(e){BD.hata='baglanti';BD.err='Guild sunucusuna ulaşılamadı; birkaç saniyede bir yeniden denenecek.';return true}}
-async function bdLoadDet(id){try{const d=await bdGet({build:id});if(!d.ok){toast(icMsg(d));return null}return d}catch(e){toast('Guild sunucusuna ulaşılamadı.');return null}}
+async function bdLoadDet(id){try{const d=await bdGet({build:id});if(!d.ok||!d.build){toast(d.ok?'Build açılamadı: önce guild girişini tamamla.':icMsg(d));return null}return d}catch(e){toast('Guild sunucusuna ulaşılamadı.');return null}}
 function bdCikisOnay(){return!BD.dirty||confirm('Bu build\'de kaydedilmemiş değişiklikler var; kaybolacak. Devam edilsin mi?')}
 async function bdAc(id){if(!bdCikisOnay())return;BD.busy=true;renderBuild();const d=await bdLoadDet(id);BD.busy=false;if(d){BD.det=d;BD.ed=bdEdFrom(d.build);BD.dirty=false;BD.slot=null;BD.uzak=null;BD.cmp=null}renderBuild()}
 function bdYeni(){if(!bdCikisOnay())return;BD.det=null;BD.ed={id:null,rev:0,kapsam:BD.kapsam,istek:bdRastgele(),meta:bdBos(),ek:{}};BD.dirty=false;BD.slot=null;BD.cmp=null;BD.uzak=null;BD.gorunum='editor';renderBuild()}
 
-function renderBuild(){const body=$('#bdBody');if(!body)return;bdBind();if(!SKL)skYukle();
+function renderBuild(){const body=$('#bdBody');if(!body)return;bdBind();if(!SKL)skYukle();body.classList.toggle('bdtam',!!BD.tam);
  if(BD.list!==null&&!BD.loading&&!BD.hata&&Date.now()-BD.ts>6000){BD.loading=true;bdLoadList().then(ch=>{BD.loading=false;if(ch&&TAB==='build')renderBuild()})}
  if(BD.list===null&&!BD.hata){body.innerHTML=iskelet(4);if(!BD.loading){BD.loading=true;bdLoadList().then(()=>{BD.loading=false;if(TAB==='build')renderBuild()})}return}
  if(BD.hata&&IC_KIMLIK.includes(BD.hata)){body.innerHTML=`<div class="card" style="border-left:4px solid #7c3aed"><b>🛡️ Önce guild sayfana gir</b><p class="m" style="margin:6px 0 10px">${esc(BD.err||'')} Build sayfası, Kadro sayfasıyla aynı guild girişini kullanır.</p><button class="b icpri" data-bd="kadro">👥 Kadro sayfasına git</button> <button class="b" data-bd="yenile">↻ Tekrar dene</button></div>`;i18Tree(body);return}
  if(BD.list===null){body.innerHTML=`<div class="card"><b>⚠ Build listesi açılamadı</b><p class="m">${esc(BD.err||'')}</p><button class="b" data-bd="yenile">↻ Tekrar dene</button></div>`;i18Tree(body);return}
  const top=`<div class="bar icbar"><span class="ictog" role="group" aria-label="Kütüphane"><button class="${BD.kapsam==='guild'?'on':''}" data-bd="kapsam" data-v="guild">🛡️ Guild Builds</button><button class="${BD.kapsam==='kisisel'?'on':''}" data-bd="kapsam" data-v="kisisel">👤 My Builds</button></span>
-  <span class="ictog" role="group" aria-label="Görünüm"><button class="${BD.gorunum==='editor'?'on':''}" data-bd="gorunum" data-v="editor">Editor</button><button class="${BD.gorunum==='kart'?'on':''}" data-bd="gorunum" data-v="kart">Kartlar</button><button class="${BD.gorunum==='tablo'?'on':''}" data-bd="gorunum" data-v="tablo">Tablo</button></span>
+  <span class="ictog" role="group" aria-label="Görünüm"><button class="${BD.gorunum==='editor'?'on':''}" data-bd="gorunum" data-v="editor">Editor</button><button class="${BD.gorunum==='kart'?'on':''}" data-bd="gorunum" data-v="kart">Kartlar</button><button class="${BD.gorunum==='tablo'?'on':''}" data-bd="gorunum" data-v="tablo">Tablo</button></span>${BD.gorunum==='editor'?`<span class="ictog" role="group" aria-label="Paneller"><button class="${BD.solKapali?'':'on'}" data-bd="solPanel" title="Kütüphane panelini aç/kapat">◧ Kütüphane</button><button class="${BD.sagKapali?'':'on'}" data-bd="sagPanel" title="Detay ve yetenek panelini aç/kapat">◨ Detay</button><button class="${BD.tam?'on':''}" data-bd="tamEkran" title="Tam ekran">⛶</button></span>`:''}
   <span class="m">${BD.kapsam==='guild'?'Guild\'deki herkes görür ve düzenleyebilir; her kayıt bir sürüm olarak saklanır.':'Yalnızca sen görürsün. Guild\'e paylaşmak bağımsız bir kopya oluşturur.'}</span>
   <span class="m" style="margin-left:auto">${BD.err&&BD.hata==='baglanti'?`<span class="neg">⚠ ${esc(BD.err)}</span>`:BD.ts?`🔄 ${Date.now()-BD.ts<12000?'güncel':ago(Math.floor(BD.ts/1000))+' önce'}`:''}</span></div>`;
- body.innerHTML=top+(BD.gorunum==='tablo'?bdTabloHtml():BD.gorunum==='kart'?bdKartHtml():`<div class="bdwrap">${bdListeHtml()}${bdEditorHtml()}${bdDetayHtml()}</div>`)+bdPickerHtml()+bdCmpHtml();i18Tree(body)}
+ body.innerHTML=top+(BD.gorunum==='tablo'?bdTabloHtml():BD.gorunum==='kart'?bdKartHtml():`<div class="bdwrap ${BD.solKapali?'solyok':''} ${BD.sagKapali?'sagyok':''}">${BD.solKapali?'':bdListeHtml()}${bdEditorHtml()}${BD.sagKapali?'':bdDetayHtml()}</div>`)+bdPickerHtml()+bdCmpHtml();i18Tree(body)}
 
 function bdFiltreli(){const q=BD.q.trim().toLowerCase();return(BD.list||[]).filter(b=>(!BD.rolF||b.rol===BD.rolF)&&(!BD.favF||b.favori)&&(!BD.tagF||(b.etiketler||[]).includes(BD.tagF))&&
  (!q||[b.baslik,b.aciklama,b.sahip,b.rol,b.kategori,...(b.etiketler||[]),...Object.values(b.ekipman||{}).map(x=>x&&bdAd(x.id))].join(' ').toLowerCase().includes(q)))}
@@ -2747,10 +2787,21 @@ function bdFiltreHtml(){const roller=[...new Set([...BD_ROLLER,...(BD.list||[]).
 function bdEkIkon(e,s){const x=(e||{})[s];return x?`<span class="bdmini" title="${esc(BD_SLOTAD[s]+': '+bdAd(x.id)+' '+bdTierTxt(x.id))}">${ICO(x.id,30,x.q)}</span>`:`<span class="bdmini bos" title="${esc(BD_SLOTAD[s])}: boş">—</span>`}
 function bdListeHtml(){const L=bdFiltreli(),sel=BD.ed&&BD.ed.id;
  return`<div class="card bdlist">${bdFiltreHtml()}<div class="bditems" role="list">${L.length?L.map(b=>`<div class="bditem ${sel===b.id?'on':''}" role="listitem" tabindex="0" data-bd="ac" data-id="${esc(b.id)}">
-   <div class="bdih"><span class="bdrol" style="--c:${rolRenk(b.rol)}">${esc(b.rol||'—')}</span><b data-notr>${esc(b.baslik)}</b>${b.favori?'<span title="Favori">★</span>':''}</div>
+   <div class="bdih"><span class="bdrol" style="--c:${rolRenk(b.rol)}">${esc(b.rol||'—')}</span><b data-notr>${esc(b.baslik)}</b>${b.favori?'<span title="Favori">★</span>':''}${sel===b.id&&BD.dirty?'<span class="bddirty" title="Kaydedilmemiş değişiklik var">●</span>':''}</div>
    <div class="bdicons">${['ana','yan','kafa','govde','ayak','pelerin'].map(s=>bdEkIkon(b.ekipman,s)).join('')}</div>
    <div class="m" style="font-size:11.5px"><span data-notr>${esc(b.sahip)}</span> · ${esc(ago(Math.floor(b.guncelleme/1000)))} önce · v${b.rev}</div></div>`).join(''):`<div class="m icemp">${(BD.list||[]).length?'Filtreye uyan build yok.':BD.kapsam==='guild'?'Guild\'in henüz build kaydetmemiş.':'Henüz kişisel build\'in yok.'}</div>`}</div>
-  <div class="bdlbtn"><button class="b icpri" data-bd="yeni">➕ Yeni build</button></div></div>`}
+  <div class="bdlbtn"><button class="b icpri" data-bd="yeni">➕ Yeni build</button><button class="b" data-bd="disaAktar" title="Listelenen build'leri dosyaya kaydet" ${L.length?'':'disabled'}>⬇ Dışa aktar</button><button class="b" data-bd="iceAktar" title="Kervan build dosyasından ekle">⬆ İçe aktar</button><input type="file" id="bdIceDosya" accept=".json,application/json" hidden></div>
+  <div class="m" style="font-size:11px;text-align:center">${L.length}${L.length!==(BD.list||[]).length?' / '+(BD.list||[]).length:''} build</div></div>`}
+// Dışa / içe aktarma (biçim: kervan-build v1). İçe aktarma her build'i yeni ve bağımsız bir kayıt olarak ekler; var olanlara dokunmaz.
+function bdDisaAktar(){const L=bdFiltreli();const veri={bicim:'kervan-build',v:1,tarih:new Date().toISOString(),buildler:L.map(b=>({baslik:b.baslik,aciklama:b.aciklama||'',rol:b.rol||'',kategori:b.kategori||'',etiketler:b.etiketler||[],notlar:b.notlar||'',ekipman:b.ekipman||{}}))};
+ dosyaIndir(`kervan-buildler-${BD.kapsam}-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify(veri,null,1),'application/json');toast(`${L.length} build dışa aktarıldı.`)}
+async function bdIceAktar(f){let d;try{if(f.size>2e6)throw 0;d=JSON.parse(await f.text())}catch(e){toast('Dosya okunamadı (Kervan build dosyası değil ya da çok büyük).');return}
+ const L=d&&d.bicim==='kervan-build'&&Array.isArray(d.buildler)?d.buildler:null;if(!L){toast('Bu bir Kervan build dosyası değil.');return}
+ if(!L.length){toast('Dosyada build yok.');return}if(L.length>100){toast('Tek seferde en fazla 100 build içe aktarılabilir.');return}
+ if(!confirm(`${L.length} build ${BD.kapsam==='guild'?'Guild Builds':'My Builds'} kütüphanesine yeni kayıt olarak eklensin mi? Var olan build'ler değişmez.`))return;
+ BD.busy=true;renderBuild();let ok=0;const hata=[];
+ for(const b of L){try{const r=await bdPost({islem:'build_olustur',kapsam:BD.kapsam,istek:bdRastgele(),alanlar:{baslik:String(b.baslik||'Build').slice(0,80),aciklama:b.aciklama||'',rol:b.rol||'',kategori:b.kategori||'',etiketler:Array.isArray(b.etiketler)?b.etiketler:[],notlar:b.notlar||''},ekipman:b.ekipman||{}});if(r.ok)ok++;else hata.push(`${b.baslik||'?'}: ${icMsg(r)}`)}catch(e){hata.push(`${b.baslik||'?'}: bağlantı hatası`)}}
+ BD.busy=false;BD.list=null;BD.sig='';await bdLoadList();renderBuild();toast(`${ok} build eklendi${hata.length?`, ${hata.length} eklenemedi (${hata.slice(0,2).join('; ')})`:''}.`)}
 function bdTabloHtml(){const L=bdFiltreli();return`<div class="card"><div class="bar icbar" style="margin:0 0 8px">${bdFiltreHtml()}<button class="b icpri" data-bd="yeni">➕ Yeni build</button></div>
  <div class="bdtbl"><table><thead><tr><th>Rol</th><th>Build</th><th>Açıklama</th><th>Etiketler</th>${BD_SLOTS.map(([s,l])=>`<th class="c">${l}</th>`).join('')}<th>Oluşturan</th></tr></thead><tbody>
  ${L.map(b=>`<tr data-bd="ac" data-id="${esc(b.id)}" tabindex="0"><td><span class="bdrol" style="--c:${rolRenk(b.rol)}">${esc(b.rol||'—')}</span></td><td><b data-notr>${esc(b.baslik)}</b>${b.favori?' ★':''}</td><td class="m" data-notr>${esc((b.aciklama||'').slice(0,80))}</td><td data-notr>${(b.etiketler||[]).map(t=>`<span class="ickat">${esc(t)}</span>`).join(' ')}</td>${BD_SLOTS.map(([s])=>`<td class="c">${bdEkIkon(b.ekipman,s)}</td>`).join('')}<td data-notr>${esc(b.sahip)}</td></tr>`).join('')||`<tr><td colspan="${5+BD_SLOTS.length}" class="m icemp">Build yok.</td></tr>`}</tbody></table></div></div>`}
@@ -2781,39 +2832,60 @@ function bdEditorHtml(){const ed=BD.ed;if(!ed)return`<div class="card bded bdbos
  ${surum.length?`<details class="icsub" ${BD.surumAcik?'open':''} data-bd-d="surum"><summary><b>Sürüm geçmişi</b> <span class="m">(${surum.length})</span></summary>${surum.map((v,i)=>`<div class="ichist"><b>v${v.rev}</b><span class="m">${esc(icTarih(v.zaman))} · <span data-notr>${esc(v.degistiren)}</span></span><span>${v.degisen.map(x=>x.startsWith('geri:')?`↩ v${x.slice(5)}'e dönüş`:esc(BD_SLOTAD[x]||({baslik:'ad',aciklama:'açıklama',rol:'rol',kategori:'içerik türü',notlar:'not',etiketler:'etiketler'}[x]||x))).join(', ')||'ilk kayıt'}</span>
    ${i?`<span style="margin-left:auto;display:flex;gap:4px"><button class="b" data-bd="surumcmp" data-rev="${v.rev}">⇄ Farkı gör</button>${w?`<button class="b" data-bd="surumgeri" data-rev="${v.rev}" ${BD.busy?'disabled':''}>↩ Bu sürüme dön</button>`:''}</span>`:'<span class="m" style="margin-left:auto">güncel</span>'}</div>`).join('')}</details>`:''}</div>`}
 
-function bdDetayHtml(){const ed=BD.ed,s=BD.slot,x=ed&&s?ed.ek[s]:null;const kart=bdDetayKart();return x&&SK_SLOTLU.includes(s)?`<div class="bdsidecol">${kart}${skPanelHtml(x,s,bdYazabilir()&&!BD.busy,'bd')}</div>`:kart}
-function bdDetayKart(){const ed=BD.ed,s=BD.slot,x=ed&&s?ed.ek[s]:null;
+const BD_SKSIRA=['ana','yan','kafa','govde','ayak','pelerin','yemek','iksir','binek'];
+function bdDetayHtml(){const ed=BD.ed;const kart=bdDetayKart();if(!ed)return kart;return`<div class="bdsidecol">${kart}${bdTumYetHtml()}</div>`}
+// Her eşya için tier/enchant seçimi (hızlı erişim) — slot verilirse o slotun eşyasını, alt verilirse alternatifini değiştirir
+function bdTierSec(s,x,w,ai){const p=bdParse(x.id);if(!p)return'';const cat=bdKatalog()[s],f=cat&&cat.get(p.base),tl=f?f.tl:[p.t],el=f&&f.tiers[p.t]?[...f.tiers[p.t]].sort():[p.e];const da=`data-bd-slot="${s}"${ai!=null?` data-bd-alt="${ai}"`:''}`;
+ return`<select class="b bdq" ${da} data-bd-v="tier" ${w&&tl.length>1?'':'disabled'} aria-label="Tier">${tl.map(t=>`<option ${t===p.t?'selected':''} value="${t}">T${t}</option>`).join('')}</select><select class="b bdq" ${da} data-bd-v="ench" ${w&&el.length>1?'':'disabled'} aria-label="Enchant">${el.map(e=>`<option ${e===p.e?'selected':''} value="${e}">.${e}</option>`).join('')}</select>`}
+function bdTumYetHtml(){const ed=BD.ed,w=bdYazabilir()&&!BD.busy;const L=BD_SKSIRA.filter(s=>ed.ek[s]);
+ if(!L.length)return`<div class="card skpanel"><h5>YETENEKLER</h5><p class="m">Eşya ekledikçe tüm yetenekleri burada görünür.</p></div>`;
+ const eksik=L.filter(s=>{const x=ed.ek[s],set=skSet(x.id);if(!set)return false;const sk=skNorm(x.sk||{},set);return SK_SIRA.some(k=>set[k]&&set[k].length>1&&!sk[k])});
+ return`<div class="card skpanel bdtumsk"><h5>TÜM YETENEKLER ${eksik.length?`<span class="m sksecme" style="letter-spacing:0">· ${eksik.length} eşyada seçilmemiş yetenek var</span>`:''}</h5>
+ ${L.map(s=>{const x=ed.ek[s],b=bdBinek(x.id);return skPanelHtml(x,s,w,'bd',{kompakt:1,on:BD.slot===s,bas:`<div class="skkomp-b"><button type="button" class="skkomp-i" data-bd="slot" data-slot="${s}" title="${esc(BD_SLOTAD[s])}: ayrıntılar">${ICO(x.id,40,x.q)}</button><div><b data-notr>${esc(temizAd(x.id))}</b><span class="m">${esc(BD_SLOTAD[s])}${b&&b.bm?` · <b class="bddz">⚔ Battle mount · DZ ${b.dz}</b>`:''}${x.alt&&x.alt.length?` · ⇄ ${x.alt.length} alternatif`:''}</span></div><span class="skkomp-t">${bdTierSec(s,x,w)}</span></div>`})}).join('')}</div>`}
+// Item swap: slot başına bağımsız alternatifler (ana eşyayı hiçbir zaman otomatik değiştirmez)
+function bdAltHtml(s,x,w){const A=x.alt||[];
+ return`<div class="bdalt"><h5>ALTERNATİFLER (SWAP) <span class="m" style="letter-spacing:0">${A.length}/5</span></h5>
+ <p class="m" style="font-size:11.5px;margin:0 0 6px">Ana eşya değişmez. Durumuna göre takılabilecek seçenekleri, kendi tier, enchant, kalite ve yetenekleriyle ekle.</p>
+ ${A.map((a,i)=>`<div class="bdalt-i"><div class="bdalt-b">${ICO(a.id,40,a.q)}<div class="bdalt-ad"><b data-notr>${esc(temizAd(a.id))}</b><span class="m">${bdTierTxt(a.id)}${a.q>1?' · '+esc(QN[a.q]||''):''}${a.amac?' · '+esc(a.amac):''}</span></div>
+   ${w?`<span class="bdalt-ops"><button class="b" data-bd="altTasi" data-slot="${s}" data-i="${i}" data-yon="-1" ${i?'':'disabled'} title="Yukarı taşı" aria-label="Yukarı taşı">↑</button><button class="b" data-bd="altTasi" data-slot="${s}" data-i="${i}" data-yon="1" ${i<A.length-1?'':'disabled'} title="Aşağı taşı" aria-label="Aşağı taşı">↓</button><button class="b icno" data-bd="altSil" data-slot="${s}" data-i="${i}" title="Alternatifi kaldır" aria-label="Alternatifi kaldır">✕</button></span>`:''}</div>
+   <div class="bdalt-f">${bdTierSec(s,a,w,i)}${BD_KALITELI.includes(s)?`<select class="b bdq" data-bd-slot="${s}" data-bd-alt="${i}" data-bd-v="q" ${w?'':'disabled'} aria-label="Kalite">${[1,2,3,4,5].map(q=>`<option ${(a.q||1)===q?'selected':''} value="${q}">${esc(QN[q])}</option>`).join('')}</select>`:''}
+    <input class="b" data-bd-alt="${i}" data-bd-slot="${s}" data-bd-av="amac" value="${esc(a.amac||'')}" maxlength="60" placeholder="Amaç (ör. Anti-kite)" ${w?'':'disabled'} aria-label="Amaç"></div>
+   <input class="b bdalt-not" data-bd-alt="${i}" data-bd-slot="${s}" data-bd-av="not" value="${esc(a.not||'')}" maxlength="300" placeholder="Açıklama / ne zaman takılır" ${w?'':'disabled'} aria-label="Açıklama">
+   ${skPanelHtml(a,s,w,'bd',{alt:i,kompakt:1})}</div>`).join('')}
+ ${w&&A.length<5?`<button class="b" data-bd="altEkle" data-slot="${s}">+ Alternatif ekle</button>`:''}</div>`}
+function bdDetayKart(){const ed=BD.ed,s=BD.slot,x=ed&&s?ed.ek[s]:null;if(ed&&s&&x&&!bdParse(x.id))return`<div class="card bdside"><h5>EŞYA DETAYLARI</h5><p class="icnote bad">"${esc(x.id)}" tanınmadı.</p>${bdYazabilir()?`<button class="b icno" data-bd="kaldir" data-slot="${s}">Kaldır</button>`:''}</div>`;
  let h=`<div class="card bdside"><h5>EŞYA DETAYLARI</h5>`;
  if(!ed||!s)return ed?bdOzetHtml(ed):h+'<p class="m">Henüz bir build seçilmedi.</p></div>';
  const w=bdYazabilir()&&!BD.busy;
  if(!x)return h+`<p><b>${esc(BD_SLOTAD[s])}</b> boş.</p>${s==='yan'&&bd2H(ed.ek)?'<p class="icnote">İki elli silah seçili; off-hand kullanılamaz. Tek elli bir silah seçince bu slot açılır.</p>':w?`<button class="b icpri" data-bd="sec" data-slot="${s}">+ Eşya seç</button>`:''}</div>`;
  const p=bdParse(x.id),cat=bdKatalog()[s],f=cat&&cat.get(p.base),tl=f?f.tl:[p.t],el=f&&f.tiers[p.t]?[...f.tiers[p.t]].sort():[p.e];
  const ok=!!IT[x.id];
- return h+`<div class="bdsd"><span>${ICO(x.id,96,x.q)}</span><div><b data-notr>${esc(bdAd(x.id))}</b><div class="m">${esc(BD_SLOTAD[s])} · ${bdTierTxt(x.id)}${IT[x.id]&&IT[x.id].w?' · '+IT[x.id].w+' kg':''}</div>${s==='ana'?`<div class="m">${/^T\d_2H_/.test(x.id)?'İki elli silah':'Tek elli silah'}</div>`:''}</div></div>
+ return h+`<div class="bdsd"><span>${ICO(x.id,96,x.q)}</span><div><b data-notr>${esc(bdAd(x.id))}</b><div class="m">${esc(BD_SLOTAD[s])} · ${bdTierTxt(x.id)}${IT[x.id]&&IT[x.id].w?' · '+IT[x.id].w+' kg':''}</div>${(()=>{const b=s==='binek'&&bdBinek(x.id);return b?`<div class="m">${b.bm?`⚔ Battle mount · Disarray puanı <b class="bddz">${b.dz}</b>`:'Normal binek (Disarray puanı yok)'}</div>`:''})()}${s==='ana'?`<div class="m">${/^T\d_2H_/.test(x.id)?'İki elli silah':'Tek elli silah'}</div>`:''}</div></div>
  ${ok?'':'<p class="icnote bad">Bu eşya kimliği katalogda bulunamadı.</p>'}
  <div class="kdform" style="grid-template-columns:1fr 1fr 1fr">
-  <label>Tier<select class="b" data-bd-v="tier" ${w?'':'disabled'}>${tl.map(t=>`<option ${t===p.t?'selected':''} value="${t}">T${t}</option>`).join('')}</select></label>
+  <label>Tier<select class="b" data-bd-v="tier" ${w&&tl.length>1?'':'disabled'}>${tl.map(t=>`<option ${t===p.t?'selected':''} value="${t}">T${t}</option>`).join('')}</select></label>
   <label>Enchant<select class="b" data-bd-v="ench" ${w&&el.length>1?'':'disabled'}>${el.map(e=>`<option ${e===p.e?'selected':''} value="${e}">.${e}</option>`).join('')}</select></label>
   ${BD_KALITELI.includes(s)?`<label>Kalite<select class="b" data-bd-v="q" ${w?'':'disabled'}>${[1,2,3,4,5].map(q=>`<option ${(x.q||1)===q?'selected':''} value="${q}">${esc(QN[q])}</option>`).join('')}</select></label>`:(s==='yemek'||s==='iksir')?`<label>Adet<input class="b" type="number" min="1" max="999" data-bd-v="adet" value="${x.adet||''}" placeholder="—" ${w?'':'disabled'}></label>`:'<span></span>'}</div>
  <p class="m" style="font-size:12px">Yalnızca katalogda gerçekten olan tier ve enchant seçenekleri gösterilir.</p>
- ${w?`<div class="icmgr"><button class="b" data-bd="sec" data-slot="${s}">Değiştir</button><button class="b icno" data-bd="kaldir" data-slot="${s}">Kaldır</button></div>`:''}</div>`}
+ ${w?`<div class="icmgr"><button class="b" data-bd="sec" data-slot="${s}">Değiştir</button><button class="b icno" data-bd="kaldir" data-slot="${s}">Kaldır</button></div>`:''}${bdAltHtml(s,x,w)}</div>`}
 
 function bdPickerHtml(){const pk=BD.pk;if(!pk)return'';const cat=bdKatalog()[pk.slot];const all=cat?[...cat.values()]:[];
  const fams=[...new Set(all.map(f=>f.fam).filter(Boolean))].sort();const q=pk.q.trim().toLowerCase();
- const L=all.filter(f=>(!pk.fam||f.fam===pk.fam)&&(!q||(f.ad+' '+f.en+' '+f.base).toLowerCase().includes(q))).sort((a,b)=>a.ad.localeCompare(b.ad,LOC()));
- const shown=L.slice(0,pk.n),t=pk.tier;const pick=f=>{const tt=f.tiers[t]?t:f.tl[f.tl.length-1];return bdId(tt,f.base,0)};
+ const L=all.filter(f=>(!pk.fam||f.fam===pk.fam)&&(pk.slot!=='binek'||!pk.bm||(pk.bm==='battle')===(f.fam==='battle_mount'))&&(!q||(f.ad+' '+f.en+' '+f.base).toLowerCase().includes(q))).sort((a,b)=>a.ad.localeCompare(b.ad,LOC()));
+ const shown=L.slice(0,pk.n),t=pk.tier;const pick=f=>bdFamId(f,t);
  return`<div class="bdmodal" role="dialog" aria-modal="true" aria-label="${esc(BD_SLOTAD[pk.slot])} için eşya seç"><div class="card bdpk">
-  <div class="bar icbar"><b>${esc(BD_SLOTAD[pk.slot])} için eşya seç</b><input class="b" id="bdPkQ" placeholder="Eşya adı ara" value="${esc(pk.q)}" style="flex:1;min-width:200px">
+  <div class="bar icbar"><b>${esc(BD_SLOTAD[pk.slot])} için ${pk.alt?'alternatif (swap) ':''}eşya seç</b><input class="b" id="bdPkQ" placeholder="Eşya adı ara" value="${esc(pk.q)}" style="flex:1;min-width:200px">
    ${fams.length>1?`<select class="b" id="bdPkFam"><option value="">Tüm türler</option>${fams.map(f=>`<option ${pk.fam===f?'selected':''} value="${esc(f)}">${esc((typeof CATLAB!=='undefined'&&CATLAB[f])||f)}</option>`).join('')}</select>`:''}
-   <select class="b" id="bdPkT">${[4,5,6,7,8].map(x=>`<option ${t===x?'selected':''} value="${x}">T${x}</option>`).join('')}</select><button class="b" data-bd="pkkapat">✕ İptal</button></div>
+   ${pk.slot==='binek'?`<span class="ictog" role="group" aria-label="Binek türü"><button class="${!pk.bm?'on':''}" data-bd="pkBm" data-v="">Tümü</button><button class="${pk.bm==='normal'?'on':''}" data-bd="pkBm" data-v="normal">Normal binek</button><button class="${pk.bm==='battle'?'on':''}" data-bd="pkBm" data-v="battle">⚔ Battle mount</button></span>`:''}
+   <select class="b" id="bdPkT">${(pk.slot==='binek'?[3,4,5,6,7,8]:[4,5,6,7,8]).map(x=>`<option ${t===x?'selected':''} value="${x}">T${x}</option>`).join('')}</select><button class="b" data-bd="pkkapat">✕ İptal</button></div>
   ${!Object.keys(IT).length?'<p class="icnote">Eşya kataloğu henüz yüklenmedi; birkaç saniye sonra tekrar dene.</p>':''}
-  <div class="bdpkgrid">${shown.map(f=>`<div class="bdpki" role="button" tabindex="0" data-bd="pkSec" data-id="${pick(f)}" draggable="true" data-drag-item="${pick(f)}" title="${esc(f.ad)}">${ICO(pick(f),48).replace('<img ','<img draggable="false" ')}<span data-notr>${esc(f.ad)}</span><small>${f.tl.map(x=>'T'+x).join(' ')}</small></div>`).join('')||'<p class="m icemp">Sonuç yok.</p>'}</div>
+  <div class="bdpkgrid">${shown.map(f=>`<div class="bdpki" role="button" tabindex="0" data-bd="pkSec" data-id="${pick(f)}" draggable="true" data-drag-item="${pick(f)}" title="${esc(f.ad)}">${ICO(pick(f),48).replace('<img ','<img draggable="false" ')}<span data-notr>${esc(f.ad)}</span><small>${f.tl.map(x=>'T'+x).join(' ')}${(()=>{const b=bdBinek(pick(f));return b&&b.bm?` · <b class="bddz" title="Disarray puanı (oyun dosyası)">DZ ${b.dz}</b>`:''})()}</small></div>`).join('')||'<p class="m icemp">Sonuç yok.</p>'}</div>
   ${L.length>pk.n?`<div style="text-align:center;margin-top:8px"><button class="b" data-bd="pkDaha">Daha fazla (${L.length-pk.n})</button></div>`:''}
   <p class="m" style="font-size:12px;margin:8px 0 0">${L.length} eşya. Tıkla ya da slota sürükle. Seçilen tier o eşyada yoksa en yüksek tier alınır.</p></div></div>`}
 
 function bdCmpHtml(){const c=BD.cmp;if(!c)return'';const A=c.a,B=c.b;
  const satir=(lab,a,b,h)=>`<tr class="${a!==b?'fark':''}"><th>${lab}</th><td>${h?h(a):esc(a||'—')}</td><td>${h?h(b):esc(b||'—')}</td></tr>`;
- const es=x=>x?`${ICO(x.id,34,x.q)} <span data-notr>${esc(bdAd(x.id))}</span> <span class="m">${bdTierTxt(x.id)}${x.q>1?' · '+esc(QN[x.q]):''}${x.adet?' · ×'+x.adet:''}</span>${x.sk?`<div class="skcmp">${SK_SIRA.filter(k=>x.sk[k]).map(k=>`<span>${skIco(x.sk[k],22)} <b>${k==='P'?'P':k}</b> <span data-notr>${esc(skAd(x.sk[k]))}</span></span>`).join('')}</div>`:''}`:'<span class="m">boş</span>';
+ const es=x=>x?`${ICO(x.id,34,x.q)} <span data-notr>${esc(bdAd(x.id))}</span> <span class="m">${bdTierTxt(x.id)}${x.q>1?' · '+esc(QN[x.q]):''}${x.adet?' · ×'+x.adet:''}</span>${x.sk?`<div class="skcmp">${(()=>{const sk=skNorm(x.sk,skSet(x.id));return SK_SIRA.filter(k=>sk[k]).map(k=>`<span>${skIco(sk[k],22)} <b>${skKisa(k)}</b> <span data-notr>${esc(skAd(sk[k]))}</span></span>`).join('')})()}</div>`:''}${x.alt&&x.alt.length?`<div class="m" style="font-size:12px">⇄ ${x.alt.map(a=>esc(temizAd(a.id))+' '+bdTierTxt(a.id)).join(', ')}</div>`:''}`:'<span class="m">boş</span>';
  const sec=(BD.list||[]).filter(b=>b.id!==(BD.ed&&BD.ed.id));
  return`<div class="bdmodal" role="dialog" aria-modal="true" aria-label="Build karşılaştırma"><div class="card bdpk"><div class="bar icbar"><b>⇄ Karşılaştır</b>
   <label class="m">Karşısına: <select class="b" id="bdCmpSel"><option value="">— seç —</option>${(BD.det&&BD.det.surumler||[]).slice(1).map(v=>`<option value="v:${v.rev}" ${c.key==='v:'+v.rev?'selected':''}>Bu build'in v${v.rev} sürümü</option>`).join('')}${sec.map(b=>`<option value="b:${esc(b.id)}" ${c.key==='b:'+b.id?'selected':''}>${esc(b.baslik)} (${esc(b.rol||'—')})</option>`).join('')}</select></label>
@@ -2824,10 +2896,13 @@ function bdCmpHtml(){const c=BD.cmp;if(!c)return'';const A=c.a,B=c.b;
    <p class="m" style="font-size:12px">Farklı satırlar vurgulanır.</p>`:'<p class="m">Karşılaştırmak için bir sürüm ya da başka bir build seç.</p>'}</div></div>`}
 
 function bdDirty(){BD.dirty=!!BD.ed&&(!BD.ed.id||JSON.stringify(bdGovde(BD.ed))!==JSON.stringify(bdGovde(bdEdFrom(BD.det.build))))}
+function bdAltKoy(slot,id){const ed=BD.ed;if(!ed||!bdYazabilir())return false;const x=ed.ek[slot];if(!x)return false;const sl=bdSlotOf(id.split('@')[0])||bdSlotOf(id);if(sl!==slot){toast(`Bu eşya ${BD_SLOTAD[slot]} slotuna uymuyor.`);return false}
+ const A=x.alt||[];if(A.length>=5){toast('Bir slota en fazla 5 alternatif eklenebilir.');return false}if(A.some(a=>a.id===id)||x.id===id){toast('Bu eşya zaten bu slotta (ana eşya ya da alternatif).');return false}
+ x.alt=A;x.alt.push(Object.assign({id},BD_KALITELI.includes(slot)?{q:x.q||1}:{}));bdDirty();return true}
 function bdKoy(slot,id){const ed=BD.ed;if(!ed||!bdYazabilir())return;const sl=bdSlotOf(id.split('@')[0])||bdSlotOf(id);if(sl!==slot){toast(`Bu eşya ${BD_SLOTAD[slot]} slotuna uymuyor.`);return false}
  if(slot==='yan'&&bd2H(ed.ek)){toast('İki elli silah seçiliyken off-hand eklenemez.');return false}
  if(slot==='ana'&&/^T\d_2H_/.test(id)&&ed.ek.yan){if(!confirm(`İki elli bir silah seçtin. Off-hand (${bdAd(ed.ek.yan.id)}) kaldırılacak. Devam edilsin mi?`))return false;delete ed.ek.yan}
- const eski=ed.ek[slot];ed.ek[slot]=Object.assign({id},BD_KALITELI.includes(slot)?{q:(eski&&eski.q)||1}:{},eski&&eski.adet&&(slot==='yemek'||slot==='iksir')?{adet:eski.adet}:{},eski&&eski.sk?{sk:eski.sk}:{});skTemizle(ed.ek[slot]);BD.slot=slot;bdDirty();return true}
+ const eski=ed.ek[slot];ed.ek[slot]=Object.assign({id},BD_KALITELI.includes(slot)?{q:(eski&&eski.q)||1}:{},eski&&eski.adet&&(slot==='yemek'||slot==='iksir')?{adet:eski.adet}:{},eski&&eski.sk?{sk:eski.sk}:{},eski&&eski.alt?{alt:eski.alt}:{});skTemizle(ed.ek[slot]);BD.slot=slot;bdDirty();return true}
 async function bdKaydet(farkli){const ed=BD.ed;if(!ed)return;const g=bdGovde(ed);if(!g.alanlar.baslik.trim()){toast('Build\'e bir ad ver.');$('#bdBody [data-m="baslik"]')&&$('#bdBody [data-m="baslik"]').focus();return}
  BD.busy=true;renderBuild();let d;
  try{d=await bdPost(!ed.id?{islem:'build_olustur',kapsam:ed.kapsam,istek:ed.istek,...g}:farkli?{islem:'build_kopyala',id:ed.id,kapsam:ed.kapsam,istek:bdRastgele(),...g,baslik:g.alanlar.baslik}:{islem:'build_kaydet',id:ed.id,rev:ed.rev,...g})}
@@ -2847,6 +2922,7 @@ function bdBind(){const body=$('#bdBody');if(!body||body.__bd)return;body.__bd=1
   if(a==='kapsam'){if(t.dataset.v===BD.kapsam||!bdCikisOnay())return;BD.kapsam=t.dataset.v;BD.list=null;BD.sig='';BD.ed=null;BD.det=null;BD.dirty=false;BD.tagF='';return renderBuild()}
   if(a==='gorunum'){BD.gorunum=t.dataset.v;return renderBuild()}
   if(a==='favF'){BD.favF=!BD.favF;return renderBuild()}
+  if(a==='solPanel'){BD.solKapali=!BD.solKapali;return renderBuild()}if(a==='sagPanel'){BD.sagKapali=!BD.sagKapali;return renderBuild()}if(a==='tamEkran'){BD.tam=!BD.tam;return renderBuild()}
   if(a==='ac'||a==='ackart'){BD.gorunum='editor';return bdAc(t.dataset.id)}
   if(a==='metin')return kopyala(bdMetin(BD.ed),'Build metni kopyalandı.');
   if(a==='bdbag')return kopyala(SITE_URL+'#build/'+BD.ed.id,'Bağlantı kopyalandı.');
@@ -2854,9 +2930,13 @@ function bdBind(){const body=$('#bdBody');if(!body||body.__bd)return;body.__bd=1
   if(a==='kat'){const m=BD.ed.meta;m.kategori=m.kategori===t.dataset.v?'':t.dataset.v;bdDirty();return renderBuild()}
   if(a==='slot'){const s=t.dataset.slot;BD.slot=s;if(!BD.ed.ek[s]&&bdYazabilir()&&!(s==='yan'&&bd2H(BD.ed.ek))){const p=BD.ed.ek.ana&&bdParse(BD.ed.ek.ana.id);BD.pk={slot:s,q:'',fam:'',n:60,tier:p?p.t:8}}return renderBuild()}
   if(a==='sec'){const p=BD.ed.ek[t.dataset.slot]&&bdParse(BD.ed.ek[t.dataset.slot].id);BD.pk={slot:t.dataset.slot,q:'',fam:'',n:60,tier:p?p.t:8};renderBuild();const q=$('#bdPkQ');q&&q.focus();return}
-  if(a==='kaldir'){delete BD.ed.ek[t.dataset.slot];bdDirty();return renderBuild()}
-  if(a==='pkkapat'){BD.pk=null;return renderBuild()}if(a==='pkDaha'){BD.pk.n+=60;return renderBuild()}
-  if(a==='pkSec'){if(bdKoy(BD.pk.slot,t.dataset.id)!==false){BD.pk=null}return renderBuild()}
+  if(a==='kaldir'){const x=BD.ed.ek[t.dataset.slot];if(x&&x.alt&&x.alt.length&&!confirm(`Bu slotun ${x.alt.length} alternatifi de kaldırılacak. Devam edilsin mi?`))return;delete BD.ed.ek[t.dataset.slot];bdDirty();return renderBuild()}
+  if(a==='altEkle'){const x=BD.ed.ek[t.dataset.slot],p=x&&bdParse(x.id);BD.pk={slot:t.dataset.slot,alt:true,q:'',fam:'',n:60,tier:p?p.t:8};renderBuild();const q=$('#bdPkQ');q&&q.focus();return}
+  if(a==='altSil'){const x=BD.ed.ek[t.dataset.slot];if(!x||!x.alt)return;x.alt.splice(+t.dataset.i,1);if(!x.alt.length)delete x.alt;bdDirty();return renderBuild()}
+  if(a==='altTasi'){const x=BD.ed.ek[t.dataset.slot],i=+t.dataset.i,j=i+(+t.dataset.yon);if(!x||!x.alt||j<0||j>=x.alt.length)return;[x.alt[i],x.alt[j]]=[x.alt[j],x.alt[i]];bdDirty();return renderBuild()}
+  if(a==='disaAktar')return bdDisaAktar();if(a==='iceAktar'){const f=$('#bdIceDosya');f&&f.click();return}
+  if(a==='pkkapat'){BD.pk=null;return renderBuild()}if(a==='pkBm'){BD.pk.bm=t.dataset.v;BD.pk.n=60;return renderBuild()}if(a==='pkDaha'){BD.pk.n+=60;return renderBuild()}
+  if(a==='pkSec'){if((BD.pk.alt?bdAltKoy(BD.pk.slot,t.dataset.id):bdKoy(BD.pk.slot,t.dataset.id))!==false){BD.pk=null}return renderBuild()}
   if(a==='kaydet')return bdKaydet(false);if(a==='yeniKaydet')return bdKaydet(true);
   if(a==='vazgec'){if(!confirm('Kaydedilmemiş değişiklikler geri alınsın mı?'))return;if(BD.ed.id)BD.ed=bdEdFrom(BD.det.build);else BD.ed=null;BD.dirty=false;return renderBuild()}
   if(a==='yenidenyukle'){BD.dirty=false;return bdAc(BD.ed.id)}
@@ -2874,16 +2954,18 @@ function bdBind(){const body=$('#bdBody');if(!body||body.__bd)return;body.__bd=1
  body.addEventListener('input',e=>{const t=e.target;
   if(t.id==='bdQ')return yaz('#bdQ',()=>BD.q=t.value);if(t.id==='bdPkQ')return yaz('#bdPkQ',()=>{BD.pk.q=t.value;BD.pk.n=60});
   if(t.dataset.m&&BD.ed){BD.ed.meta[t.dataset.m]=t.value;const was=BD.dirty;bdDirty();if(was!==BD.dirty)yaz('[data-m="'+t.dataset.m+'"]',()=>{});return}
+  if(t.dataset.bdAv&&BD.ed){const x=BD.ed.ek[t.dataset.bdSlot],a=x&&x.alt&&x.alt[+t.dataset.bdAlt];if(a){const v=t.value.trim();if(v)a[t.dataset.bdAv]=t.value;else delete a[t.dataset.bdAv];const was=BD.dirty;bdDirty();if(was!==BD.dirty)renderBuild()}return}
   if(t.dataset.bdV==='adet'&&BD.ed&&BD.slot){const x=BD.ed.ek[BD.slot];if(x){const n=parseInt(t.value);if(n>=1&&n<=999)x.adet=n;else delete x.adet;bdDirty()}}});
  body.addEventListener('change',e=>{const t=e.target;
   if(t.id==='bdRolF'){BD.rolF=t.value;return renderBuild()}if(t.id==='bdSira'){BD.sira=t.value;return renderBuild()}if(t.id==='bdTagF'){BD.tagF=t.value;return renderBuild()}
   if(t.id==='bdPkFam'){BD.pk.fam=t.value;BD.pk.n=60;return renderBuild()}if(t.id==='bdPkT'){BD.pk.tier=+t.value;return renderBuild()}
   if(t.id==='bdCmpSel')return bdCmpYukle(t.value);
-  const v=t.dataset.bdV;if(v&&BD.ed&&BD.slot&&v!=='adet'){const x=BD.ed.ek[BD.slot];if(!x)return;const p=bdParse(x.id);
-   if(v==='q')x.q=+t.value;else{let tt=p.t,ee=p.e;if(v==='tier'){tt=+t.value;const f=bdKatalog()[BD.slot].get(p.base);if(f&&f.tiers[tt]&&!f.tiers[tt].has(ee)){ee=0;toast('Bu tier\'da o enchant yok; .0 seçildi.')}}else ee=+t.value;x.id=bdId(tt,p.base,ee);skTemizle(x)}bdDirty();renderBuild()}});
+  const v=t.dataset.bdV,sl=t.dataset.bdSlot||BD.slot;if(v&&BD.ed&&sl&&v!=='adet'){const ana=BD.ed.ek[sl];const x=t.dataset.bdAlt!=null?(ana&&ana.alt||[])[+t.dataset.bdAlt]:ana;if(!x)return;const p=bdParse(x.id);if(!p)return;
+   if(v==='q')x.q=+t.value;else{let tt=p.t,ee=p.e;if(v==='tier'){tt=+t.value;const f=bdKatalog()[sl].get(p.base);if(f&&f.tiers[tt]&&!f.tiers[tt].has(ee)){ee=Math.min(...f.tiers[tt]);toast(`Bu tier'da o enchant yok; .${ee} seçildi.`)}}else ee=+t.value;x.id=bdId(tt,p.base,ee);skTemizle(x)}bdDirty();renderBuild()}
+  if(t.id==='bdIceDosya'&&t.files&&t.files[0]){const f=t.files[0];t.value='';bdIceAktar(f)}});
  body.addEventListener('toggle',e=>{if(e.target.dataset&&e.target.dataset.bdD==='surum')BD.surumAcik=e.target.open},true);
  // sürükle-bırak: seçicideki eşyayı uygun slota bırak
- body.addEventListener('dragstart',e=>{const t=e.target.closest('[data-drag-item]');if(!t)return;e.dataTransfer.setData('text/plain',t.dataset.dragItem);const sl=BD.pk&&BD.pk.slot;$$('#bdBody .bdslot').forEach(x=>x.classList.toggle('hedef',x.dataset.dropSlot===sl));setTimeout(()=>{const m=$('#bdBody .bdmodal');m&&m.classList.add('saydam')},0)});
+ body.addEventListener('dragstart',e=>{const t=e.target.closest('[data-drag-item]');if(!t)return;e.dataTransfer.setData('text/plain',t.dataset.dragItem);const sl=BD.pk&&!BD.pk.alt&&BD.pk.slot;$$('#bdBody .bdslot').forEach(x=>x.classList.toggle('hedef',x.dataset.dropSlot===sl));setTimeout(()=>{const m=$('#bdBody .bdmodal');m&&m.classList.add('saydam')},0)});
  body.addEventListener('dragend',()=>{$$('#bdBody .hedef,#bdBody .over').forEach(x=>x.classList.remove('hedef','over'));const m=$('#bdBody .bdmodal');m&&m.classList.remove('saydam')});
  body.addEventListener('dragover',e=>{const z=e.target.closest('[data-drop-slot]');if(z&&z.classList.contains('hedef')){e.preventDefault();z.classList.add('over')}});
  body.addEventListener('dragleave',e=>{const z=e.target.closest('[data-drop-slot]');z&&z.classList.remove('over')});
@@ -2913,14 +2995,18 @@ async function kopyala(txt,msg){try{await navigator.clipboard.writeText(txt)}cat
 function dosyaIndir(ad,icerik,tip){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([icerik],{type:tip||'text/plain'}));a.download=ad;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 const csvH=v=>{v=String(v??'');if(/^[=+\-@]/.test(v)&&isNaN(+v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
 const temizAd=id=>bdAd(id).replace(BD_TIERWORD,'').replace(/^T\d\.\d\s+/,'').trim();
-function ekMetin(ek){const ad=s=>{const x=ek&&ek[s];return x?temizAd(x.id)+' '+bdTierTxt(x.id)+(x.q>1?' ('+(QN[x.q]||'')+')':'')+(x.adet?' ×'+x.adet:'')+skMetin(x):null};
+function ekMetin(ek){const ad=s=>{const x=ek&&ek[s];return x?temizAd(x.id)+' '+bdTierTxt(x.id)+(x.q>1?' ('+(QN[x.q]||'')+')':'')+(x.adet?' ×'+x.adet:'')+skMetin(x)+(x.alt&&x.alt.length?' ⇄ alternatif: '+x.alt.map(a=>temizAd(a.id)+' '+bdTierTxt(a.id)+(a.amac?' ('+a.amac+')':'')).join(', '):''):null};
  return['ana','yan','kafa','govde','ayak','pelerin','yemek','iksir','binek'].map(s=>ad(s)?`${BD_SLOTAD[s]}: ${ad(s)}`:null).filter(Boolean)}
 
 // ---- Yetenekler (Q/W/E, kask/göğüs/ayakkabı, pasif). Veri: skilldata.json (ao-data/ao-bin-dumps oyun dosyalarından derlendi)
 let SKL=null,SKLyuk=null;
 function skYukle(yeniden){if(SKL&&SKL.hata&&(yeniden||Date.now()-SKL.ts>15000)){SKL=null;SKLyuk=null}if(SKL||SKLyuk)return SKLyuk;SKLyuk=fetch(SITE_MODE?'/skilldata.json':'/api/skilldata').then(r=>r.ok?r.json():Promise.reject(r.status)).then(d=>{if(!d||!d.I||!d.sets||!d.S)throw new Error('biçim');SKL=d}).catch(()=>{SKL={hata:1,ts:Date.now(),I:{},sets:[],S:{}};SKLyuk=null}).then(()=>{try{if(TAB==='build')renderBuild();if(TAB==='icerik'&&IC.pb)renderIcerik()}catch(e){}});return SKLyuk}
-const SK_SIRA=['Q','W','E','D','R','F','P'],SK_SLOTLU=['ana','yan','kafa','govde','ayak','pelerin'];
-function skLab(k,slot){return{Q:'Q yeteneği',W:'W yeteneği',E:'E yeteneği',D:'Kask yeteneği (D)',R:'Göğüs yeteneği (R)',F:'Ayakkabı yeteneği (F)',P:slot==='pelerin'?'Pelerin pasifi':'Pasif'}[k]||k}
+const SK_SIRA=['Q','W','E','D','R','F','P','P2','X'],SK_SLOTLU=['ana','yan','kafa','govde','ayak','pelerin','yemek','iksir','binek'];
+function skLab(k,slot,set){if(slot==='binek')return{Q:'Binek yeteneği 1',W:'Binek yeteneği 2',E:'Binek yeteneği 3',D:'Binek yeteneği (kask)',R:'Binek yeteneği (zırh)',F:'Binek koşusu',P:set&&set.P2?'Binek pasifi 1':'Binek pasifi',P2:'Binek pasifi 2'}[k]||k;
+ return{Q:'Q yeteneği',W:'W yeteneği',E:'E yeteneği',D:'Kask yeteneği (D)',R:'Göğüs yeteneği (R)',F:'Ayakkabı yeteneği (F)',P:slot==='pelerin'?'Pelerin pasifi':set&&set.P2?'Pasif 1':'Pasif',P2:'Pasif 2',X:slot==='iksir'?'İksir etkisi':'Yemek etkisi'}[k]||k}
+const skKisa=k=>k==='X'?'•':k;
+// eski kayıtlar (yetenek verisi v2): iki pasif grubu tek "P" altındaydı. 2. gruba ait seçim P2'ye taşınır; kayıt silinmez.
+function skNorm(sk,set){if(!sk||!set||!set.P2)return sk;if(sk.P&&!sk.P2&&set.P2.includes(sk.P)&&!(set.P||[]).includes(sk.P)){const o=Object.assign({},sk);o.P2=o.P;delete o.P;return o}return sk}
 function skSet(id){if(!SKL||!SKL.I||!id)return null;const i=SKL.I[String(id).split('@')[0]];return i==null?null:SKL.sets[i]}
 function skBilgi(n){return SKL&&SKL.S&&SKL.S[n]||null}
 function skAd(n){const s=skBilgi(n);return s?((S.lang==='en'?s.en:s.tr)||s.en||s.tr||n):n}
@@ -2930,23 +3016,23 @@ function skPop(n){const s=skBilgi(n);if(!s)return esc(n);const tip={a:'Aktif',p:
  const ist=[s.cd!=null&&s.t!=='p'?`⏱ ${s.cd} sn bekleme`:'',s.e?(s.er?`🔷 en. %${Math.round(s.e*100)}`:`🔷 ${s.e} enerji`):'',s.r?`🎯 ${s.r} m menzil`:'',s.c?`⌛ ${s.c} sn hazırlık`:''].filter(Boolean);
  return`<b>${esc(skAd(n))}</b> <span class="m">${tip}</span>${ist.length?`<div class="skist">${ist.join(' · ')}</div>`:''}<div class="skdesc">${skAcikHtml(n)}</div>${/\d/.test(s.dtr||s.den||'')?`<div class="m sknot">Sayılar oyun dosyasındaki temel değerlerdir; oyunda eşya gücüne göre değişir.${/\?/.test(s.dtr||s.den||'')?' "?" = oyun dosyasında doğrudan yazmayan, oyunun hesapladığı değer.':''}</div>`:''}`}
 // eşya değişince geçersiz yetenekleri bırak, geçerlileri koru
-function skTemizle(x){if(!x||!x.sk)return;const set=skSet(x.id);if(!SKL||SKL.hata){return}const o={};for(const[k,v]of Object.entries(x.sk))if(set&&set[k]&&set[k].includes(v))o[k]=v;if(Object.keys(o).length)x.sk=o;else delete x.sk}
-function skPanelHtml(x,slot,w,ctx){if(!x||!SK_SLOTLU.includes(slot))return'';
- if(!SKL){skYukle();return`<div class="card skpanel"><h5>YETENEKLER</h5><p class="m">Yetenek verisi yükleniyor…</p></div>`}
- if(SKL.hata){if(Date.now()-SKL.ts>15000)skYukle();return`<div class="card skpanel"><h5>YETENEKLER</h5><p class="icnote bad">Yetenek verisi yüklenemedi. Seçili yeteneklerin korunuyor.${SITE_MODE?'':' Sorun sürerse Kervan\'ı kapatıp masaüstündeki kısayoldan yeniden aç.'} <button type="button" class="b" data-sk-yeniden="1">↻ Tekrar dene</button></p></div>`}
- const set=skSet(x.id);if(!set)return`<div class="card skpanel"><h5>YETENEKLER</h5><p class="m">${slot==='ana'?'Bu silahın yetenek verisi Kervan\'da yok; yetenek seçilemiyor.':'Bu eşyanın seçilebilir yeteneği yok.'}</p></div>`;
- const sec=x.sk||{};
- return`<div class="card skpanel"><h5>YETENEKLER <span class="m" style="letter-spacing:0">· ${esc(BD_SLOTAD[slot])}</span></h5>${SK_SIRA.filter(k=>set[k]).map(k=>{const L=set[k],sabit=L.length===1,secili=sabit?L[0]:sec[k];
-  return`<div class="skgrp"><div class="skgrp-b"><b>${skLab(k,slot)}</b><span class="m">${sabit?'sabit (değiştirilemez)':secili?esc(skAd(secili)):'seçilmedi'}</span></div>
-  <div class="skrow">${L.map(n=>{const on=secili===n;return`<button type="button" class="skbtn ${on?'on':''} ${sabit?'sabit':''}" data-sk="${ctx}" data-sk-slot="${slot}" data-sk-k="${k}" data-sk-id="${esc(n)}" aria-pressed="${on}" aria-disabled="${sabit||!w}" aria-label="${esc(skAd(n))}">${skIco(n,46)}<span class="skpop">${skPop(n)}</span></button>`}).join('')}</div></div>`}).join('')}
- <p class="m" style="font-size:11.5px;margin:6px 0 0">${w?'Yeteneğe tıklayarak seç; tekrar tıklarsan seçim kalkar. Üzerine gelince ayrıntısı görünür.':'Yalnızca görüntülüyorsun.'}</p></div>`}
-function skMiniHtml(x){if(!x||!x.sk)return'';return`<span class="skmini">${SK_SIRA.filter(k=>x.sk[k]).map(k=>`<span title="${esc(skLab(k)+': '+skAd(x.sk[k]))}">${skIco(x.sk[k],22)}<i>${k==='P'?'P':k}</i></span>`).join('')}</span>`}
-function skMetin(x){if(!x||!x.sk)return'';const L=SK_SIRA.filter(k=>x.sk[k]).map(k=>`${k==='P'?'Pasif':k}: ${skAd(x.sk[k])}`);return L.length?' ['+L.join(', ')+']':''}
+function skTemizle(x){if(!x||!x.sk)return;const set=skSet(x.id);if(!SKL||SKL.hata){return}const o={};for(const[k,v]of Object.entries(skNorm(x.sk,set)))if(set&&set[k]&&set[k].includes(v))o[k]=v;if(Object.keys(o).length)x.sk=o;else delete x.sk}
+function skPanelHtml(x,slot,w,ctx,o){o=o||{};if(!x||!SK_SLOTLU.includes(slot))return'';const K=o.kompakt,kap=h=>K?`<div class="skkomp ${o.on?'on':''}">${o.bas||''}${h}</div>`:`<div class="card skpanel">${h}</div>`;
+ if(!SKL){skYukle();return kap(`${K?'':'<h5>YETENEKLER</h5>'}<p class="m">Yetenek verisi yükleniyor…</p>`)}
+ if(SKL.hata){if(Date.now()-SKL.ts>15000)skYukle();return kap(`${K?'':'<h5>YETENEKLER</h5>'}<p class="icnote bad">Yetenek verisi yüklenemedi. Seçili yeteneklerin korunuyor.${SITE_MODE?'':' Sorun sürerse Kervan\'ı kapatıp masaüstündeki kısayoldan yeniden aç.'} <button type="button" class="b" data-sk-yeniden="1">↻ Tekrar dene</button></p>`)}
+ const set=skSet(x.id);if(!set)return kap(`${K?'':'<h5>YETENEKLER</h5>'}<p class="m">${slot==='ana'?'Bu silahın yetenek verisi Kervan\'da yok; yetenek seçilemiyor.':slot==='binek'?'Bu binek için oyun dosyasında yetenek bilgisi yok.':'Bu eşyanın seçilebilir yeteneği yok.'}</p>`);
+ const sec=skNorm(x.sk||{},set),px=K?40:46,alt=o.alt!=null?` data-sk-alt="${o.alt}"`:'';
+ return kap(`${K?'':`<h5>YETENEKLER <span class="m" style="letter-spacing:0">· ${esc(BD_SLOTAD[slot])}</span></h5>`}${SK_SIRA.filter(k=>set[k]).map(k=>{const L=set[k],sabit=L.length===1,secili=sabit?L[0]:sec[k];
+  return`<div class="skgrp"><div class="skgrp-b"><b>${skLab(k,slot,set)}</b><span class="m">${sabit?'sabit':secili?esc(skAd(secili)):'<span class="sksecme">seçilmedi</span>'}</span></div>
+  <div class="skrow">${L.map(n=>{const on=secili===n;return`<button type="button" class="skbtn ${on?'on':''} ${sabit?'sabit':''}" data-sk="${ctx}" data-sk-slot="${slot}"${alt} data-sk-k="${k}" data-sk-id="${esc(n)}" aria-pressed="${on}" aria-disabled="${sabit||!w}" aria-label="${esc(skLab(k,slot,set)+': '+skAd(n))}">${skIco(n,px)}<span class="skpop">${skPop(n)}</span></button>`}).join('')}</div></div>`}).join('')}
+ ${K?'':`<p class="m" style="font-size:11.5px;margin:6px 0 0">${w?'Yeteneğe tıklayarak seç; tekrar tıklarsan seçim kalkar. Üzerine gelince ayrıntısı görünür.':'Yalnızca görüntülüyorsun.'}</p>`}`)}
+function skMiniHtml(x){if(!x||!x.sk)return'';const sk=skNorm(x.sk,skSet(x.id));return`<span class="skmini">${SK_SIRA.filter(k=>sk[k]).map(k=>`<span title="${esc(skLab(k,'',skSet(x.id))+': '+skAd(sk[k]))}">${skIco(sk[k],22)}<i>${skKisa(k)}</i></span>`).join('')}</span>`}
+function skMetin(x){if(!x||!x.sk)return'';const sk=skNorm(x.sk,skSet(x.id));const L=SK_SIRA.filter(k=>sk[k]).map(k=>`${k==='P'?(sk.P2?'Pasif 1':'Pasif'):k==='P2'?'Pasif 2':k}: ${skAd(sk[k])}`);return L.length?' ['+L.join(', ')+']':''}
 document.addEventListener('click',e=>{const y=e.target.closest('[data-sk-yeniden]');if(y){e.preventDefault();e.stopPropagation();y.disabled=true;skYukle(true);try{if(TAB==='build')renderBuild();if(TAB==='icerik'&&IC.pb)renderIcerik()}catch(x){}return}},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sk]');if(!b)return;e.preventDefault();e.stopPropagation();if(b.getAttribute('aria-disabled')==='true')return;
- const ctx=b.dataset.sk,slot=b.dataset.skSlot,k=b.dataset.skK,id=b.dataset.skId;const ek=ctx==='bd'?(BD.ed&&BD.ed.ek):(IC.pb&&IC.pb.ek);if(!ek||!ek[slot])return;
+ const ctx=b.dataset.sk,slot=b.dataset.skSlot,k=b.dataset.skK,id=b.dataset.skId,ai=b.dataset.skAlt;const ek=ctx==='bd'?(BD.ed&&BD.ed.ek):(IC.pb&&IC.pb.ek);if(!ek||!ek[slot])return;
  if(ctx==='bd'&&!bdYazabilir())return;if(ctx==='pb'&&!(IC.pb.w&&!IC.busy))return;
- const x=ek[slot];x.sk=Object.assign({},x.sk);if(x.sk[k]===id)delete x.sk[k];else x.sk[k]=id;if(!Object.keys(x.sk).length)delete x.sk;
+ const x=ai!=null?(ek[slot].alt||[])[+ai]:ek[slot];if(!x)return;x.sk=Object.assign({},skNorm(x.sk||{},skSet(x.id)));if(x.sk[k]===id)delete x.sk[k];else x.sk[k]=id;if(!Object.keys(x.sk).length)delete x.sk;
  if(ctx==='bd'){bdDirty();renderBuild()}else renderIcerik()},true);
 
 // ---- ortak görsel yardımcılar
@@ -4478,13 +4564,14 @@ const DIS_KURAL={id:'22.090.1/31.000.1',ad:'Oyuncu eşikleri 22.090.1 · battle 
  esik:[21,22,23,24,25,26,27,28,29,30,31,32,33,34,36,37,39,41,44,46,48,49,51,54,56,58,61,64,67,70,74,79,83,89,95,99,103,108,114,119,126,133,141,148,154,160,167,175,183,192,200,207,215,223,232,242,252,264,276,290,305,322,341,361,385,412,445],
  ust:67,finalUst:99,muaf:15,homesick:20,homesickMin:21,cezaUst:100,
  mountlar:[
-  {key:'ent',ad:'Ancient Ent',puan:2,desen:/MOUNT_ENT(_|$)/},{key:'rhino',ad:'Battle Rhino',puan:2,desen:/MOUNT_RHINO/},{key:'phalanx',ad:'Phalanx Beetle',puan:2,desen:/MOUNT_TANKBEETLE/},{key:'ballista',ad:'Siege Ballista',puan:2,desen:/MOUNT_SIEGE_BALLISTA/},
+  {key:'ent',ad:'Ancient Ent',puan:2,desen:/MOUNT_ENT(_|$)/},{key:'rhino',ad:'Battle Rhino',puan:2,desen:/MOUNT_RHINO_SEASON|^T\d_MOUNT_RHINO_BATTLE/},{key:'phalanx',ad:'Phalanx Beetle',puan:2,desen:/MOUNT_TANKBEETLE/},{key:'ballista',ad:'Siege Ballista',puan:2,desen:/MOUNT_SIEGE_BALLISTA/},
   {key:'horseeater',ad:'Goliath Horseeater',puan:3,desen:/MOUNT_BATTLESPIDER/},
   {key:'eagle',ad:'Battle Eagle',puan:4,desen:/MOUNT_ARMORED_EAGLE/},{key:'behemoth',ad:'Behemoth',puan:4,desen:/MOUNT_BEHEMOTH/},{key:'juggernaut',ad:'Juggernaut',puan:4,desen:/MOUNT_JUGGERNAUT/},
   {key:'colossus',ad:'Colossus Beetle',puan:5,desen:/MOUNT_BEETLE(_|$)/},{key:'mammoth',ad:'Command Mammoth',puan:5,desen:/MOUNT_MAMMOTH_BATTLE/},{key:'flame',ad:'Flame Basilisk',puan:5,desen:/^T\d_MOUNT_SWAMPDRAGON_BATTLE|MOUNT_SWAMPDRAGON_BATTLE/},
   {key:'venom',ad:'Venom Basilisk',puan:5,desen:/MOUNT_ARMORED_SWAMPDRAGON_BATTLE/},{key:'bastion',ad:'Roving Bastion',puan:5,desen:/MOUNT_BASTION/},{key:'chariot',ad:'Tower Chariot',puan:5,desen:/MOUNT_TOWER_CHARIOT/}],
  dogrulama:{resmi:['Battle mount 15 puan eşiği, Command Mammoth 5, Flame Basilisk 5, Tower Chariot 5, Battle Eagle 4, Disarray üst sınırı 99 (Radiant Wilds, 13 Nisan 2026 değişiklik notu)','Homesick: 21+ oyunculu grupta Disarray etkisi seviye başına +20 puan (Rogue Frontier değişiklik notu: seviye 1 %1 → %21)'],
-  referans:['DISS 1–67 oyuncu eşikleri (22.090.1) ve diğer 10 binek puanı: albionzvz.com/disarray/overview; resmi tabloyla ayrıca doğrulanmadı']}};
+  oyunDosyasi:'14 battle mount türünün (35 eşya kimliği) puanı oyun dosyasındaki @mountzergdisarraylevels değeriyle birebir doğrulandı (ao-data/ao-bin-dumps items.json, 20 Aralık 2026). Battle mount olmayan binekler 0 puan.',
+  referans:['DISS 1–67 oyuncu eşikleri (22.090.1): albionzvz.com/disarray/overview; oyun dosyasında bu tablo yok, resmi kaynakla ayrıca doğrulanamadı']}};
 function disSayi(v){if(v===''||v==null)return{hata:'bos'};const s=String(v).trim();if(!/^\d+$/.test(s))return{hata:/^-/.test(s)?'negatif':/[.,]/.test(s)?'kesirli':'gecersiz'};const n=+s;if(!Number.isSafeInteger(n))return{hata:'buyuk'};return{n}}
 /** Oyuncu sayısından temel Disarray: tablodaki en yüksek geçerli alt eşik (alt sınır dahil). 0–20 → 0, 445+ → 67. */
 function disTemel(n,K){K=K||DIS_KURAL;if(!(Number.isInteger(n)&&n>=0))return null;let lo=0,hi=K.esik.length;while(lo<hi){const m=(lo+hi)>>1;if(K.esik[m]<=n)lo=m+1;else hi=m}return Math.min(lo,K.ust)}
@@ -4515,8 +4602,12 @@ function disMountTur(id,K){K=K||DIS_KURAL;const x=String(id||'').replace(/@\d+$/
 // COMPS — guild ve kişisel composition kütüphanesi, editör, içe/dışa aktarma, Meta
 let CP={kapsam:'guild',list:null,toplam:0,sayfa:0,boy:24,q:'',kat:[],etiket:'',sira:'guncel',fav:false,loading:false,hata:null,err:null,ts:0,sig:'',
  view:'liste',det:null,ed:null,dirty:false,sec:null,gor:'party',busy:false,lib:null,libYuk:false,ice:null,meta:null,swapQ:'',swapSlot:'kafa',drag:null};
-const CP_ROL_TUR=[['caller','Caller'],['tank','Main Tank'],['dtank','Defensive Tank'],['offtank','Off Tank'],['support','Support'],['healer','Healer'],['melee','Melee DPS'],['ranged','Ranged DPS'],['dps','DPS'],['scout','Scout'],['mount','BattleMount'],['diger','Diğer']];
-const CP_HAZIR_ROLLER=()=>[{key:'caller',ad:'Caller',tur:'caller'},{key:'tank',ad:'Main Tank',tur:'tank'},{key:'dtank',ad:'Defensive Tank',tur:'dtank'},{key:'healer',ad:'Healer',tur:'healer'},{key:'support',ad:'Support',tur:'support'},{key:'dps',ad:'DPS',tur:'dps'},{key:'mount',ad:'BattleMount',tur:'mount'}];
+const CP_ROL_TUR=[['caller','Caller'],['tank','Main Tank'],['dtank','Defensive Tank'],['offtank','Offensive Tank'],['support','Support'],['healer','Healer'],['melee','Melee DPS'],['ranged','Ranged DPS'],['dps','DPS'],['scout','Scout'],['mount','Battle Mount'],['fill','Fill/Any'],['diger','Diğer']];
+const CP_HAZIR_ROLLER=()=>[{key:'caller',ad:'Caller',tur:'caller'},{key:'dtank',ad:'Defensive Tank',tur:'dtank'},{key:'otank',ad:'Offensive Tank',tur:'offtank'},{key:'support',ad:'Support',tur:'support'},{key:'healer',ad:'Healer',tur:'healer'},{key:'dps',ad:'DPS',tur:'dps'},{key:'melee',ad:'Melee DPS',tur:'melee'},{key:'ranged',ad:'Ranged DPS',tur:'ranged'},{key:'mount',ad:'Battle Mount',tur:'mount'},{key:'fill',ad:'Fill/Any',tur:'fill'}];
+// Varsayılan rol grupları (kütüphane paneli). Eski adlar eşlenir; özel roller kendi grubunda kalır.
+const CP_VARS_ROL=['Caller','Defensive Tank','Offensive Tank','Support','Healer','DPS','Melee DPS','Ranged DPS','Battle Mount','Fill/Any'];
+const CP_ROL_ES={'main tank':'Defensive Tank','tank':'Defensive Tank','def tank':'Defensive Tank','dtank':'Defensive Tank','off tank':'Offensive Tank','offtank':'Offensive Tank','offensive tank':'Offensive Tank','battlemount':'Battle Mount','battle mount':'Battle Mount','mount':'Battle Mount','any':'Fill/Any','fill':'Fill/Any','fill/any':'Fill/Any','melee':'Melee DPS','melee dps':'Melee DPS','ranged':'Ranged DPS','ranged dps':'Ranged DPS','healer':'Healer','support':'Support','caller':'Caller','dps':'DPS'};
+const cpRolGrup=r=>{const t=String(r||'').trim();if(!t)return'';return CP_ROL_ES[t.toLowerCase()]||t};
 const cpRast=()=>[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(16).padStart(2,'0')).join('');
 const cpYeniId=()=>[...crypto.getRandomValues(new Uint8Array(8))].map(x=>(x%36).toString(36)).join('')+'x';
 const cpGet=extra=>icGet(extra);
@@ -4536,11 +4627,11 @@ async function cpListeYukle(){if(WEB_ONLY&&!kdCfg().webAd){CP.hata='webad';CP.er
 async function cpAc(id){if(!cpCikisOnay())return;CP.busy=true;renderComps();let d;try{d=await cpGet({comp:id})}catch(e){d={ok:false,mesaj:'Guild sunucusuna ulaşılamadı.'}}
  CP.busy=false;if(!d.ok){toast(icMsg(d));renderComps();return}CP.det=d;CP.ed=cpEdFrom(d);CP.dirty=false;CP.sec=null;CP.view='ed';renderComps()}
 function cpYeni(veri,meta){if(!cpCikisOnay())return;CP.det=null;CP.ed={id:null,rev:0,kapsam:CP.kapsam==='kisisel'?'kisisel':'guild',istek:cpRast(),meta:Object.assign({ad:'',aciklama:'',kategori:'ZvZ',etiketler:'',taktik:''},meta||{}),
- veri:veri||{roller:CP_HAZIR_ROLLER(),partiler:[{id:cpYeniId(),ad:'Party 1',seatler:[{id:cpYeniId(),rol:'caller',esnek:true},{id:cpYeniId(),rol:'tank',esnek:true},{id:cpYeniId(),rol:'healer',esnek:true},{id:cpYeniId(),rol:'dps',esnek:true}]}]}};
+ veri:veri||{roller:CP_HAZIR_ROLLER(),partiler:[{id:cpYeniId(),ad:'Party 1',seatler:[{id:cpYeniId(),rol:'caller',esnek:true},{id:cpYeniId(),rol:'dtank',esnek:true},{id:cpYeniId(),rol:'healer',esnek:true},{id:cpYeniId(),rol:'dps',esnek:true}]}]}};
  CP.dirty=!!veri;CP.sec={p:0,s:0};CP.view='ed';renderComps()}
 async function cpLib(){if(CP.lib||CP.libYuk)return;CP.libYuk=true;try{const[g,k]=await Promise.all([bdGet({build:'liste',kapsam:'guild'}),bdGet({build:'liste',kapsam:'kisisel'})]);CP.lib={guild:g.ok?g.liste:[],kisisel:k.ok?k.liste:[]}}catch(e){CP.lib={guild:[],kisisel:[],hata:true}}CP.libYuk=false;if(TAB==='comps')renderComps()}
 
-function renderComps(){const body=$('#cpBody');if(!body)return;cpBind();
+function renderComps(){const body=$('#cpBody');if(!body)return;cpBind();body.classList.toggle('cptam',!!(CP.tam&&CP.view==='ed'));
  if(CP.view==='liste'&&CP.list!==null&&!CP.loading&&!CP.hata&&Date.now()-CP.ts>8000){CP.loading=true;cpListeYukle().then(ch=>{CP.loading=false;if(ch&&TAB==='comps'&&CP.view==='liste')renderComps()})}
  if(CP.view==='liste'&&CP.list===null&&!CP.hata){body.innerHTML=iskelet(4,'kart');if(!CP.loading){CP.loading=true;cpListeYukle().then(()=>{CP.loading=false;if(TAB==='comps')renderComps()})}return}
  if(CP.hata&&IC_KIMLIK.includes(CP.hata)){body.innerHTML=`<div class="card" style="border-left:4px solid #7c3aed"><b>🛡️ Önce guild sayfana gir</b><p class="m" style="margin:6px 0 10px">${esc(CP.err||'')} Comps sayfası Kadro ile aynı guild girişini kullanır.</p><button class="b icpri" data-cp="kadro">👥 Kadro sayfasına git</button> <button class="b" data-cp="yenile">↻ Tekrar dene</button></div>`;i18Tree(body);return}
@@ -4580,7 +4671,8 @@ function cpEdHtml(){const ed=CP.ed,v=ed.veri,w=cpYazabilir(),dis=w&&!CP.busy?'':
  const pdis=disHesapla({biz:{kisi:String(tum.length),elle:String(mo.puan)},onlar:{kisi:'0'}});
  const ust=`<div class="bar icbar"><button class="b" data-cp="liste">← Comp listesi</button><b>${ed.id?'Comp':'Yeni comp'}</b>${CP.dirty?'<span class="m">● kaydedilmemiş değişiklik</span>':''}
   ${det&&det.erisim==='topluluk'?'<span class="icnote" style="margin:0">🌐 Topluluk comp\'u — salt okunur. Kendi kapsamına kopyalayabilirsin.</span>':''}
-  <span class="ictog" role="group" aria-label="Görünüm" style="margin-left:auto"><button class="${CP.gor==='party'?'on':''}" data-cp="gor" data-v="party">Party görünümü</button><button class="${CP.gor==='build'?'on':''}" data-cp="gor" data-v="build">Build görünümü</button></span></div>`;
+  <span class="ictog" role="group" aria-label="Görünüm" style="margin-left:auto"><button class="${CP.gor==='party'?'on':''}" data-cp="gor" data-v="party">Party görünümü</button><button class="${CP.gor==='build'?'on':''}" data-cp="gor" data-v="build">Build görünümü</button></span>
+  ${CP.gor==='party'?`<span class="ictog" role="group" aria-label="Paneller"><button class="${CP.solK?'':'on'}" data-cp="solPanel" title="Ayarlar panelini aç/kapat">◧ Ayarlar</button><button class="${CP.sagK?'':'on'}" data-cp="sagPanel" title="Build kütüphanesi panelini aç/kapat">◨ Kütüphane</button><button class="${CP.tam?'on':''}" data-cp="tamEkran" title="Tam ekran">⛶</button></span>`:''}</div>`;
  const ozet=`<div class="cpoz"><span><b>${tum.length}</b> seat</span><span><b>${v.partiler.length}</b> party</span>${v.roller.map(r=>rolSay[r.key]?`<span class="cprc" style="--c:${cpRolRenk(r)}"><span data-notr>${esc(r.ad)}</span> ×${rolSay[r.key]}</span>`:'').join('')}${rolSay._?`<span class="cprc" style="--c:#64748b">Rolsüz ×${rolSay._}</span>`:''}
   ${esnek?`<span title="Build'i sonradan belirlenecek ya da Any rol">❔ ${esnek} esnek</span>`:''}<span title="Battle mount kullanacağı işaretli seat'lerden">🐘 ${mo.n} binek · ${mo.puan} puan</span>
   <span title="Fiyat verisi olan eşyalardan tahmin">💰 ~${ml.bulunan?fmtM(ml.top):'—'}${ml.eksik?` <span class="m">(${ml.eksik} eşyanın fiyatı yok)</span>`:''}</span>
@@ -4589,14 +4681,17 @@ function cpEdHtml(){const ed=CP.ed,v=ed.veri,w=cpYazabilir(),dis=w&&!CP.busy?'':
   <label>İçerik türü<select class="b" data-cpf="kategori" ${dis}>${[...new Set([...IC_KAT,m.kategori])].map(k=>`<option ${m.kategori===k?'selected':''}>${esc(k)}</option>`).join('')}</select></label>
   <label>Etiketler (virgülle)<input class="b" data-cpf="etiketler" value="${esc(m.etiketler)}" ${dis} placeholder="ör. brawl, 20man"></label>
   <label class="wide">Açıklama<textarea class="b" data-cpf="aciklama" rows="2" maxlength="3000" ${dis}>${esc(m.aciklama)}</textarea></label>
-  <label class="wide">Taktik / oyun planı<textarea class="b" data-cpf="taktik" rows="2" maxlength="3000" ${dis} placeholder="Engage, rotasyon, hedefler…">${esc(m.taktik)}</textarea></label></div>
+  <label class="wide">Taktik / oyun planı<textarea class="b" data-cpf="taktik" rows="2" maxlength="3000" ${dis} placeholder="Engage, rotasyon, hedefler…">${esc(m.taktik)}</textarea></label>
+  <label>Shotcaller<input class="b" data-cpa="caller" value="${esc((v.ayar||{}).caller||'')}" maxlength="40" ${dis} placeholder="ör. oyuncu adı"></label>
+  <label>Minimum IP<input class="b" type="number" min="0" max="3000" step="10" data-cpa="minIp" value="${(v.ayar||{}).minIp??''}" ${dis} placeholder="—"></label>
+  <label class="wide">Özel kurallar<textarea class="b" data-cpa="kurallar" rows="2" maxlength="2000" ${dis} placeholder="ör. herkes 8.3+ silah, pot zorunlu">${esc((v.ayar||{}).kurallar||'')}</textarea></label></div>
   ${!ed.id?`<p class="m">Kapsam: <label class="icrad" style="display:inline-flex"><input type="radio" name="cpkap" value="guild" ${ed.kapsam==='guild'?'checked':''}> 🛡️ Guild (guild içi)</label> <label class="icrad" style="display:inline-flex"><input type="radio" name="cpkap" value="kisisel" ${ed.kapsam==='kisisel'?'checked':''}> 👤 Kişisel (yalnız ben)</label></p>`:`<p class="m">${ed.kapsam==='guild'?'🛡️ Guild comp\'u':'👤 Kişisel comp'}${det&&det.comp.yayin?' · 🌐 toplulukta yayında':''}${det&&det.comp.kaynak&&det.comp.kaynak.yazar?` · kaynak: <span data-notr>${esc(det.comp.kaynak.ad||'')}</span> (${esc(det.comp.kaynak.yazar)})`:''} · <span data-notr>${esc(det?det.comp.sahip:'')}</span></p>`}
   <details class="icsub"><summary><b>Roller</b> <span class="m">(${v.roller.length}) — adı, türü ve rengi senin; renk tek başına anlam taşımaz, ad her yerde yazılı</span></summary>
   ${v.roller.map((r,i)=>`<div class="icrolrow"><span class="icrdot" style="background:${cpRolRenk(r)}"></span><input class="b" data-cpr="${i}" data-k="ad" value="${esc(r.ad)}" maxlength="40" ${dis} aria-label="Rol adı">
    <select class="b" data-cpr="${i}" data-k="tur" ${dis} aria-label="Rol türü">${CP_ROL_TUR.map(([k,l])=>`<option value="${k}" ${r.tur===k?'selected':''}>${esc(l)}</option>`).join('')}</select>
    <input type="color" data-cpr="${i}" data-k="renk" value="${esc(r.renk||'#7c8ba1')}" ${dis} aria-label="Rol rengi"><span class="m">${rolSay[r.key]||0} seat</span>${w?`<button class="b icno" data-cp="roldel" data-i="${i}" ${rolSay[r.key]?'disabled title="Önce bu roldeki seat\'leri başka role al"':''}>✕</button>`:''}</div>`).join('')}
   ${w?`<div class="icrolor"><button class="b" data-cp="roladd">➕ Rol ekle</button>${CP_ROL_TUR.filter(([k])=>!v.roller.some(r=>r.tur===k)).slice(0,8).map(([k,l])=>`<button class="b" data-cp="roladd" data-tur="${k}" data-ad="${esc(l)}">${esc(l)}</button>`).join('')}</div>`:''}</details></div>`;
- const govde=CP.gor==='build'?cpBuildGorHtml():`<div class="cpwrap"><div class="cpparty">${v.partiler.map((p,pi)=>cpPartyHtml(p,pi,w,dis)).join('')}${w?`<button class="b" data-cp="padd" ${dis}>➕ Party ekle</button>`:''}</div>${cpSeatPanelHtml()}</div>`;
+ const govde=CP.gor==='build'?cpBuildGorHtml():'';
  const btn=`<div class="icmgr">${w?`<button class="b icpri" data-cp="kaydet" ${CP.busy||(ed.id&&!CP.dirty)?'disabled':''}>💾 ${ed.id?'Kaydet':'Oluştur'}</button>`:''}${CP.dirty&&ed.id?'<button class="b" data-cp="vazgec">Değişiklikleri geri al</button>':''}
   ${ed.id?`${det&&det.erisim==='uye'?`<button class="b" data-cp="kopya" ${CP.busy?'disabled':''}>⧉ Kopyala</button>`:`<button class="b icpri" data-cp="topkopya" ${CP.busy?'disabled':''}>⧉ Kendi guild'ime kopyala</button>`}
    ${det&&det.erisim==='uye'&&det.comp.durum==='aktif'?`<button class="b icpri" data-cp="calistir" title="Bu comp ile yeni content formunu doldurur; yayınlamak ayrıca onay ister">▶ Content oluştur</button>`:''}
@@ -4606,20 +4701,52 @@ function cpEdHtml(){const ed=CP.ed,v=ed.veri,w=cpYazabilir(),dis=w&&!CP.busy?'':
    ${det&&det.yetki.arsiv?(det.comp.durum==='arsiv'?'<button class="b icpri" data-cp="geri">↩ Arşivden geri al</button>':'<button class="b icdanger" data-cp="arsiv">🗄 Arşivle</button>'):''}`:''}</div>`;
  const surum=det&&det.surumler&&det.surumler.length?`<details class="card icsub"><summary><b>Revizyon geçmişi</b> <span class="m">(${det.surumler.length})</span></summary>${det.surumler.map((s,i)=>`<div class="ichist"><b>r${s.rev}</b><span class="m">${esc(icTarih(s.zaman))} · <span data-notr>${esc(s.degistiren)}</span></span>${i?(w?`<button class="b" style="margin-left:auto" data-cp="surumgeri" data-rev="${s.rev}" ${CP.busy?'disabled':''}>↩ Bu revizyona dön (yeni revizyon olur)</button>`:''):'<span class="m" style="margin-left:auto">güncel</span>'}</div>`).join('')}</details>`:'';
  const kul=det&&det.kullanim&&det.kullanim.length?`<details class="card icsub"><summary><b>Bu comp'u kullanan content'ler</b> <span class="m">(${det.kullanim.length}) — her biri kendi kopyasını tutar</span></summary>${det.kullanim.map(c=>`<div class="ichist"><a href="#icerik/${esc(c.id)}" data-notr>${esc(c.ad)}</a><span class="m">${esc((IC_DUR[c.durum]||[c.durum])[0])} · r${c.comp_rev}${c.comp_rev<det.comp.rev?' (eski revizyon)':''}</span></div>`).join('')}</details>`:'';
- return ust+metaH+ozet+govde+btn+surum+kul}
+ if(CP.gor==='build')return ust+metaH+ozet+govde+btn+surum+kul;
+ const kolon=`<div class="cpkolon" role="list" aria-label="Partiler">${v.partiler.map((p,pi)=>cpPartyHtml(p,pi,w,dis)).join('')}${w?`<button class="cpkolon-ekle" data-cp="padd" data-cp-pdrop="yeni" ${dis}>➕<span>Party ekle</span><small class="m">ya da build'i buraya bırak</small></button>`:''}</div>`;
+ const sag=CP.sec&&CP.sag==='seat'&&cpSeatAl()?`<div class="cpsag-tab"><button class="b" data-cp="sagKutup">← Build kütüphanesi</button></div>${cpSeatPanelHtml()}`:cpKutupHtml();
+ return ust+`<div class="cp3 ${CP.solK?'solyok':''} ${CP.sagK?'sagyok':''}">${CP.solK?'':`<div class="cp3-sol">${btn}${metaH}${surum}${kul}</div>`}<div class="cp3-orta">${ozet}${kolon}</div>${CP.sagK?'':`<div class="cp3-sag">${sag}</div>`}</div><div id="cpPv" class="cppv" hidden></div>`}
 function cpSeatEtiket(seat){if(seat.build)return esc(seat.build.ad);return seat.esnek?'Any / esnek':'—'}
-function cpPartyHtml(p,pi,w,dis){const v=CP.ed.veri;
- return`<div class="card cpp" data-cp-pdrop="${pi}" style="--pc:${p.renk||'#475569'}"><div class="cpph">${w?`<input class="b" data-cpp="${pi}" data-k="ad" value="${esc(p.ad)}" maxlength="40" aria-label="Party adı" ${dis}>`:`<b data-notr>${esc(p.ad)}</b>`}<span class="m">${p.seatler.length} seat</span>
-  ${w?`<input class="b" data-cpp="${pi}" data-k="caller" value="${esc(p.caller||'')}" placeholder="Caller" maxlength="40" style="width:110px" ${dis} aria-label="Party caller"><input type="color" data-cpp="${pi}" data-k="renk" value="${esc(p.renk||'#475569')}" ${dis} aria-label="Party rengi">
-   <span class="cpbtns"><button class="b" data-cp="pup" data-p="${pi}" ${pi?'':'disabled'} aria-label="Party yukarı">↑</button><button class="b" data-cp="pdn" data-p="${pi}" ${pi<v.partiler.length-1?'':'disabled'} aria-label="Party aşağı">↓</button><button class="b" data-cp="pdup" data-p="${pi}" title="Party'yi kopyala">⧉</button><button class="b icno" data-cp="pdel" data-p="${pi}" aria-label="Party'yi sil">✕</button></span>`:(p.caller?`<span class="m">Caller: <span data-notr>${esc(p.caller)}</span></span>`:'')}</div>
-  ${w?`<input class="b" data-cpp="${pi}" data-k="notu" value="${esc(p.notu||'')}" placeholder="Görev / not" maxlength="500" style="width:100%;margin:4px 0" ${dis}>`:p.notu?`<p class="m" data-notr>${esc(p.notu)}</p>`:''}
+function cpPartyHtml(p,pi,w,dis){const v=CP.ed.veri,dag={};p.seatler.forEach(x=>{const k=x.rol||'_';dag[k]=(dag[k]||0)+1});const N=p.seatler.length;
+ const bar=N?`<div class="cpdag" title="Rol dağılımı">${Object.entries(dag).map(([k,n])=>{const r=cpRol(v,k);return`<i style="flex:${n};background:${cpRolRenk(r)}" title="${esc((r?r.ad:'Rolsüz')+' ×'+n)}"></i>`}).join('')}</div>`:'';
+ return`<div class="card cpp cpkol" role="listitem" data-cp-pdrop="${pi}" style="--pc:${p.renk||'#475569'}"><div class="cpph">${w?`<input class="b cpp-ad" data-cpp="${pi}" data-k="ad" value="${esc(p.ad)}" maxlength="40" aria-label="Party adı" ${dis}>`:`<b data-notr>${esc(p.ad)}</b>`}<span class="cpp-n" title="Planlanan seat">${N}</span>
+  ${w?`<span class="cpbtns"><button class="b" data-cp="pup" data-p="${pi}" ${pi?'':'disabled'} title="Sola taşı" aria-label="Party'yi sola taşı">←</button><button class="b" data-cp="pdn" data-p="${pi}" ${pi<v.partiler.length-1?'':'disabled'} title="Sağa taşı" aria-label="Party'yi sağa taşı">→</button><button class="b" data-cp="pdup" data-p="${pi}" title="Party'yi kopyala" aria-label="Party'yi kopyala">⧉</button><button class="b icno" data-cp="pdel" data-p="${pi}" title="Party'yi sil" aria-label="Party'yi sil">✕</button></span>`:''}</div>
+  <div class="cpp-alt"><span class="m">${p.caller?`👑 <span data-notr>${esc(p.caller)}</span>`:'Lider yok'}</span>${Object.entries(dag).map(([k,n])=>{const r=cpRol(v,k);return`<span class="cprc" style="--c:${cpRolRenk(r)}"><span data-notr>${esc(r?r.ad:'Rolsüz')}</span> ${n}</span>`}).join('')}</div>${bar}
+  ${w?`<details class="cpp-ayar"><summary class="m">⚙ Party ayarları</summary><div class="cpp-ayarf"><input class="b" data-cpp="${pi}" data-k="caller" value="${esc(p.caller||'')}" placeholder="Party lideri / caller" maxlength="40" ${dis} aria-label="Party lideri"><input type="color" data-cpp="${pi}" data-k="renk" value="${esc(p.renk||'#475569')}" ${dis} aria-label="Party rengi"><input class="b" data-cpp="${pi}" data-k="notu" value="${esc(p.notu||'')}" placeholder="Görev / not" maxlength="500" ${dis} aria-label="Party notu"></div></details>`:p.notu?`<p class="m" data-notr>${esc(p.notu)}</p>`:''}
   <div class="cpseats" role="list">${p.seatler.map((s,si)=>{const r=cpRol(v,s.rol),on=CP.sec&&CP.sec.p===pi&&CP.sec.s===si,e=s.build&&s.build.ekipman;
-   return`<div class="cpseat ${on?'on':''}" role="listitem" tabindex="0" data-cp="sec" data-p="${pi}" data-s="${si}" ${w?`draggable="true" data-cp-drag="${pi}:${si}"`:''} data-cp-sdrop="${pi}:${si}" style="--c:${cpRolRenk(r)}">
-    <span class="cpsn">${si+1}</span><span class="cprc" style="--c:${cpRolRenk(r)}"><span data-notr>${esc(r?r.ad:'Rolsüz')}</span></span>
-    <span class="cpsb">${e?['ana','yan','kafa','govde','ayak','pelerin'].map(sl=>e[sl]?`<span class="bdmini">${ICO(e[sl].id,24,e[sl].q)}</span>`:'').join(''):'<span class="m">❔</span>'}<span data-notr>${cpSeatEtiket(s)}</span></span>
-    ${s.binek&&e&&e.binek?`<span title="Battle mount: ${esc(temizAd(e.binek.id))}">🐘</span>`:''}${(s.adaylar||[]).length?`<span class="m" title="Alternatif build">+${s.adaylar.length} alt</span>`:''}${Object.keys(s.swap||{}).length?'<span class="m" title="Eşya takası var">⇄</span>':''}${s.notu?'<span title="Not var">📝</span>':''}
-    ${w?`<span class="cpbtns"><button class="b" data-cp="sup" data-p="${pi}" data-s="${si}" ${si?'':'disabled'} aria-label="Yukarı">↑</button><button class="b" data-cp="sdn" data-p="${pi}" data-s="${si}" ${si<p.seatler.length-1?'':'disabled'} aria-label="Aşağı">↓</button><button class="b" data-cp="sdup" data-p="${pi}" data-s="${si}" title="Seat'i kopyala">⧉</button><button class="b icno" data-cp="sdel" data-p="${pi}" data-s="${si}" aria-label="Seat'i sil">✕</button></span>`:''}</div>`}).join('')||'<div class="m icemp">Boş party</div>'}</div>
+   return`<div class="cpseat cprow ${on?'on':''}" role="listitem" tabindex="0" data-cp="sec" data-p="${pi}" data-s="${si}" ${w?`draggable="true" data-cp-drag="${pi}:${si}"`:''} data-cp-sdrop="${pi}:${si}" style="--c:${cpRolRenk(r)}">
+    <span class="cpsn">${si+1}</span><span class="cpsw">${e&&e.ana?ICO(e.ana.id,36,e.ana.q):'<span class="cpsw-bos">❔</span>'}</span>
+    <span class="cpsm"><b data-notr title="${cpSeatEtiket(s)}">${cpSeatEtiket(s)}</b></span>
+    <span class="cpsi"><span class="cprc" style="--c:${cpRolRenk(r)}"><span data-notr>${esc(r?r.ad:'Rolsüz')}</span></span>${e?['yan','kafa','govde','ayak','pelerin'].map(sl=>e[sl]?ICO(e[sl].id,22,e[sl].q):'').join(''):''}</span>
+    <span class="cpsx">${s.binek&&e&&e.binek?`<span title="Battle mount: ${esc(temizAd(e.binek.id))}">🐘</span>`:''}${(s.adaylar||[]).length?`<span class="m" title="Alternatif build">+${s.adaylar.length}</span>`:''}${Object.keys(s.swap||{}).length?'<span class="m" title="Eşya takası var">⇄</span>':''}${s.notu?'<span title="Not var">📝</span>':''}</span>
+    ${w?`<span class="cpbtns"><button class="b" data-cp="sup" data-p="${pi}" data-s="${si}" ${si?'':'disabled'} aria-label="Yukarı">↑</button><button class="b" data-cp="sdn" data-p="${pi}" data-s="${si}" ${si<p.seatler.length-1?'':'disabled'} aria-label="Aşağı">↓</button><button class="b" data-cp="sdup" data-p="${pi}" data-s="${si}" title="Seat'i kopyala" aria-label="Seat'i kopyala">⧉</button><button class="b icno" data-cp="sdel" data-p="${pi}" data-s="${si}" aria-label="Seat'i sil">✕</button></span>`:''}</div>`}).join('')||'<div class="m icemp cpbosp">Boş party — kütüphaneden build sürükle ya da seat ekle.</div>'}</div>
   ${w?`<div class="cpadd"><select class="b" data-cp-addrol="${pi}" aria-label="Eklenecek seat rolü">${v.roller.map(r=>`<option value="${esc(r.key)}">${esc(r.ad)}</option>`).join('')}<option value="">Rolsüz</option></select><button class="b" data-cp="sadd" data-p="${pi}" ${dis}>➕ Seat</button></div>`:''}</div>`}
+// Sağ panel: rol gruplu build kütüphanesi (kişisel build'ler yalnız sahibine listelenir)
+function cpKutupHtml(){const w=cpYazabilir()&&!CP.busy;cpLib();const lib=CP.lib,kap=CP.libKap||'guild',gor=CP.libGor||'liste',q=(CP.libQ||'').trim().toLowerCase();
+ const ust=`<div class="cplib-ust"><span class="ictog" role="group" aria-label="Kütüphane"><button class="${kap==='guild'?'on':''}" data-cp="libKap" data-v="guild">🛡️ Guild</button><button class="${kap==='kisisel'?'on':''}" data-cp="libKap" data-v="kisisel" title="Yalnızca sen görürsün">👤 Benim</button></span>
+  <span class="ictog" role="group" aria-label="Görünüm"><button class="${gor==='liste'?'on':''}" data-cp="libGor" data-v="liste" title="Liste">☰</button><button class="${gor==='izgara'?'on':''}" data-cp="libGor" data-v="izgara" title="Izgara">▦</button></span></div>
+  <input class="b cplib-q" id="cpLibQ" placeholder="Build, rol ya da silah ara" value="${esc(CP.libQ||'')}" aria-label="Kütüphanede ara">`;
+ if(!lib)return`<div class="card cplib">${ust}<p class="m">Kütüphane yükleniyor…</p></div>`;
+ const L=(lib[kap]||[]).filter(b=>!q||[b.baslik,b.rol,...(b.etiketler||[]),...Object.values(b.ekipman||{}).map(x=>x&&temizAd(x.id))].join(' ').toLowerCase().includes(q));
+ const grp=new Map();for(const g of CP_VARS_ROL)grp.set(g,[]);for(const b of L){const g=cpRolGrup(b.rol)||'Rolsüz';if(!grp.has(g))grp.set(g,[]);grp.get(g).push(b)}
+ const kart=b=>{const e=b.ekipman||{},bn=e.binek&&bdBinek(e.binek.id);return`<div class="cplib-k ${gor}" style="--c:${rolRenk(cpRolGrup(b.rol)||b.rol)}" ${w?`draggable="true" data-cp-libdrag="${kap}:${esc(b.id)}"`:''} data-cp-pv="${kap}:${esc(b.id)}">
+  <span class="cplib-w">${e.ana?ICO(e.ana.id,gor==='izgara'?52:36,e.ana.q):'<span class="cpsw-bos">❔</span>'}</span>
+  <span class="cplib-m"><b data-notr>${esc(b.baslik)}</b><span class="cplib-i">${['yan','kafa','govde','ayak'].map(sl=>e[sl]?ICO(e[sl].id,18,e[sl].q):'').join('')}${bn&&bn.bm?`<span class="bddz" title="Battle mount · Disarray ${bn.dz}">🐘${bn.dz}</span>`:''}</span></span>
+  ${w?`<button class="b cplib-ekle" data-cp="libEkle" data-v="${kap}:${esc(b.id)}" title="Seçili party'ye ekle" aria-label="${esc(b.baslik)} build'ini ekle">＋</button>`:''}</div>`};
+ const gruplar=[...grp.entries()].filter(([g,l])=>l.length);
+ return`<div class="card cplib">${ust}
+  <p class="m cplib-not">${w?`Sürükleyip bir party'ye ya da seat'e bırak, veya ＋ ile ${CP.sec?`<b>${esc((CP.ed.veri.partiler[CP.sec.p]||{}).ad||'')}</b>`:'son party'}'ye ekle.`:'Yalnızca görüntülüyorsun.'}${kap==='kisisel'?' Kişisel build\'lerin yalnız sana listelenir; comp\'a eklenen kopyayı comp\'u görebilenler görür.':''}</p>
+  <div class="cplib-l">${gruplar.map(([g,l])=>`<div class="cplib-g"><h5 style="color:${rolRenk(g)}"><span class="icrdot" style="background:${rolRenk(g)}"></span>${esc(g)} <span class="m">${l.length}</span></h5><div class="cplib-gl ${gor}">${l.map(kart).join('')}</div></div>`).join('')||`<p class="m icemp">${(lib[kap]||[]).length?'Aramaya uyan build yok.':kap==='guild'?'Guild kütüphanesinde build yok.':'Kişisel build\'in yok.'}</p>`}</div></div>`}
+function cpLibBul(v){const[kap,id]=String(v||'').split(':');return((CP.lib||{})[kap]||[]).find(b=>b.id===id)||null}
+function cpLibSnap(b){const kis=b.kapsam==='kisisel';return{ad:b.baslik,ekipman:cpKlon(b.ekipman||{}),...(kis?{}:{kaynak:b.id,kaynak_rev:b.rev})}}
+// Build'i comp'a ekle: seat verilirse o seat'in build'i olur (yer değiştirmeden önce sorar), yoksa party'nin sonuna yeni seat
+function cpLibEkle(b,pi,si){const v=CP.ed.veri;if(!b)return false;if(b.kapsam==='kisisel'&&!CP.kisOnay){if(!confirm('Kişisel build\'inin bağımsız bir kopyası bu comp\'a girecek ve comp\'u görebilen herkes görecek. Devam edilsin mi?'))return false;CP.kisOnay=true}
+ if(pi==null||pi==='yeni'||!v.partiler[pi]){v.partiler.push({id:cpYeniId(),ad:'Party '+(v.partiler.length+1),seatler:[]});pi=v.partiler.length-1}
+ const p=v.partiler[pi];if(p.seatler.length>=100){toast('Bir party\'de en fazla 100 seat olabilir.');return false}
+ if(si!=null&&p.seatler[si]){const s=p.seatler[si];if(s.build&&!confirm(`Seat ${si+1}'deki "${s.build.ad}" build'i "${b.baslik}" ile değiştirilsin mi?`))return false;s.build=cpLibSnap(b);s.esnek=false;CP.sec={p:pi,s:si}}
+ else{const g=cpRolGrup(b.rol),r=v.roller.find(x=>cpRolGrup(x.ad)===g)||v.roller.find(x=>x.ad===b.rol);p.seatler.push({id:cpYeniId(),rol:r?r.key:null,esnek:false,build:cpLibSnap(b),binek:!!(b.ekipman&&b.ekipman.binek&&(bdBinek(b.ekipman.binek.id)||{}).bm)});CP.sec={p:pi,s:p.seatler.length-1}}
+ cpDegisti();return true}
+function cpPvHtml(b){const e=b.ekipman||{};return`<b data-notr>${esc(b.baslik)}</b> <span class="cprc" style="--c:${rolRenk(cpRolGrup(b.rol)||b.rol)}">${esc(b.rol||'Rolsüz')}</span>
+ <div class="cppv-l">${BD_SLOTS.filter(([sl])=>e[sl]).map(([sl,l])=>`<div>${ICO(e[sl].id,32,e[sl].q)}<span><span class="m">${esc(l)}</span> <span data-notr>${esc(temizAd(e[sl].id))}</span> <span class="m">${bdTierTxt(e[sl].id)}</span>${e[sl].sk?`<span class="skmini" style="justify-content:flex-start">${skMiniHtml(e[sl]).replace(/^<span class="skmini">|<\/span>$/g,'')}</span>`:''}</span></div>`).join('')||'<span class="m">Ekipman yok.</span>'}</div>${b.aciklama?`<p class="m" data-notr>${esc(b.aciklama.slice(0,200))}</p>`:''}`}
 function cpSeatPanelHtml(){const sec=CP.sec,v=CP.ed.veri;if(!sec||!v.partiler[sec.p]||!v.partiler[sec.p].seatler[sec.s])return`<div class="card cpside"><h5>SEAT</h5><p class="m">Ayrıntısını görmek ve düzenlemek için bir seat seç. Bir seat, bir gerçek oyuncu için planlanan pozisyondur; aynı build'i 5 kişi kullanacaksa 5 ayrı seat olur.</p></div>`;
  const w=cpYazabilir()&&!CP.busy,dis=w?'':'disabled',p=v.partiler[sec.p],s=p.seatler[sec.s],e=s.build&&s.build.ekipman;if(w)cpLib();
  const lib=CP.lib,libOpt=lib?[...lib.guild.map(b=>[b,'🛡️']),...lib.kisisel.map(b=>[b,'👤'])].map(([b,ic])=>`<option value="${esc(b.id)}">${ic} ${esc(b.rol?'['+b.rol+'] ':'')}${esc(b.baslik)}</option>`).join(''):'';
@@ -4746,8 +4873,10 @@ function cpBind(){const body=$('#cpBody');if(!body||body.__cp)return;body.__cp=1
   if(a==='iceprompt')return kopyala(CP_IMPORT_PROMPT,'İçe aktarma talimatı kopyalandı; kendi listeni sonuna ekleyip bir yapay zekâya ya da kendine uygula.');
   if(!ed)return;
   if(a==='gor'){CP.gor=t.dataset.v;return renderComps()}
+  if(a==='solPanel'){CP.solK=!CP.solK;return renderComps()}if(a==='sagPanel'){CP.sagK=!CP.sagK;return renderComps()}if(a==='tamEkran'){CP.tam=!CP.tam;return renderComps()}
+  if(a==='libKap'){CP.libKap=t.dataset.v;return renderComps()}if(a==='libGor'){CP.libGor=t.dataset.v;return renderComps()}if(a==='sagKutup'){CP.sag='kutup';return renderComps()}
   if(a==='bgsec'){CP.bgi=Math.max(0,+t.dataset.i);return renderComps()}
-  if(a==='sec'){if(e.target.closest('button'))return;CP.sec={p:pi,s:si};CP.swapQ='';return renderComps()}
+  if(a==='sec'){if(e.target.closest('button'))return;CP.sec={p:pi,s:si};CP.sag='seat';CP.swapQ='';return renderComps()}
   if(a==='kaydet')return cpKaydet();
   if(a==='vazgec'){if(!confirm('Kaydedilmemiş değişiklikler atılsın mı?'))return;CP.ed=cpEdFrom(CP.det);CP.dirty=false;CP.sec=null;return renderComps()}
   if(a==='kopya'){const ad=prompt('Kopyanın adı:',ed.meta.ad+' (kopya)');if(ad==null)return;const kap=confirm('Kopya guild\'e mi kaydedilsin?\nTamam: 🛡️ Guild · İptal: 👤 Kişisel')?'guild':'kisisel';return cpIslem('kopyala',{sad:ad,kapsam:kap,istek:cpRast()})}
@@ -4767,6 +4896,7 @@ function cpBind(){const body=$('#cpBody');if(!body||body.__cp)return;body.__cp=1
   if(!cpYazabilir())return;
   if(a==='roladd'){const tur=t.dataset.tur||'diger';v.roller.push({key:'r'+cpYeniId().slice(0,6),ad:t.dataset.ad||'Yeni rol',tur,renk:null});cpDegisti();return renderComps()}
   if(a==='roldel'){v.roller.splice(+t.dataset.i,1);cpDegisti();return renderComps()}
+  if(a==='libEkle'){const b=cpLibBul(t.dataset.v);const pi2=CP.sec&&v.partiler[CP.sec.p]?CP.sec.p:(v.partiler.length?v.partiler.length-1:null);if(cpLibEkle(b,pi2,null)){CP.sag='kutup';renderComps();toast(`"${b.baslik}" eklendi.`)}return}
   if(a==='padd'){v.partiler.push({id:cpYeniId(),ad:'Party '+(v.partiler.length+1),seatler:[]});cpDegisti();return renderComps()}
   if(a==='pdel'){const p=v.partiler[pi];if(p.seatler.length&&!confirm(`"${p.ad}" ve içindeki ${p.seatler.length} seat silinsin mi?`))return;v.partiler.splice(pi,1);CP.sec=null;cpDegisti();return renderComps()}
   if(a==='pdup'){const p=cpKlon(v.partiler[pi]);p.id=cpYeniId();p.ad+=' (kopya)';p.seatler.forEach(s=>s.id=cpYeniId());v.partiler.splice(pi+1,0,p);cpDegisti();return renderComps()}
@@ -4785,9 +4915,11 @@ function cpBind(){const body=$('#cpBody');if(!body||body.__cp)return;body.__cp=1
  });
  body.addEventListener('input',e=>{const t=e.target,ed=CP.ed;
   if(t.id==='cpQ'||t.id==='cpEt'){clearTimeout(CP.qt);CP.qt=setTimeout(()=>{CP.q=($('#cpQ')||{}).value||'';CP.etiket=($('#cpEt')||{}).value||'';CP.sayfa=0;CP.list=null;renderComps();const q=$('#'+t.id);if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}},350);return}
+  if(t.id==='cpLibQ'){CP.libQ=t.value;clearTimeout(CP.lqt);CP.lqt=setTimeout(()=>{renderComps();const q=$('#cpLibQ');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}},200);return}
   if(t.id==='cpSwapQ'){CP.swapQ=t.value;clearTimeout(CP.sqt);CP.sqt=setTimeout(()=>{renderComps();const q=$('#cpSwapQ');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}},250);return}
   if(!ed||!cpYazabilir())return;
   if(t.dataset.cpf){ed.meta[t.dataset.cpf]=t.value;cpDegisti();return}
+  if(t.dataset.cpa){const ay=ed.veri.ayar=Object.assign({},ed.veri.ayar);const k=t.dataset.cpa;if(t.value.trim()==='')delete ay[k];else ay[k]=k==='minIp'?Math.max(0,Math.min(3000,Math.round(+t.value)||0)):t.value;if(!Object.keys(ay).length)delete ed.veri.ayar;cpDegisti();return}
   if(t.dataset.cpr!=null){const r=ed.veri.roller[+t.dataset.cpr];r[t.dataset.k]=t.value;cpDegisti();return}
   if(t.dataset.cpp!=null){const p=ed.veri.partiler[+t.dataset.cpp];p[t.dataset.k]=t.value;cpDegisti();return}
   const s=cpSeatAl();if(!s)return;
@@ -4811,11 +4943,20 @@ function cpBind(){const body=$('#cpBody');if(!body||body.__cp)return;body.__cp=1
    const snap={ad:b.baslik,ekipman:cpKlon(b.ekipman||{}),...(kis?{}:{kaynak:b.id,kaynak_rev:b.rev})};
    if(t.id==='cpLibSec'){s.build=snap;s.esnek=false}else{s.adaylar=s.adaylar||[];if(s.adaylar.length<5)s.adaylar.push(snap)}cpDegisti();return renderComps()}});
  // sürükle-bırak: seat'i aynı party içinde ya da başka party'ye taşı
- body.addEventListener('dragstart',e=>{const t=e.target.closest('[data-cp-drag]');if(!t)return;CP.drag=t.dataset.cpDrag;e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',CP.drag)}catch(x){}});
- body.addEventListener('dragover',e=>{if(CP.drag&&e.target.closest('[data-cp-sdrop],[data-cp-pdrop]')){e.preventDefault();e.dataTransfer.dropEffect='move'}});
- body.addEventListener('drop',e=>{if(!CP.drag)return;const sd=e.target.closest('[data-cp-sdrop]'),pd=e.target.closest('[data-cp-pdrop]');if(!sd&&!pd)return;e.preventDefault();const[fp,fs]=CP.drag.split(':').map(Number);CP.drag=null;
+ body.addEventListener('dragstart',e=>{const lb=e.target.closest('[data-cp-libdrag]');if(lb){CP.drag='lib|'+lb.dataset.cpLibdrag;e.dataTransfer.effectAllowed='copy';try{e.dataTransfer.setData('text/plain',CP.drag)}catch(x){}const pv=$('#cpPv');if(pv)pv.hidden=true;body.classList.add('cpsurukle');return}
+  const t=e.target.closest('[data-cp-drag]');if(!t)return;CP.drag=t.dataset.cpDrag;e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',CP.drag)}catch(x){}body.classList.add('cpsurukle')});
+ const temizle=()=>{$$('#cpBody .cpover').forEach(x=>x.classList.remove('cpover'))};
+ body.addEventListener('dragover',e=>{if(!CP.drag)return;const z=e.target.closest('[data-cp-sdrop]')||e.target.closest('[data-cp-pdrop]');if(!z)return;e.preventDefault();e.dataTransfer.dropEffect=CP.drag.startsWith('lib|')?'copy':'move';if(!z.classList.contains('cpover')){temizle();z.classList.add('cpover')}});
+ body.addEventListener('drop',e=>{if(!CP.drag)return;temizle();body.classList.remove('cpsurukle');const sd=e.target.closest('[data-cp-sdrop]'),pd=e.target.closest('[data-cp-pdrop]');if(!sd&&!pd)return;e.preventDefault();
+  if(CP.drag.startsWith('lib|')){const b=cpLibBul(CP.drag.slice(4));CP.drag=null;if(!cpYazabilir())return;let ok;if(sd){const[tp,ts]=sd.dataset.cpSdrop.split(':').map(Number);ok=cpLibEkle(b,tp,ts)}else ok=cpLibEkle(b,pd.dataset.cpPdrop==='yeni'?'yeni':+pd.dataset.cpPdrop,null);if(ok){CP.sag='kutup';renderComps()}return}
+  if(pd&&pd.dataset.cpPdrop==='yeni'&&!sd){const[fp,fs]=CP.drag.split(':').map(Number);CP.drag=null;const v=CP.ed.veri;v.partiler.push({id:cpYeniId(),ad:'Party '+(v.partiler.length+1),seatler:[]});cpTasi(fp,fs,v.partiler.length-1,null);return renderComps()}
+  const[fp,fs]=CP.drag.split(':').map(Number);CP.drag=null;
   if(sd){const[tp,ts]=sd.dataset.cpSdrop.split(':').map(Number);if(tp===fp&&ts===fs)return;cpTasi(fp,fs,tp,ts)}else cpTasi(fp,fs,+pd.dataset.cpPdrop,null);renderComps()});
- body.addEventListener('dragend',()=>{CP.drag=null});
+ body.addEventListener('dragend',()=>{CP.drag=null;temizle();body.classList.remove('cpsurukle')});
+ // kütüphane kartı önizlemesi: sabit konumlu katman, düzeni kaydırmaz
+ body.addEventListener('mouseover',e=>{const k=e.target.closest('[data-cp-pv]');const pv=$('#cpPv');if(!pv)return;if(!k||CP.drag){pv.hidden=true;return}if(pv.dataset.k===k.dataset.cpPv&&!pv.hidden)return;const b=cpLibBul(k.dataset.cpPv);if(!b){pv.hidden=true;return}
+  pv.innerHTML=cpPvHtml(b);pv.dataset.k=k.dataset.cpPv;pv.hidden=false;const r=k.getBoundingClientRect(),W=pv.offsetWidth||320,H=pv.offsetHeight||200;pv.style.left=Math.max(8,r.left-W-10)+'px';pv.style.top=Math.max(8,Math.min(innerHeight-H-8,r.top))+'px'});
+ body.addEventListener('mouseleave',()=>{const pv=$('#cpPv');if(pv)pv.hidden=true});
  body.addEventListener('keydown',e=>{const t=e.target;if((e.key==='Enter'||e.key===' ')&&t.matches('[data-cp="ac"],[data-cp="sec"],[data-cp="bgsec"]')&&!e.target.closest('input,select,textarea')){e.preventDefault();t.click()}})}
 
 // ---- Build editörü ↔ seat köprüsü: editör "seat modunda" açılır; uygulanınca build seat'e kopyalanır
@@ -4952,7 +5093,7 @@ function renderDisarray(){const body=$('#dsBody');if(!body)return;dsBind();const
    <p><b>Ceza:</b> yüksek DISS'li taraf, düşük DISS'li tarafa vururken PvP hasarı ve PvP CC süresi fark kadar yüzde düşer; ters yönde ceza yoktur. HP, IP, iyileştirme ya da PvE hasarına genellenmez.</p>
    <p><b>Homesick:</b> resmi nota göre 21+ oyunculu grupta Disarray etkisi seviye başına +${DIS_KURAL.homesick} puan artar (1. seviye %1 → %21). 20 ve altı kişide yalnız binekten DISS oluşursa uygulanıp uygulanmadığı belirsizdir; ekranda ayrıca işaretlenir.</p>
    <p><b>Binekten düşürülme:</b> Disarray altındayken hasarla binekten düşürülmede temizleme/CC bağışıklığı davranışının değiştiği bildiriliyor (Abyssal Depths Patch 4); bu hesaplamaya eklenmedi, oyunda doğrula.</p>
-   <p><b>Doğrulama:</b> ${DIS_KURAL.dogrulama.resmi.map(esc).join(' · ')}. <b>Doğrulanmamış (referans):</b> ${DIS_KURAL.dogrulama.referans.map(esc).join(' · ')}.</p></div></details>`;
+   <p><b>Doğrulama:</b> ${DIS_KURAL.dogrulama.resmi.map(esc).join(' · ')}. ${DIS_KURAL.dogrulama.oyunDosyasi?esc(DIS_KURAL.dogrulama.oyunDosyasi)+' ':''}<b>Doğrulanmamış (referans):</b> ${DIS_KURAL.dogrulama.referans.map(esc).join(' · ')}.</p></div></details>`;
  i18Tree(body)}
 function dsBind(){const body=$('#dsBody');if(!body||body.__ds)return;body.__ds=1;
  const yeni=()=>{dsSakla();renderDisarray()};

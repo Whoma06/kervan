@@ -1,14 +1,14 @@
 {
- "surum": "1.11",
- "notlar": "Kervan 1.11: Guild'e Comps (party/seat düzenleri, build'ler, JSON içe/dışa aktarma, build sheet, topluluk paylaşımı) ve Disarray hesaplayıcı eklendi. Content'lerde seat kadrosu: tercih 1/2/3, autofill, kilit, reset; katılım limiti yok.",
+ "surum": "1.12",
+ "notlar": "Kervan 1.12: Plate göğüslerde Pasif 1 / Pasif 2 ayrı seçilir; tüm battle mount'lar (35) Disarray puanlarıyla; tüm eşyaların yetenekleri sağ panelde; eşya alternatifleri (swap); Comp editörü 3 panel (yan yana party'ler, rol gruplu kütüphane, sürükle-bırak); shotcaller / min IP / kurallar.",
  "dosyalar": {
   "arayuz.html": {
    "url": "arayuz.html",
-   "sha256": "a1b34d79b8be66836d18c7b8aab2071e5fb70dabda5c5100f8a93f17e5b9a2f0"
+   "sha256": "9b1a3f9adbf64f65c5636fb3ae0189fe7b834f181cff45d2ade89961651a815d"
   },
   "albion_market.py": {
    "url": "albion_market.py",
-   "sha256": "ee316e61387544cff3dd3cd3c8316c3615660e260a75d542b35a060f65ae9841"
+   "sha256": "91898c711e2428c3cbd5ce4efc8570c56fa7237834559d1cdeb395518626802d"
   },
   "kervan_baslat.pyw": {
    "url": "kervan_baslat.pyw",
@@ -44,7 +44,7 @@
   },
   "skilldata.json": {
    "url": "skilldata.json",
-   "sha256": "06035b24ff2d7f2dcb1a3eab79f96d7b847a22ab40f66523bc3e181591b974c6"
+   "sha256": "8fe08aae99ab01be285749c2e30bab4df8428c8077503b9bc2f3adf4b22dae98"
   }
  }
 }
