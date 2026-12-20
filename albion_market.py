@@ -31,9 +31,10 @@ from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse, urlencode, urljoin
 import hashlib
+import html
 import shutil
 
-KERVAN_VER = "1.7"
+KERVAN_VER = "1.8"
 
 # ---------------------------------------------------------------- ayarlar
 PORT = 8090
@@ -1782,20 +1783,20 @@ def upd_check():
     UPD["checked"] = int(time.time())
 
 
-SKILL_INDIR = {"ts": 0}
+EKSIK_INDIR = {}
 
 
-def skilldata_indir():
-    """skilldata.json yoksa (1.5'ten uygulama içi güncellemeyle gelenlerde olmaz: eski güncelleyici bu dosyayı
-    almıyordu) güncelleme listesindeki adresten indirir; sha256 tutmazsa yazmaz. 10 dakikada en çok bir deneme."""
-    hedef = os.path.join(BASE, "skilldata.json")
-    if os.path.exists(hedef) or time.time() - SKILL_INDIR["ts"] < 600:
+def eksik_dosya_indir(ad):
+    """Program dosyası eksikse (zip klasöre çıkarılmadan açılmış, antivirüs silmiş ya da 1.5'ten güncellenmiş olabilir)
+    güncelleme listesindeki adresten indirir; sha256 tutmazsa yazmaz. Her dosya için 10 dakikada en çok bir deneme."""
+    hedef = os.path.join(BASE, ad)
+    if os.path.exists(hedef) or time.time() - EKSIK_INDIR.get(ad, 0) < 600:
         return os.path.exists(hedef)
-    SKILL_INDIR["ts"] = time.time()
+    EKSIK_INDIR[ad] = time.time()
     try:
         if not UPD.get("files"):
             upd_check()
-        x = (UPD.get("files") or {}).get("skilldata.json")
+        x = (UPD.get("files") or {}).get(ad)
         if not x or not x["url"].startswith("https://"):
             return False
         req = urllib.request.Request(x["url"], headers={"User-Agent": "Kervan/" + KERVAN_VER})
@@ -1808,8 +1809,13 @@ def skilldata_indir():
             f.write(data)
         os.replace(tmp, hedef)
         return True
-    except Exception:
+    except Exception as e:
+        log_error("eksik-" + ad, e)
         return False
+
+
+def skilldata_indir():
+    return eksik_dosya_indir("skilldata.json")
 
 
 def upd_loop():
@@ -2757,7 +2763,22 @@ def load_page():
         with open(PAGE_PATH, encoding="utf-8") as f:
             return f.read()
     except OSError:
-        return "<h1>arayuz.html bulunamadi</h1><p>albion_market.py ile ayni klasore koy.</p>"
+        pass
+    if eksik_dosya_indir("arayuz.html"):
+        try:
+            with open(PAGE_PATH, encoding="utf-8") as f:
+                return f.read()
+        except OSError:
+            pass
+    return ("<meta charset='utf-8'><body style='font-family:sans-serif;max-width:640px;margin:40px auto'>"
+            "<h2>Kervan'ın arayüz dosyası (arayuz.html) bulunamadı</h2>"
+            "<p>Klasör: <code>%s</code></p><ul>"
+            "<li>Zip'i açmadan içinden çalıştırdıysan: zip'e sağ tıkla → <b>Tümünü ayıkla</b>, sonra çıkan klasördeki "
+            "'1 Kurulum.bat'ı çalıştır.</li>"
+            "<li>Antivirüs dosyayı silmiş olabilir: Windows Güvenliği → Koruma geçmişi'ne bak.</li>"
+            "<li>İnternet varsa Kervan dosyayı kendisi indirmeyi dener; birkaç dakika sonra sayfayı yenile.</li>"
+            "<li>En kolayı: https://github.com/Whoma06/kervan/releases/latest/download/KervanKurulum.exe</li></ul>"
+            % html.escape(BASE))
 
 
 # ---------------------------------------------------------------- baslat

@@ -1,6 +1,6 @@
 {
- "surum": "1.7",
- "notlar": "Kervan 1.7: Bazı antivirüslerin indirmede yanlış 'virüs' uyarısı vermesine yol açan kısımlar kaldırıldı: masaüstü kısayolları artık PowerShell olmadan Python ile oluşturuluyor; kurulum artık kayıt defterine dokunmuyor. Özellikler 1.6 ile aynı.",
+ "surum": "1.8",
+ "notlar": "Kervan 1.8: Arayüz dosyası (arayuz.html) eksikse Kervan onu kendisi indiriyor; indiremezse ne yapılacağını Türkçe anlatan bir sayfa gösteriyor (zip'i klasöre çıkarma, antivirüs kontrolü, kurulum programı linki). Yeni: tek dosyalık kurulum programı KervanKurulum.exe.",
  "dosyalar": {
   "arayuz.html": {
    "url": "arayuz.html",
@@ -8,7 +8,7 @@
   },
   "albion_market.py": {
    "url": "albion_market.py",
-   "sha256": "2c30956d81296a8c6d4e89452afad442ff74ebcedab2a1272bda65470065b8d9"
+   "sha256": "67ab5c5b06e62fa2619f4d4aff31c7487e8359e221f027ffd2ffd3b5aec4a49f"
   },
   "kervan_baslat.pyw": {
    "url": "kervan_baslat.pyw",
