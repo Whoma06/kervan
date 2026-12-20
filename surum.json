@@ -1,14 +1,14 @@
 {
- "surum": "1.15",
- "notlar": "Geniş Content editörü: 4 kart, yan yana party'ler, Composition kütüphanesi ve içe aktarma, UTC tarih/saat, atanmamış oyuncular, sürükle-bırak atama.",
+ "surum": "1.16",
+ "notlar": "Yeni Content Details ekranı: party'ler ana ekranda, slota tıklayarak katılım/başvuru, onaylı modda Katılımcılar paneli, + Rol ekle, Composition içe aktar, Party ekle.",
  "dosyalar": {
   "arayuz.html": {
    "url": "arayuz.html",
-   "sha256": "8c111f8f23cf01245db2fe233081efb603c228a58fb374bbe1a6618c1f13cda3"
+   "sha256": "0bd9f3111b389141785ffa1045f901466b43353b7ca1dd507e91bd41d64e1714"
   },
   "albion_market.py": {
    "url": "albion_market.py",
-   "sha256": "e7ad7974636767325acf3baf90a0fbe340238e72235ebf54d706cd8b2648b153"
+   "sha256": "fee70b81228fba7368fcb2d4995adc3ca1583c865c9c2e97696da26247086ac6"
   },
   "kervan_baslat.pyw": {
    "url": "kervan_baslat.pyw",
