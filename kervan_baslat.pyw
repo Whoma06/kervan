@@ -29,6 +29,50 @@ user32 = ctypes.windll.user32
 kernel32 = ctypes.windll.kernel32
 
 
+def lnk_bayt(hedef, argumanlar="", calisma="", simge="", simge_no=0):
+    """Windows kısayol (.lnk) dosyasının baytları (MS-SHLLINK; LinkInfo ile yerel yol). PowerShell/COM kullanılmaz."""
+    import struct
+    flags = 0x02 | 0x80  # HasLinkInfo | IsUnicode
+    if calisma:
+        flags |= 0x10
+    if argumanlar:
+        flags |= 0x20
+    if simge:
+        flags |= 0x40
+    clsid = bytes.fromhex("0114020000000000c000000000000046")
+    head = struct.pack("<I16sIIQQQIIIHHII", 0x4C, clsid, flags, 0x20, 0, 0, 0, 0, simge_no, 1, 0, 0, 0, 0)
+    vol = struct.pack("<IIII", 17, 3, 0, 0x10) + b"\0"
+    ansi = hedef.encode("mbcs" if os.name == "nt" else "latin-1", "replace") + b"\0"
+    uni = hedef.encode("utf-16-le") + b"\0\0"
+    hs = 0x24
+    o_vol = hs
+    o_base = o_vol + len(vol)
+    o_suf = o_base + len(ansi)
+    o_ubase = o_suf + 1
+    o_usuf = o_ubase + len(uni)
+    toplam = o_usuf + 2
+    info = struct.pack("<IIIIIIIII", toplam, hs, 1, o_vol, o_base, 0, o_suf, o_ubase, o_usuf) + vol + ansi + b"\0" + uni + b"\0\0"
+    def sd(t):
+        return struct.pack("<H", len(t)) + t.encode("utf-16-le")
+    veri = (sd(calisma) if calisma else b"") + (sd(argumanlar) if argumanlar else b"") + (sd(simge) if simge else b"")
+    return head + info + veri + b"\0\0\0\0"
+
+
+def kisayollari_olustur():
+    """Masaüstüne "Kervan" ve "Kervan Mini" kısayollarını yazar (pythonw ile, pencere açmadan başlar)."""
+    buf = ctypes.create_unicode_buffer(260)
+    if ctypes.windll.shell32.SHGetFolderPathW(None, 0x10, None, 0, buf) != 0:  # CSIDL_DESKTOPDIRECTORY
+        return False
+    pyw = os.path.join(os.path.dirname(sys.executable), "pythonw.exe")
+    if not os.path.exists(pyw):
+        pyw = sys.executable
+    betik = os.path.join(HERE, "kervan_baslat.pyw")
+    for ad, ek, ico in (("Kervan", "", "kervan.ico"), ("Kervan Mini", " --mini", "kervan_mini.ico")):
+        with open(os.path.join(buf.value, ad + ".lnk"), "wb") as f:
+            f.write(lnk_bayt(pyw, '"%s"%s' % (betik, ek), HERE, os.path.join(HERE, ico)))
+    return True
+
+
 def say(msg):
     user32.MessageBoxW(None, msg, "Kervan", 0x40)
 
@@ -226,11 +270,10 @@ def main():
         pass
     if os.path.exists(os.path.join(HERE, "kervan.ico")) and not os.path.exists(os.path.join(HERE, "simge_ayarli4.txt")):
         try:
-            subprocess.call(["cmd", "/c", os.path.join(HERE, "kisayol_olustur.bat")], cwd=HERE, creationflags=NOWIN,
-                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            kisayollari_olustur()
             with open(os.path.join(HERE, "simge_ayarli4.txt"), "w") as f:
                 f.write("ok")
-        except OSError:
+        except Exception:   # kısayol yazılamazsa Kervan yine açılır
             pass
     # varsayılan ayarla (herkese açık sunucuya gönderen) çalışan client'ı kapat
     kill_image("albiondata-client.exe")
@@ -304,7 +347,9 @@ def main():
 
 if __name__ == "__main__":
     try:
-        if "--mini" in sys.argv:
+        if "--kisayol" in sys.argv:
+            kisayollari_olustur()
+        elif "--mini" in sys.argv:
             mini_main()
         else:
             main()

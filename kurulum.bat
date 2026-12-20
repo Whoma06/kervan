@@ -49,23 +49,11 @@ exit /b 1
 :adc_ok
 echo  [2/4] Albion Data Client: tamam / OK
 
-rem ---- Data Client Windows acilisinda kendi baslarsa veriyi herkese acik sunucuya gonderir.
-set "STARTLNK=%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\Albion Data Client.lnk"
-set "HASRUN="
-reg query "HKCU\Software\Microsoft\Windows\CurrentVersion\Run" /v "Albion Data Client" >nul 2>nul && set "HASRUN=1"
-if exist "%STARTLNK%" set "HASRUN=1"
-if not defined HASRUN goto adc_auto_ok
-echo.
-echo        Data Client Windows acilisinda kendiliginden basliyor ve bu haliyle
-echo        fiyatlari herkese acik sunucuya gonderiyor. Bunu kapatmami ister misin?
-echo        Data Client starts with Windows and then uploads prices to the public
-echo        server. Do you want me to turn that off?
-choice /c EY /n /m "        [E]vet/Yes  [Y]ok/No : "
-if errorlevel 2 goto adc_auto_ok
-reg delete "HKCU\Software\Microsoft\Windows\CurrentVersion\Run" /v "Albion Data Client" /f >nul 2>nul
-if exist "%STARTLNK%" del "%STARTLNK%" >nul 2>nul
-echo        Kapatildi. / Turned off.
-:adc_auto_ok
+rem ---- Data Client Windows acilisinda kendiliginden baslarsa veriyi herkese acik sunucuya gonderir.
+echo        Not: Data Client'in Windows acilisinda kendiliginden baslamasini istemiyorsan
+echo        Gorev Yoneticisi ^> Baslangic uygulamalari'ndan kapatabilirsin.
+echo        Note: you can stop Data Client from starting with Windows in
+echo        Task Manager ^> Startup apps.
 
 rem ---------------------------------------------------------------- 3) Oyun verisi
 echo.

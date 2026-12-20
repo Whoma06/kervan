@@ -1,6 +1,6 @@
 {
- "surum": "1.6",
- "notlar": "Kervan 1.6: Takvimde tekrarlanan seriyi silme; DPS meter'da karşılaşmaları tek tek ya da hepsini silme. Mini ↺ artık yalnız hasarı sıfırlar (fame/silver/loot kalır). Balance ve kasada çift tıklamada çift kayıt, artı yazılan giderin kasayı artırması, ondalıklı tutar okuma, kısmi üye listesinde herkesin 'ayrıldı' görünmesi düzeltildi. Kayıt hataları artık gösteriliyor; dosyalar yarım yazılmıyor; güncelleme yarıda kalırsa eski sürüme dönülüyor; yetenek verisi güncellemeye eklendi. Toplam 24 hata düzeltildi.",
+ "surum": "1.7",
+ "notlar": "Kervan 1.7: Bazı antivirüslerin indirmede yanlış 'virüs' uyarısı vermesine yol açan kısımlar kaldırıldı: masaüstü kısayolları artık PowerShell olmadan Python ile oluşturuluyor; kurulum artık kayıt defterine dokunmuyor. Özellikler 1.6 ile aynı.",
  "dosyalar": {
   "arayuz.html": {
    "url": "arayuz.html",
@@ -8,11 +8,11 @@
   },
   "albion_market.py": {
    "url": "albion_market.py",
-   "sha256": "ba2078f0062c8b1887d951d73f0f87f71f3fbc60453e142362663652593185a3"
+   "sha256": "2c30956d81296a8c6d4e89452afad442ff74ebcedab2a1272bda65470065b8d9"
   },
   "kervan_baslat.pyw": {
    "url": "kervan_baslat.pyw",
-   "sha256": "d6cf913898c62bff1a10e77588532ad4cc84d41a75ea429fb200c4eb3cd0a135"
+   "sha256": "a2725e2fe96eb3926178f56a5ffa2efa0054c6f4b56d09969ab16606bb6bdd7f"
   },
   "baslat.bat": {
    "url": "baslat.bat",
@@ -24,7 +24,7 @@
   },
   "kisayol_olustur.bat": {
    "url": "kisayol_olustur.bat",
-   "sha256": "d74be017cd1a8766c43c1f32609c45b1a583aa47cba01b30541d24c5ab738bfe"
+   "sha256": "c8b1493da2d7ca3744950fe5461064bf595c2576c213591c0578fbe867080944"
   },
   "veri_indir.py": {
    "url": "veri_indir.py",
@@ -32,7 +32,7 @@
   },
   "kurulum.bat": {
    "url": "kurulum.bat",
-   "sha256": "8d379b92645dfdfc13e134425c59b0339b1dc331d802b68e06c697c922b24460"
+   "sha256": "d482a0f8ece07c3d73cac4264c783c4dc29cfd571078e72a50359ba31b206e64"
   },
   "kadro_apps_script.gs": {
    "url": "kadro_apps_script.gs",
