@@ -1,14 +1,14 @@
 {
- "surum": "1.12",
- "notlar": "Kervan 1.12: Plate göğüslerde Pasif 1 / Pasif 2 ayrı seçilir; tüm battle mount'lar (35) Disarray puanlarıyla; tüm eşyaların yetenekleri sağ panelde; eşya alternatifleri (swap); Comp editörü 3 panel (yan yana party'ler, rol gruplu kütüphane, sürükle-bırak); shotcaller / min IP / kurallar.",
+ "surum": "1.13",
+ "notlar": "Kervan 1.13: Comp editöründe sağdaki seat paneli kaldırıldı (rol, battle mount, düzenle, çoğalt satır üzerinde); swap eşyaları ana eşya resminin köşesinde küçük resim olarak görünür; gereksiz açıklama yazıları kaldırıldı.",
  "dosyalar": {
   "arayuz.html": {
    "url": "arayuz.html",
-   "sha256": "9b1a3f9adbf64f65c5636fb3ae0189fe7b834f181cff45d2ade89961651a815d"
+   "sha256": "221f3d2de09f34696a1bee905f52aeaf36f295a8c2d26f2dda579630a0017d75"
   },
   "albion_market.py": {
    "url": "albion_market.py",
-   "sha256": "91898c711e2428c3cbd5ce4efc8570c56fa7237834559d1cdeb395518626802d"
+   "sha256": "d98575094b4570570281d610ba48fcb4f08609afa731be7bc9413a1ab03ffa7d"
   },
   "kervan_baslat.pyw": {
    "url": "kervan_baslat.pyw",
