@@ -1,14 +1,14 @@
 {
- "surum": "1.18",
- "notlar": "Düzeltme: kapalı başlık grupları üst çubuğu uzatıyordu (sekmeler dikey yığılıyordu).",
+ "surum": "1.19",
+ "notlar": "Content aşamaları düzeltildi (Tamamlandı kalıcı ve salt okunur), Ready/Not Ready göstergeleri, Empty Role, Kadro tablosunda sıralama, DPS meter Takım grubunda.",
  "dosyalar": {
   "arayuz.html": {
    "url": "arayuz.html",
-   "sha256": "34d338ddea51c46ea772e1806347df41d95e7fe4eab50136107c816d5f2f1604"
+   "sha256": "7ed41b0638b2374c594524f5d0e5971128b234f4502b048117ad8adfc99ce045"
   },
   "albion_market.py": {
    "url": "albion_market.py",
-   "sha256": "d91f84394e52bb248d054e1c86ba0f9e197f7afd6777d1cb019f12a388b2261f"
+   "sha256": "fcd1e20ecf3cf38c4423fbed4706ebf66eb737ac84677f916505a6db7c0a5acd"
   },
   "kervan_baslat.pyw": {
    "url": "kervan_baslat.pyw",
