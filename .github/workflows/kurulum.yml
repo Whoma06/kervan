@@ -1,0 +1,45 @@
+# Kervan kurulum programını (KervanKurulum.exe) derler ve GitHub sürümüne ekler.
+# Kod imzalama sertifikası alınınca imzalama adımı burada açılacak (bkz. kurulum/IMZALAMA.md).
+name: Kurulum programı
+on:
+  push:
+    branches: [main]
+    paths: [surum.json, Kervan.zip, kurulum/**, .github/workflows/kurulum.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  derle:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sürümü oku
+        id: s
+        shell: pwsh
+        run: |
+          $v = (Get-Content surum.json -Raw | ConvertFrom-Json).surum
+          "surum=$v" >> $env:GITHUB_OUTPUT
+      - name: Program dosyalarını hazırla
+        shell: pwsh
+        run: Expand-Archive Kervan.zip -DestinationPath paket -Force
+      - name: Inno Setup
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+      - name: Derle
+        shell: pwsh
+        run: |
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DSURUM=${{ steps.s.outputs.surum }}" "/DKAYNAK=$env:GITHUB_WORKSPACE\paket\Kervan\program" kurulum\kervan.iss
+          Get-FileHash kurulum\cikti\KervanKurulum.exe -Algorithm SHA256 | Format-List
+      # --- İmzalama (sertifika gelince açılacak) ---
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KervanKurulum
+          path: kurulum/cikti/KervanKurulum.exe
+      - name: Sürüme ekle
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.s.outputs.surum }}
+          name: Kervan ${{ steps.s.outputs.surum }}
+          files: kurulum/cikti/KervanKurulum.exe
+          make_latest: true
