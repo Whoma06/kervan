@@ -1,14 +1,14 @@
 {
- "surum": "1.17",
- "notlar": "Guild başlıkları iki gruba toplandı (Takım / Organizasyon, tıklayınca açılır-kapanır); yetenek açıklaması her zaman en önde görünür.",
+ "surum": "1.18",
+ "notlar": "Düzeltme: kapalı başlık grupları üst çubuğu uzatıyordu (sekmeler dikey yığılıyordu).",
  "dosyalar": {
   "arayuz.html": {
    "url": "arayuz.html",
-   "sha256": "2f2bf2df3f27b8faa42527c3d211630ba79866dea3612a7855b84f1e4f8d6d09"
+   "sha256": "34d338ddea51c46ea772e1806347df41d95e7fe4eab50136107c816d5f2f1604"
   },
   "albion_market.py": {
    "url": "albion_market.py",
-   "sha256": "31feb66dfa9432f7208d2d276f4ee2f98681f673aec7f19e7fb7ffc62825449e"
+   "sha256": "d91f84394e52bb248d054e1c86ba0f9e197f7afd6777d1cb019f12a388b2261f"
   },
   "kervan_baslat.pyw": {
    "url": "kervan_baslat.pyw",
