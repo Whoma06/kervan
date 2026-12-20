@@ -33,7 +33,7 @@ from urllib.parse import parse_qs, urlparse, urlencode, urljoin
 import hashlib
 import shutil
 
-KERVAN_VER = "1.5"
+KERVAN_VER = "1.6"
 
 # ---------------------------------------------------------------- ayarlar
 PORT = 8090
@@ -136,6 +136,20 @@ def init_db():
 
 
 # ---------------------------------------------------------------- yardimcilar
+def json_yaz(path, obj, **kw):
+    """JSON dosyasını yarım kalmayacak biçimde yaz: önce geçici dosya, sonra tek adımda yer değiştir.
+    (Yazma sırasında kapanma ya da disk hatası eski dosyayı bozmaz.)"""
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(obj, f, **kw)
+        f.flush()
+        try:
+            os.fsync(f.fileno())
+        except OSError:
+            pass
+    os.replace(tmp, path)
+
+
 def low(d):
     return {str(k).lower(): v for k, v in d.items()} if isinstance(d, dict) else {}
 
@@ -1048,6 +1062,16 @@ def combat_line(line, live):
         return
     tm = _RE_LOGTS.search(line)
     ts = int(datetime.fromisoformat(tm.group(1)).timestamp()) if tm else int(time.time())
+    rs, ds = COMBAT.get("reset_ts"), COMBAT.get("dps_reset_ts")
+    if rs and ts <= int(rs) and (name in DPS_OLAYLARI or name in ("evDied", "evTakeSilver", "evOtherGrabbedLoot", "evGrabbedLoot")
+                                 or "Fame" in name or "Respec" in name or "ReSpec" in name):
+        if "Fame" in name:   # toplam fame taban değeri güncel kalsın; aradaki fark sonradan sayaca "geri dolmasın"
+            tot = _num(p.get(1), None)
+            if tot is not None and tot > 0:
+                COMBAT["fame_total"] = tot
+        return   # oturum sıfırlamasından önceki olay: sayaçlara eklenmez
+    if ds and ts <= int(ds) and name in DPS_OLAYLARI:
+        return   # DPS sıfırlamasından önceki vuruş/büyü: DPS'e eklenmez
     if name == "evHealthUpdate":
         _health(p.get(0), _num(p.get(2)), p.get(6), p.get(7), ts, _num(p.get(3), 0.0), p.get(4))
     elif name == "evHealthUpdates":
@@ -1205,7 +1229,7 @@ def api_savas():
         ce = COMBAT["enc"]
         cur = {"start": ce["start"], "end": ce["last"], "dur": max(ce["last"] - ce["start"], 1), "players": _ps_out(ce["players"])}
     m0, m1 = COMBAT["money0"], COMBAT["money"]
-    return {"me": COMBAT["me"], "start": COMBAT["start"], "now": now, "players": ps, "fame": round(COMBAT["fame"]),
+    return {"me": COMBAT["me"], "start": COMBAT["start"], "dps_start": max(COMBAT.get("dps_start") or 0, COMBAT["start"]), "now": now, "players": ps, "fame": round(COMBAT["fame"]),
             "silver": round(COMBAT["silver"]), "loot": COMBAT["loot"][-500:], "party": sorted(COMBAT["party"]),
             "deaths": COMBAT["deaths"][-100:], "tl": tl[-720:], "encs": list(COMBAT["encs"])[:40], "enc": cur,
             "wallet": (round(m1 - m0) if m0 is not None and m1 is not None else None), "autosave": COMBAT["autosave"],
@@ -1265,7 +1289,7 @@ def fights_post(body):
                         d[k] = data[k]
                 conn.execute("UPDATE fights SET data=? WHERE id=?", (json.dumps(d), to_int(data.get("id"))))
         conn.commit()
-    return api_fights()
+    return {"ok": True, **api_fights()}
 
 
 def _gap():
@@ -1281,15 +1305,52 @@ def savas_auto(body):
     return {"ok": True, "autosave": COMBAT["autosave"], "gap": _gap()}
 
 
-def savas_reset():
-    _enc_close()
-    COMBAT.update({"start": int(time.time()), "players": {}, "fame": 0.0, "silver": 0.0, "loot": [], "deaths": [],
-                   "tl": {}, "money0": COMBAT["money"], "fsrc": {}, "fame_log": [], "kills": 0, "respec": 0.0,
-                   "inc": {}})
+def savas_enc_sil(body):
+    """Karşılaşma geçmişinden tek bir karşılaşmayı (başlangıç+bitiş ile) ya da hepsini siler. Açık karşılaşmaya ve
+    kaydedilmiş savaşlara (fights) dokunmaz."""
+    data = json.loads(body.decode("utf-8") or "{}")
+    if data.get("hepsi"):
+        n = len(COMBAT["encs"])
+        COMBAT["encs"].clear()
+        session_save()
+        return {"ok": True, "silinen": n}
+    try:
+        bas, bit = int(data.get("start")), int(data.get("end"))
+    except (TypeError, ValueError):
+        return {"ok": False, "mesaj": "Karşılaşma belirtilmedi."}
+    kalan = [e for e in COMBAT["encs"] if not (int(e.get("start", -1)) == bas and int(e.get("end", -1)) == bit)]
+    n = len(COMBAT["encs"]) - len(kalan)
+    if not n:
+        return {"ok": False, "mesaj": "Karşılaşma bulunamadı (zaten silinmiş olabilir)."}
     COMBAT["encs"].clear()
-    COMBAT["recaps"].clear()
+    COMBAT["encs"].extend(kalan)
     session_save()
-    return {"ok": True}
+    return {"ok": True, "silinen": n}
+
+
+DPS_OLAYLARI = ("evHealthUpdate", "evHealthUpdates", "evCastSpell", "evEnergyUpdate")
+
+
+def savas_reset(kapsam="hepsi"):
+    """Canlı ölçümü sıfırla. Kaydedilmiş savaşlar (fights tablosu) ve geçmiş karşılaşma özetleri iki durumda da silinmez.
+    kapsam="dps"  (Mini ↺): yalnız DPS ölçümü — oyuncuların hasar/iyileştirme/DPS tabloları, DPS zaman çizelgesi, açık
+                  karşılaşma (geçmişe yazılır) ve DPS süresi baştan başlar. Fame, silver, loot, ölümler, öldürmeler ve
+                  oturum süresi korunur.
+    kapsam="hepsi" (Savaş sayfası "Sıfırla" ve "Kaydet + yeni bölüm"): oturum sayaçlarının tamamı sıfırlanır.
+    Sıfırlama anındaki ve önceki saniyeye ait zaman damgalı olaylar (günlükte gecikmeli okunanlar) yok sayılır;
+    sayaçlar geri dolmaz. Günlük zamanı saniye çözünürlüklü olduğundan sıfırlamayla aynı saniyedeki olaylar da atlanır."""
+    _enc_close()
+    now = time.time()
+    if kapsam == "dps":
+        COMBAT.update({"players": {}, "tl": {}, "enc": None, "dps_start": int(now), "dps_reset_ts": now})
+    else:
+        kapsam = "hepsi"
+        COMBAT.update({"start": int(now), "players": {}, "fame": 0.0, "silver": 0.0, "loot": [], "deaths": [],
+                       "tl": {}, "money0": COMBAT["money"], "fsrc": {}, "fame_log": [], "kills": 0, "respec": 0.0,
+                       "inc": {}, "enc": None, "last": {}, "hp": {}, "duel": None, "reset_ts": now,
+                       "dps_start": int(now), "dps_reset_ts": now})
+    session_save()
+    return {"ok": True, "kapsam": kapsam, "reset_ts": int(now)}
 
 
 SESSION_KEYS = ("start", "fame", "silver", "loot", "deaths", "fame_log", "fsrc", "kills", "respec", "money0", "autosave", "gap")
@@ -1450,6 +1511,38 @@ def kadro_post(body):
 BEN_PATH = os.path.join(BASE, "karakter.json")
 BEN = {"ad": None, "guild": None, "ittifak": None, "ts": 0}
 GUILD_URL_PATH = os.path.join(BASE, "guild_merkez_adresi.txt")
+ANAHTAR_PATH = os.path.join(BASE, "guild_anahtar.json")   # karakter başına cihaz anahtarı (bu bilgisayara özel)
+_anahtar_lock = threading.Lock()
+
+
+def _anahtarlar():
+    try:
+        with open(ANAHTAR_PATH, encoding="utf-8") as f:
+            d = json.load(f)
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _anahtar(ad, yeni=None):
+    """Karakterin anahtarı; yoksa üretir. yeni verilirse (başka cihazdan getirilen) onu kaydeder."""
+    if not ad:
+        return ""
+    import secrets
+    with _anahtar_lock:
+        d = _anahtarlar()
+        k = ad.lower()
+        if yeni is not None:
+            d[k] = yeni
+        elif not d.get(k):
+            d[k] = secrets.token_urlsafe(24)
+        else:
+            return d[k]
+        try:
+            json_yaz(ANAHTAR_PATH, d)
+        except OSError:
+            pass
+        return d[k]
 GUILD_URL_DEFAULT = "https://kervan-api.kervan.workers.dev/api/guild"   # Kervan guild API'si (Cloudflare)
 
 
@@ -1469,8 +1562,7 @@ def _ben_guncelle(ad, guild, ittifak):
     BEN.update(yeni)
     if degisti:
         try:
-            with open(BEN_PATH, "w", encoding="utf-8") as f:
-                json.dump(BEN, f, ensure_ascii=False)
+            json_yaz(BEN_PATH, BEN, ensure_ascii=False)
         except OSError:
             pass
 
@@ -1548,7 +1640,7 @@ def _guild_url():
 
 def _guild_ortak(extra):
     d = {"ad": BEN.get("ad") or "", "guild": BEN.get("guild") or "", "ittifak": BEN.get("ittifak") or "",
-         "bolge": EXT.get("region") or "europe"}
+         "bolge": EXT.get("region") or "europe", "anahtar": _anahtar(BEN.get("ad") or "")}
     d.update(extra)
     return d
 
@@ -1557,13 +1649,17 @@ GUILD_HATA = {"karakter": "Karakterin henüz bilinmiyor. Oyuna gir (ya da bölge
               "guildyok": "Karakterin bir guild'de değil.",
               "uyedegil": "Albion'un oyuncu servisine göre bu karakter bu guild'de görünmüyor. Guild'e yeni girdiysen servis birkaç saat sonra güncellenir.",
               "servis": "Albion'un oyuncu servisine şu an ulaşılamadı; biraz sonra tekrar dene.",
-              "sifre": "Bu guild'in sayfası şifreli. Guild şifresini yaz.", "islem": "Bilinmeyen işlem.", "istek": "İstek okunamadı."}
+              "sifre": "Bu guild'in sayfası şifreli. Guild şifresini yaz.",
+              "anahtar": "Bu karakter başka bir cihazda giriş anahtarı almış. O cihazdaki anahtarı buraya yapıştır ya da guild şifresini bilen bir üyeye anahtarını sıfırlat.", "islem": "Bilinmeyen işlem.", "istek": "İstek okunamadı."}
 
 
 def _guild_cevap(d):
     if not d.get("ok") and not d.get("mesaj"):
         d["mesaj"] = GUILD_HATA.get(d.get("hata"), "Guild merkezi hata verdi: %s" % d.get("hata"))
-    d["ben"] = {k: BEN.get(k) for k in ("ad", "guild", "ittifak")}
+    kim = {k: BEN.get(k) for k in ("ad", "guild", "ittifak")}
+    d["kimlik"] = kim
+    if "ben" not in d:  # content cevabındaki "ben" (katılım durumu) ezilmez
+        d["ben"] = kim
     return d
 
 
@@ -1597,6 +1693,9 @@ def api_guild(qs):
         return _guild_cevap({"ok": False, "hata": "karakter"})
     try:
         q = _guild_ortak({"sifre": qs.get("sifre", [""])[0]})
+        for k, v in qs.items():  # Content / Build / org okuma parametreleri (kimlik alanları her zaman bu bilgisayardan)
+            if k not in ("ad", "guild", "ittifak", "bolge", "anahtar", "sifre") and v:
+                q[k] = v[0][:200]
         req = urllib.request.Request(u + "?" + urlencode(q), headers={"User-Agent": "Kervan/" + KERVAN_VER})
         return _guild_cevap(_guild_fetch(req))
     except Exception as e:
@@ -1609,9 +1708,14 @@ def guild_post(body):
         return {"ok": False, "hata": "merkezyok", "mesaj": "Guild merkezi henüz kurulmadı."}
     try:
         b = json.loads(body.decode("utf-8") or "{}")
-        if b.get("islem") not in ("kaydet", "sil", "sifre"):
+        islem = b.get("islem")
+        if islem not in ("kaydet", "sil", "sifre", "anahtar_sifirla") and not (isinstance(islem, str) and islem.startswith(("icerik_", "build_", "org_"))):
             return _guild_cevap({"ok": False, "hata": "islem"})
-        q = _guild_ortak({k: b.get(k) for k in ("islem", "satir", "id", "sifre", "yeni") if k in b})
+        if islem.startswith(("icerik_", "build_", "org_")):
+            # Content işlemleri: kimlik her zaman oyundan (BEN) gelir, gövdedeki ad/guild yok sayılır
+            q = _guild_ortak({k: v for k, v in b.items() if k not in ("ad", "guild", "ittifak", "bolge", "anahtar")})
+        else:
+            q = _guild_ortak({k: b.get(k) for k in ("islem", "satir", "id", "sifre", "yeni", "hedef") if k in b})
         req = urllib.request.Request(u, data=json.dumps(q).encode("utf-8"), method="POST",
                                      headers={"Content-Type": "text/plain;charset=utf-8", "User-Agent": "Kervan/" + KERVAN_VER})
         return _guild_cevap(_guild_fetch(req))
@@ -1635,7 +1739,8 @@ def guild_merkez_post(body):
 # ---------------------------------------------------------------- Kervan güncellemesi (yayın adresinden, onaylı)
 UPD_PATH = os.path.join(BASE, "guncelleme_adresi.txt")
 UPD_FILES = ("arayuz.html", "albion_market.py", "kervan_baslat.pyw", "baslat.bat", "mini.bat",
-             "kisayol_olustur.bat", "veri_indir.py", "kurulum.bat", "kadro_apps_script.gs", "guild_merkez.gs")
+             "kisayol_olustur.bat", "veri_indir.py", "kurulum.bat", "kadro_apps_script.gs", "guild_merkez.gs",
+             "skilldata.json")   # yetenek paneli verisi (arayüz /api/skilldata ile okur)
 UPD = {"ver": KERVAN_VER, "url": "", "latest": None, "notes": "", "files": {}, "err": None, "checked": 0,
        "state": "", "update": False}
 RESTART_FLAG = os.path.join(BASE, "yeniden_baslat.flag")
@@ -1677,6 +1782,36 @@ def upd_check():
     UPD["checked"] = int(time.time())
 
 
+SKILL_INDIR = {"ts": 0}
+
+
+def skilldata_indir():
+    """skilldata.json yoksa (1.5'ten uygulama içi güncellemeyle gelenlerde olmaz: eski güncelleyici bu dosyayı
+    almıyordu) güncelleme listesindeki adresten indirir; sha256 tutmazsa yazmaz. 10 dakikada en çok bir deneme."""
+    hedef = os.path.join(BASE, "skilldata.json")
+    if os.path.exists(hedef) or time.time() - SKILL_INDIR["ts"] < 600:
+        return os.path.exists(hedef)
+    SKILL_INDIR["ts"] = time.time()
+    try:
+        if not UPD.get("files"):
+            upd_check()
+        x = (UPD.get("files") or {}).get("skilldata.json")
+        if not x or not x["url"].startswith("https://"):
+            return False
+        req = urllib.request.Request(x["url"], headers={"User-Agent": "Kervan/" + KERVAN_VER})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            data = r.read()
+        if hashlib.sha256(data).hexdigest() != x["sha256"]:
+            return False
+        tmp = hedef + ".tmp"
+        with open(tmp, "wb") as f:
+            f.write(data)
+        os.replace(tmp, hedef)
+        return True
+    except Exception:
+        return False
+
+
 def upd_loop():
     time.sleep(15)
     while True:
@@ -1712,13 +1847,36 @@ def upd_post(body):
                 got[name] = data
             bak = os.path.join(BASE, "yedek", "surum_" + KERVAN_VER + "_" + datetime.now().strftime("%Y%m%d_%H%M%S"))
             os.makedirs(bak, exist_ok=True)
-            for name, data in got.items():
+            for name in got:   # önce hepsinin yedeği, sonra değiştirme
                 dst = os.path.join(BASE, name)
                 if os.path.exists(dst):
                     shutil.copy2(dst, os.path.join(bak, name))
-                with open(dst + ".yeni", "wb") as f:
-                    f.write(data)
-                os.replace(dst + ".yeni", dst)
+            degisen = []
+            try:
+                for name, data in got.items():
+                    dst = os.path.join(BASE, name)
+                    vardi = os.path.exists(dst)
+                    with open(dst + ".yeni", "wb") as f:
+                        f.write(data)
+                    os.replace(dst + ".yeni", dst)
+                    degisen.append((name, vardi))
+            except Exception:
+                # yarım kalan güncelleme: değişen dosyaları yedekten geri koy, yeni eklenenleri kaldır (karışık sürüm kalmasın)
+                for name, vardi in degisen:
+                    dst = os.path.join(BASE, name)
+                    try:
+                        if vardi:
+                            shutil.copy2(os.path.join(bak, name), dst)
+                        else:
+                            os.remove(dst)
+                    except OSError:
+                        pass
+                for name in got:
+                    try:
+                        os.remove(os.path.join(BASE, name) + ".yeni")
+                    except OSError:
+                        pass
+                raise
         except Exception as e:
             return {"ok": False, "hata": str(e)[:300]}
         UPD["state"] = "yuklendi"
@@ -1844,8 +2002,7 @@ def stok_get():
 def stok_post(body):
     data = json.loads(body.decode("utf-8") or "{}")
     rows = [r for r in data.get("rows", []) if isinstance(r, dict) and r.get("item")]
-    with open(STOK_PATH, "w", encoding="utf-8") as f:
-        json.dump({"rows": rows, "ts": int(time.time())}, f, ensure_ascii=False)
+    json_yaz(STOK_PATH, {"rows": rows, "ts": int(time.time())}, ensure_ascii=False)
     return {"ok": True, "n": len(rows)}
 
 
@@ -2309,8 +2466,10 @@ def export_csv(qs):
     for (item, q), cs in sorted(build_book(hours).items()):
         for loc, v in cs.items():
             ts = max(v.get("sell_ts", 0), v.get("buy_ts", 0))
-            w.writerow([display_name(item), item, q, loc, v.get("sell", ""), v.get("sell_amt", ""),
-                        v.get("buy", ""), v.get("buy_amt", ""),
+            # Silver fiyatları tamsayıdır; "12345.0" Türkçe Excel'de sayı olarak okunmaz (nokta binlik ayırıcıdır)
+            tam = lambda x: int(round(x)) if isinstance(x, (int, float)) else ""
+            w.writerow([display_name(item), item, q, loc, tam(v.get("sell")), tam(v.get("sell_amt")),
+                        tam(v.get("buy")), tam(v.get("buy_amt")),
                         datetime.fromtimestamp(ts).strftime("%Y-%m-%d %H:%M")])
     return ("\ufeff" + buf.getvalue()).encode("utf-8")
 
@@ -2338,7 +2497,7 @@ SITE_ORIGINS_PATH = os.path.join(BASE, "site_adresi.txt")
 SITE_ORIGINS_DEFAULT = ("https://kervan.kervan.workers.dev",)   # Kervan sitesi
 LOCAL_ORIGINS = ("http://127.0.0.1:%d" % PORT, "http://localhost:%d" % PORT)
 # Siteden (başka adresten) gelen isteklerde bile yapılamayacak işler
-SITE_BLOCKED = ("/api/guncelle", "/api/guild/merkez", "/api/shutdown", "/api/settings/reset")
+SITE_BLOCKED = ("/api/guncelle", "/api/guild/merkez", "/api/guild/anahtar", "/api/shutdown", "/api/settings/reset")
 
 
 def site_origins():
@@ -2423,18 +2582,28 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200, savas_save(body))
             if self.path.startswith("/api/fights"):
                 return self.send(200, fights_post(body))
+            if self.path.startswith("/api/savas/enc"):
+                return self.send(200, savas_enc_sil(body))
             if self.path.startswith("/api/savas/auto"):
                 return self.send(200, savas_auto(body))
             if self.path.startswith("/api/kadro"):
                 return self.send(200, kadro_post(body))
             if self.path.startswith("/api/guild/merkez"):
                 return self.send(200, guild_merkez_post(body))
+            if self.path.startswith("/api/guild/anahtar"):
+                b = json.loads(body.decode("utf-8") or "{}")
+                key = str(b.get("anahtar") or "").strip()
+                if not (20 <= len(key) <= 100) or not BEN.get("ad"):
+                    return self.send(200, {"ok": False, "mesaj": "Anahtar geçersiz."})
+                _anahtar(BEN.get("ad"), key)
+                return self.send(200, {"ok": True})
             if self.path.startswith("/api/guild"):
                 return self.send(200, guild_post(body))
             if self.path.startswith("/api/guncelle"):
                 return self.send(200, upd_post(body))
             if self.path.startswith("/api/savas/reset"):
-                return self.send(200, savas_reset())
+                kapsam = (json.loads(body.decode("utf-8") or "{}") if body else {}).get("kapsam")
+                return self.send(200, savas_reset("dps" if kapsam == "dps" else "hepsi"))
             if self.path.startswith("/api/settings"):
                 return self.send(200, settings_post(body))
             if self.path.startswith("/api/ledger"):
@@ -2445,13 +2614,17 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200, session_post(body))
             if self.path.startswith("/api/ext"):
                 return self.send(200, ext_post(body))
+            if self.path.startswith("/api/"):   # bilinmeyen arayüz işlemi: Data Client verisi sanılıp "OK" denmesin
+                return self.send(404, {"ok": False, "hata": "yok", "mesaj": "Bilinmeyen işlem."})
             handle_payload(self.path, body)
             self.send(200, "OK", "text/plain")
         except Exception as e:
             STATS["errors"] += 1
             print("Veri islenemedi:", e)
             log_error(self.path, e)
-            self.send(200, "OK", "text/plain")  # client'i yormamak icin yine OK
+            if self.path.startswith("/api/"):   # arayüz işlemleri: hata gerçek hata olarak dönsün, "başarılı" sanılmasın
+                return self.send(500, {"ok": False, "hata": "sunucu", "mesaj": str(e)[:200]})
+            self.send(200, "OK", "text/plain")  # Data Client'i yormamak icin yine OK
 
     def do_GET(self):
         u = urlparse(self.path)
@@ -2485,6 +2658,16 @@ class Handler(BaseHTTPRequestHandler):
                 return
             if u.path == "/api/itemdata":
                 return self.send(200, api_itemdata())
+            if u.path == "/api/skilldata":
+                # Yetenek veritabanı (ao-bin-dumps'tan derlenmiş); program klasöründeki skilldata.json
+                try:
+                    with open(os.path.join(BASE, "skilldata.json"), "rb") as f:
+                        return self.send(200, f.read(), "application/json; charset=utf-8", {"Cache-Control": "max-age=3600"})
+                except OSError:
+                    if skilldata_indir():
+                        with open(os.path.join(BASE, "skilldata.json"), "rb") as f:
+                            return self.send(200, f.read(), "application/json; charset=utf-8", {"Cache-Control": "max-age=3600"})
+                    return self.send(404, {"ok": False, "hata": "skilldata.json bulunamadı"})
             if u.path == "/api/festivals":
                 return self.send(200, api_festivals())
             if u.path == "/api/gold":
@@ -2501,6 +2684,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200, api_guild(qs))
             if u.path == "/api/guild/merkez":
                 return self.send(200, {"url": _guild_url()})
+            if u.path == "/api/guild/anahtar":
+                return self.send(200, {"ad": BEN.get("ad") or "", "anahtar": _anahtar(BEN.get("ad") or "")})
             if u.path in ("/api/kadro/kod", "/api/guild/kod"):
                 with open(os.path.join(BASE, "guild_merkez.gs" if "guild" in u.path else "kadro_apps_script.gs"), encoding="utf-8") as f:
                     return self.send(200, f.read(), "text/plain; charset=utf-8")
