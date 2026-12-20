@@ -34,7 +34,7 @@ import hashlib
 import html
 import shutil
 
-KERVAN_VER = "1.8"
+KERVAN_VER = "1.9"
 
 # ---------------------------------------------------------------- ayarlar
 PORT = 8090
@@ -1790,7 +1790,7 @@ def eksik_dosya_indir(ad):
     """Program dosyası eksikse (zip klasöre çıkarılmadan açılmış, antivirüs silmiş ya da 1.5'ten güncellenmiş olabilir)
     güncelleme listesindeki adresten indirir; sha256 tutmazsa yazmaz. Her dosya için 10 dakikada en çok bir deneme."""
     hedef = os.path.join(BASE, ad)
-    if os.path.exists(hedef) or time.time() - EKSIK_INDIR.get(ad, 0) < 600:
+    if os.path.exists(hedef) or time.time() - EKSIK_INDIR.get(ad, 0) < 120:
         return os.path.exists(hedef)
     EKSIK_INDIR[ad] = time.time()
     try:
@@ -1798,16 +1798,23 @@ def eksik_dosya_indir(ad):
             upd_check()
         x = (UPD.get("files") or {}).get(ad)
         if not x or not x["url"].startswith("https://"):
+            log_error("eksik-" + ad, "listede yok / güncelleme adresine ulaşılamadı: %s" % (UPD.get("err") or "-"))
             return False
-        req = urllib.request.Request(x["url"], headers={"User-Agent": "Kervan/" + KERVAN_VER})
+        req = urllib.request.Request(x["url"] + "?t=%d" % int(time.time()),
+                                     headers={"User-Agent": "Kervan/" + KERVAN_VER, "Cache-Control": "no-cache"})
         with urllib.request.urlopen(req, timeout=30) as r:
             data = r.read()
         if hashlib.sha256(data).hexdigest() != x["sha256"]:
+            log_error("eksik-" + ad, "sha256 tutmadı (%d bayt)" % len(data))
             return False
         tmp = hedef + ".tmp"
         with open(tmp, "wb") as f:
             f.write(data)
         os.replace(tmp, hedef)
+        time.sleep(1.5)
+        if not os.path.exists(hedef):
+            log_error("eksik-" + ad, "yazıldıktan hemen sonra silindi (antivirüs?)")
+            return False
         return True
     except Exception as e:
         log_error("eksik-" + ad, e)
@@ -2770,14 +2777,19 @@ def load_page():
                 return f.read()
         except OSError:
             pass
-    return ("<meta charset='utf-8'><body style='font-family:sans-serif;max-width:640px;margin:40px auto'>"
-            "<h2>Kervan'ın arayüz dosyası (arayuz.html) bulunamadı</h2>"
-            "<p>Klasör: <code>%s</code></p><ul>"
-            "<li>Zip'i açmadan içinden çalıştırdıysan: zip'e sağ tıkla → <b>Tümünü ayıkla</b>, sonra çıkan klasördeki "
-            "'1 Kurulum.bat'ı çalıştır.</li>"
-            "<li>Antivirüs dosyayı silmiş olabilir: Windows Güvenliği → Koruma geçmişi'ne bak.</li>"
-            "<li>İnternet varsa Kervan dosyayı kendisi indirmeyi dener; birkaç dakika sonra sayfayı yenile.</li>"
-            "<li>En kolayı: https://github.com/Whoma06/kervan/releases/latest/download/KervanKurulum.exe</li></ul>"
+    site = (site_origins() or [""])[0]
+    yonlen = ("<meta http-equiv='refresh' content='6;url=%s'>" % html.escape(site)) if site else ""
+    return ("<meta charset='utf-8'>" + yonlen + "<body style='font-family:sans-serif;max-width:680px;margin:40px auto'>"
+            "<h2>Kervan'ın arayüz dosyası (arayuz.html) bu bilgisayarda yok</h2>"
+            + (("<p style='font-size:1.15em'>Kervan çalışıyor. Arayüz birkaç saniye içinde <b>Kervan sitesinde</b> açılacak; "
+                "fiyatların, DPS meter ve ayarların orada da aynı. Açılmazsa: <a href='%s'>%s</a></p>") % (html.escape(site), html.escape(site))
+               if site else "")
+            + "<p>Klasör: <code>%s</code></p><ul>"
+            "<li>Dosya kurulumdan sonra kaybolduysa büyük olasılıkla <b>antivirüs</b> kaldırdı: Windows Güvenliği → "
+            "Virüs ve tehdit koruması → Koruma geçmişi'ne bak. Kervan oradaysa yanlış alarm olarak bildirebilirsin.</li>"
+            "<li>Zip'i açmadan içinden çalıştırdıysan: zip'e sağ tıkla → <b>Tümünü ayıkla</b>.</li>"
+            "<li>Kurulum programını tekrar çalıştırıp <b>Temiz kurulum</b>'u seçebilirsin: "
+            "https://github.com/Whoma06/kervan/releases/latest/download/KervanKurulum.exe</li></ul>"
             % html.escape(BASE))
 
 

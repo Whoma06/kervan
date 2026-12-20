@@ -39,8 +39,20 @@ CloseApplications=no
 Name: "tr"; MessagesFile: "compiler:Languages\Turkish.isl"
 Name: "en"; MessagesFile: "compiler:Default.isl"
 
+[Tasks]
+Name: "temiz"; Description: "Temiz kurulum: eski Kervan'ı tamamen sil (ayarlar, fiyat kayıtları ve karakter bilgisi dahil), sonra sıfırdan kur"; Flags: unchecked
+
 [InstallDelete]
-; eski sürümlerden kalan artıklar (kullanıcı verisine dokunulmaz)
+; her kurulumda eski program dosyaları silinip yenileri yazılır (kullanıcı verisine dokunulmaz)
+Type: files; Name: "{app}\albion_market.py"
+Type: files; Name: "{app}\arayuz.html"
+Type: files; Name: "{app}\kervan_baslat.pyw"
+Type: files; Name: "{app}\veri_indir.py"
+Type: files; Name: "{app}\skilldata.json"
+Type: files; Name: "{app}\*.gs"
+Type: files; Name: "{app}\*.ico"
+Type: files; Name: "{app}\*.bat"
+Type: files; Name: "{app}\simge_ayarli*.txt"
 Type: files; Name: "{app}\kervan.vbs"
 Type: files; Name: "{app}\kervan.ps1"
 Type: files; Name: "{app}\mini.ps1"
@@ -230,10 +242,53 @@ begin
   end;
 end;
 
-procedure CurStepChanged(CurStep: TSetupStep);
+{ Temiz kurulum: yalnız gerçekten Kervan klasörü olan yerleri sil }
+procedure KlasoruTemizle(K: String);
 begin
-  if CurStep = ssPostInstall then
+  K := RemoveBackslash(K);
+  if (K = '') or (Length(K) < 8) then exit;
+  if KervanKlasoruMu(K) or (CompareText(K, ExpandConstant('{localappdata}\Kervan')) = 0) then
+    DelTree(K + '\*', False, True, True);   { klasör kalır, içi silinir }
+end;
+
+procedure EskiKisayollariSil();
+begin
+  DeleteFile(ExpandConstant('{userdesktop}\Kervan.lnk'));
+  DeleteFile(ExpandConstant('{userdesktop}\Kervan Mini.lnk'));
+  DeleteFile(ExpandConstant('{userstartup}\Kervan.lnk'));
+  DeleteFile(ExpandConstant('{userprograms}\Kervan.lnk'));
+  DeleteFile(ExpandConstant('{userprograms}\Kervan Mini.lnk'));
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+var Adaylar: TArrayOfString; i: Integer;
+begin
+  if CurStep = ssInstall then begin
+    EskiKisayollariSil();
+    if WizardIsTaskSelected('temiz') then begin
+      SetArrayLength(Adaylar, 9);
+      Adaylar[0] := ExpandConstant('{app}');
+      Adaylar[1] := 'C:\Kervan\Kervan\program';
+      Adaylar[2] := ExpandConstant('{userdesktop}\Kervan\program');
+      Adaylar[3] := ExpandConstant('{userdocs}\Kervan\program');
+      Adaylar[4] := ExpandConstant('{%USERPROFILE}\Downloads\Kervan\program');
+      Adaylar[5] := ExpandConstant('{%USERPROFILE}\Downloads\Kervan\Kervan\program');
+      Adaylar[6] := ExpandConstant('{userdesktop}\Kervan\Kervan\program');
+      Adaylar[7] := ExpandConstant('{localappdata}\Kervan');
+      Adaylar[8] := EskiKlasor;
+      for i := 0 to GetArrayLength(Adaylar) - 1 do
+        KlasoruTemizle(Adaylar[i]);
+    end;
+  end;
+  if CurStep = ssPostInstall then begin
     SaveStringToFile(ExpandConstant('{app}\simge_ayarli4.txt'), 'kurulum', False);  { kısayolları kurulum yaptı }
+    Sleep(1500);
+    if not FileExists(ExpandConstant('{app}\arayuz.html')) or not FileExists(ExpandConstant('{app}\albion_market.py')) then
+      MsgBox('Kurulum dosyaları yazdı ama bazıları hemen silindi. Bunu genelde antivirüs yapar.' + #13#10#13#10 +
+             'Windows Güvenliği → Virüs ve tehdit koruması → Koruma geçmişi''ne bak; Kervan dosyası oradaysa yanlış alarmdır.' + #13#10 +
+             'Kervan yine de açılır: arayüz dosyası eksikse kendisini Kervan sitesinde (kervan.kervan.workers.dev) açar.',
+             mbInformation, MB_OK);
+  end;
 end;
 
 function UpdateReadyMemo(Space, NewLine, MemoUserInfoInfo, MemoDirInfo, MemoTypeInfo, MemoComponentsInfo, MemoGroupInfo, MemoTasksInfo: String): String;

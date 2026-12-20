@@ -1,14 +1,14 @@
 {
- "surum": "1.8",
- "notlar": "Kervan 1.8: Arayüz dosyası (arayuz.html) eksikse Kervan onu kendisi indiriyor; indiremezse ne yapılacağını Türkçe anlatan bir sayfa gösteriyor (zip'i klasöre çıkarma, antivirüs kontrolü, kurulum programı linki). Yeni: tek dosyalık kurulum programı KervanKurulum.exe.",
+ "surum": "1.9",
+ "notlar": "Kervan 1.9: Arayüz dosyası eksikse (çoğunlukla antivirüs kaldırır) Kervan kendini Kervan sitesinde açıyor ve nedenini hatalar.log'a yazıyor. Kurulum programı eski dosyaları silip yenilerini yazıyor; istenirse 'Temiz kurulum' ile her şeyi silip sıfırdan kuruyor.",
  "dosyalar": {
   "arayuz.html": {
    "url": "arayuz.html",
-   "sha256": "e580a0ad057d33e6f4be1627b02cc73c0ef07f1d3ee04b58cf0a69a320ff3ca7"
+   "sha256": "9193d5fc699b3cfbe9b0903fce8262ae7bb0ecb0221f6f5922ce27c14758efb0"
   },
   "albion_market.py": {
    "url": "albion_market.py",
-   "sha256": "67ab5c5b06e62fa2619f4d4aff31c7487e8359e221f027ffd2ffd3b5aec4a49f"
+   "sha256": "34c45b22c47f5fca12c60f7a47e683e959835fca5120e6a60b78e8669232909a"
   },
   "kervan_baslat.pyw": {
    "url": "kervan_baslat.pyw",
