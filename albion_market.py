@@ -34,7 +34,7 @@ import hashlib
 import html
 import shutil
 
-KERVAN_VER = "1.9"
+KERVAN_VER = "1.10"
 
 # ---------------------------------------------------------------- ayarlar
 PORT = 8090
@@ -2368,6 +2368,17 @@ def prev_prices():
     return out
 
 
+def bm_sifirla():
+    """Piyasa → Black Market: kayıtlı tüm Black Market fiyatlarını (kendi kayıtların ve açık veri) siler.
+    Diğer şehirlerin verisine dokunmaz. Black Market'e yeniden baktıkça liste baştan dolar."""
+    say = {}
+    with db_lock:
+        for t in ("orders", "price_log", "histories", "ext_prices", "ext_hist"):
+            say[t] = conn.execute("DELETE FROM %s WHERE location='Black Market'" % t).rowcount
+        conn.commit()
+    return {"ok": True, "silinen": sum(say.values()), "tablolar": say}
+
+
 def api_book(qs):
     hours = float(qs.get("hours", ["24"])[0] or 24)
     book = build_book(hours)
@@ -2625,6 +2636,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200, stok_post(body))
             if self.path.startswith("/api/session"):
                 return self.send(200, session_post(body))
+            if self.path.startswith("/api/bm/sifirla"):
+                return self.send(200, bm_sifirla())
             if self.path.startswith("/api/ext"):
                 return self.send(200, ext_post(body))
             if self.path.startswith("/api/"):   # bilinmeyen arayüz işlemi: Data Client verisi sanılıp "OK" denmesin

@@ -1,14 +1,14 @@
 {
- "surum": "1.9",
- "notlar": "Kervan 1.9: Arayüz dosyası eksikse (çoğunlukla antivirüs kaldırır) Kervan kendini Kervan sitesinde açıyor ve nedenini hatalar.log'a yazıyor. Kurulum programı eski dosyaları silip yenilerini yazıyor; istenirse 'Temiz kurulum' ile her şeyi silip sıfırdan kuruyor.",
+ "surum": "1.10",
+ "notlar": "Kervan 1.10: Piyasa → Black Market ekranına 'Verileri sıfırla' butonu eklendi (yalnız Black Market fiyatlarını siler). Guild sayfasında giriş anahtarı kaldırıldı; guild üyeleri her cihazdan doğrudan girer.",
  "dosyalar": {
   "arayuz.html": {
    "url": "arayuz.html",
-   "sha256": "9193d5fc699b3cfbe9b0903fce8262ae7bb0ecb0221f6f5922ce27c14758efb0"
+   "sha256": "4ce3e29486400677ade6c85cd226e5710b2f64be38869792c0032988071b0bbf"
   },
   "albion_market.py": {
    "url": "albion_market.py",
-   "sha256": "34c45b22c47f5fca12c60f7a47e683e959835fca5120e6a60b78e8669232909a"
+   "sha256": "917d3788ae7664d33070d9950ffea4170c11b90ab74b52cd9ec76b56ce53be38"
   },
   "kervan_baslat.pyw": {
    "url": "kervan_baslat.pyw",
