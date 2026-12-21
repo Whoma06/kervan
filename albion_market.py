@@ -34,7 +34,7 @@ import hashlib
 import html
 import shutil
 
-KERVAN_VER = "1.26"
+KERVAN_VER = "1.27"
 
 # ---------------------------------------------------------------- ayarlar
 PORT = 8090
@@ -663,7 +663,10 @@ COMBAT = {"me_id": None, "me": None, "chars": {}, "guild": {}, "start": int(time
           "fame": 0.0, "fame_total": None, "silver": 0.0, "loot": [], "samples": {}, "party": set(), "live": False,
           "deaths": [], "tl": {}, "enc": None, "encs": deque(maxlen=100), "money0": None, "money": None,
           "autosave": False, "fame_ts": [], "eq": {}, "hp": {}, "fsrc": {}, "last": {}, "kills": 0, "fame_log": [],
-          "might": None, "favor": None, "respec": 0.0, "inc": {}, "recaps": deque(maxlen=60), "duel": None}
+          "might": None, "favor": None, "respec": 0.0, "inc": {}, "recaps": deque(maxlen=60), "duel": None,
+          # parti: üyeler oyunun kimlik numarasıyla (guid) tutulur; pn = guid -> ad, pid = parti no, ptam = tam liste görüldü mü
+          "pg": set(), "pn": {}, "pid": None, "ptam": False, "me_g": None, "log_ts": 0}
+PARTI_BAYAT = 30 * 60   # günlükteki son olay bundan eskiyse oradan okunan parti geçersiz sayılır
 SESSION_PATH = os.path.join(BASE, "savas_oturum.json")
 RECAP_SEC = 15        # ölüm özeti: ölmeden önceki bu kadar saniye
 SKIP_SPELL = ("MOUNT", "DYNAMIC_EVENT", "PORTAL_", "UNIQUE_AVATAR", "SILVERBAG", "LOOTBAG", "PASSIVE_", "EMOTE",
@@ -1007,28 +1010,108 @@ def api_est():
     return {"rows": {i: [round(v, 2), t] for i, v, t in rows}}
 
 
+def _hex_ac(t, n):
+    """Data Client'ın kısalttığı bayt dizisini açar: 'XX×N' son baytın N kez tekrarıdır. N'nin kaç haneli olduğu
+    yazıda belli değil; toplam uzunluk n'yi tutturan ayrım seçilir. Açılamazsa None."""
+    def ac(i, out):
+        while i < len(t):
+            if t[i] != "×":
+                if not re.match(r"[0-9a-f]{2}", t[i:i + 2]):
+                    return None
+                out = out + [t[i:i + 2]]
+                i += 2
+                continue
+            k = i + 1
+            while k < len(t) and t[k].isdigit():
+                k += 1
+                tekrar = int(t[i + 1:k])
+                if not out or len(out) + tekrar - 1 > n:
+                    break
+                r = ac(k, out + [out[-1]] * (tekrar - 1))
+                if r is not None:
+                    return r
+            return None
+        return out if len(out) == n else None
+    r = ac(0, [])
+    return "".join(r) if r is not None else None
+
+
+def _guidler(v):
+    """'[]byte(len=48) e99d…' alanındaki 16 baytlık oyuncu kimlikleri."""
+    m = re.match(r"\[\]byte\(len=(\d+)\) (\S+)$", v) if isinstance(v, str) else None
+    n = int(m.group(1)) if m else 0
+    if not n or n % 16:
+        return []
+    h = _hex_ac(m.group(2), n) or ""
+    return [h[i:i + 32] for i in range(0, len(h), 32)]
+
+
+def _party_guncelle():
+    """Adı bilinen üyelerden parti adlarını yeniden kur (sen hariç)."""
+    ad = {COMBAT["pn"][g] for g in COMBAT["pg"] if g in COMBAT["pn"]}
+    ad.discard(COMBAT["me"])
+    COMBAT["party"] = ad
+
+
+def _party_bos(pid=None):
+    COMBAT.update({"pg": set(), "pid": pid, "ptam": False})
+    _party_guncelle()
+
+
+def _party_bayat():
+    if time.time() - COMBAT["log_ts"] > PARTI_BAYAT:
+        _party_bos()
+
+
 def _party_event(name, p):
-    party = COMBAT["party"]
+    """Oyun, ayrılanları ve aynı haritadakileri adla değil kimlik numarasıyla (guid) bildirir."""
+    pid = p.get(0)
     if name == "evPartyJoined":
-        names = p.get(9)
-        if isinstance(names, list):
-            party.clear()
-            party.update(x for x in names if x)
-    elif name in ("evPartyDisbanded", "evPartyLeft"):
-        party.clear()
+        g, ad = _guidler(p.get(8)), p.get(9)
+        if isinstance(ad, list) and len(g) == len(ad):
+            COMBAT["pn"].update({k: v for k, v in zip(g, ad) if v})
+        elif isinstance(ad, list):   # kimlikler okunamadı: adları anahtar yap
+            g = ["ad:" + x for x in ad if x]
+            COMBAT["pn"].update({k: k[3:] for k in g})
+        if g:
+            COMBAT.update({"pg": set(g), "pid": pid, "ptam": True})
+    elif name == "evPartyChangedOrder":
+        g = _guidler(p.get(1))
+        if g:
+            COMBAT.update({"pg": set(g), "pid": pid, "ptam": True})
     elif name == "evPartyPlayerJoined":
-        for v in p.values():
-            if isinstance(v, str) and v and not v.isdigit() and " " not in v and len(v) >= 2:
-                party.add(v)
-                break
+        if COMBAT["pid"] not in (None, pid):
+            _party_bos()
+        COMBAT["pid"] = pid
+        ad = p.get(2)
+        g = (_guidler(p.get(1)) or ["ad:%s" % ad if ad else None])[0]
+        if g:
+            COMBAT["pg"].add(g)
+            if ad:
+                COMBAT["pn"][g] = ad
     elif name == "evPartyPlayerLeft":
-        gone = {v for v in p.values() if isinstance(v, str)}
-        party.difference_update(gone)
-    elif name in ("evPartyInvitationAnswer", "evPartyJoinRequestAnswer"):
-        if p.get(1) == "true" and isinstance(p.get(0), str):
-            party.add(p[0])
-    if COMBAT["me"]:
-        party.discard(COMBAT["me"])
+        # iki parti birleşirken eski partinin "ayrıldı" olayları yeni partiye katıldıktan sonra gelebilir
+        if COMBAT["pid"] in (None, pid):
+            for g in _guidler(p.get(1)):
+                if g == COMBAT["me_g"] or (COMBAT["me"] and COMBAT["pn"].get(g) == COMBAT["me"]):
+                    _party_bos()
+                    return
+                COMBAT["pg"].discard(g)
+                COMBAT["pg"].discard("ad:%s" % COMBAT["pn"].get(g))
+    elif name == "evPartyDisbanded":
+        if COMBAT["pid"] in (None, p.get(1)):
+            _party_bos()
+    elif name == "evPartyOnClusterPartyJoined":
+        # her harita girişinde, aynı haritadaki parti üyeleri: Kervan parti kurulduktan sonra açıldıysa liste buradan tamamlanır
+        g = _guidler(p.get(0))
+        if len(g) > 1:
+            COMBAT["pg"].update(g)
+    elif name == "evPartyReadyCheckUpdate" and not COMBAT["ptam"]:
+        g = _guidler(p.get(2))       # bütün parti
+        if len(g) > 1:
+            COMBAT["pg"].update(g)
+            COMBAT["ptam"] = True
+    _party_guncelle()
 
 
 def combat_line(line, live):
@@ -1039,13 +1122,25 @@ def combat_line(line, live):
         OYUN["son_olay"] = time.time()
     name = m.group(1)
     p = _params(line)
+    tl = _RE_LOGTS.search(line)
+    if tl:
+        COMBAT["log_ts"] = int(datetime.fromisoformat(tl.group(1)).timestamp())
     if name == "opJoin":
+        if COMBAT["me"] and p.get(2) and p.get(2) != COMBAT["me"]:
+            _party_bos()             # başka karaktere geçildi
         COMBAT["me_id"], COMBAT["me"] = p.get(0), p.get(2)
+        COMBAT["me_g"] = (_guidler(p.get(1)) or [None])[0]
+        _party_guncelle()
         _ben_guncelle(p.get(2), p.get(58), p.get(79))
         return
     if name == "evNewCharacter":
         if p.get(0) and p.get(1):
             COMBAT["chars"][p[0]] = p[1]
+            for g in _guidler(p.get(7))[:1]:
+                if COMBAT["pn"].get(g) != p[1]:
+                    COMBAT["pn"][g] = p[1]
+                    if g in COMBAT["pg"]:
+                        _party_guncelle()
             if p.get(8):
                 COMBAT["guild"][p[1]] = p[8]
             eq = p.get(40)
@@ -1222,7 +1317,12 @@ def api_savas():
     e = COMBAT["enc"]
     if e and now - e["last"] > _gap():
         _enc_close()
-    ps = _ps_out(COMBAT["players"], True)
+    # partideki herkes (20 kişiye kadar) listede olsun: henüz vurmamış ya da uzaktaki üye 0 hasarla görünür
+    oyn = dict(COMBAT["players"])
+    if COMBAT["party"]:
+        for n in COMBAT["party"] | ({COMBAT["me"]} if COMBAT["me"] else set()):
+            oyn.setdefault(n, _blank())
+    ps = _ps_out(oyn, True)
     keep = {p["name"] for p in ps[:8]} | {p["name"] for p in ps if p["me"] or p["party"]}
     tl = [[b, {n: round(v) for n, v in row.items() if n in keep}] for b, row in sorted(COMBAT["tl"].items()) if b >= COMBAT["start"]]
     cur = None
@@ -1232,6 +1332,7 @@ def api_savas():
     m0, m1 = COMBAT["money0"], COMBAT["money"]
     return {"me": COMBAT["me"], "start": COMBAT["start"], "dps_start": max(COMBAT.get("dps_start") or 0, COMBAT["start"]), "now": now, "players": ps, "fame": round(COMBAT["fame"]),
             "silver": round(COMBAT["silver"]), "loot": COMBAT["loot"][-500:], "party": sorted(COMBAT["party"]),
+            "party_adsiz": sum(1 for g in COMBAT["pg"] if g not in COMBAT["pn"] and g != COMBAT["me_g"]),
             "deaths": COMBAT["deaths"][-100:], "tl": tl[-720:], "encs": list(COMBAT["encs"])[:40], "enc": cur,
             "wallet": (round(m1 - m0) if m0 is not None and m1 is not None else None), "autosave": COMBAT["autosave"],
             "samples": COMBAT["samples"], "spells": len(SPELLS), "fsrc": {k: round(v) for k, v in COMBAT["fsrc"].items()},
@@ -1910,8 +2011,10 @@ def mail_log_loop():
         if os.path.exists(old):
             with open(old, "rb") as f:
                 for raw in f:
-                    if b"EstimatedMarketValueUpdate" in raw:
+                    # Est. değerleri + parti (Kervan parti ortasında yeniden açılırsa üyeler kaybolmasın)
+                    if b"EstimatedMarketValueUpdate" in raw or b"]evParty" in raw or b"]evNewCharacter" in raw or b"]opJoin - 0" in raw:
                         combat_line(raw.decode("utf-8", "replace"), False)
+            _party_bayat()
     except Exception as e:
         log_error("est-eski", e)
     first = True
@@ -1945,6 +2048,8 @@ def mail_log_loop():
                             elif any(k in raw for k in COMBAT_KEYS):
                                 combat_line(raw.decode("utf-8", "replace"), not first)
                         pos += cut + 1
+                        if first:
+                            _party_bayat()
                 MAILSTAT["pos"] = pos
                 MAILSTAT["log_ts"] = int(st.st_mtime)
             first = False
