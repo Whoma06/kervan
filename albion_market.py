@@ -34,7 +34,7 @@ import hashlib
 import html
 import shutil
 
-KERVAN_VER = "1.25"
+KERVAN_VER = "1.26"
 
 # ---------------------------------------------------------------- ayarlar
 PORT = 8090
@@ -1648,7 +1648,7 @@ def _guild_ortak(extra):
 
 GUILD_HATA = {"karakter": "Karakterin henüz bilinmiyor. Oyuna gir (ya da bölge değiştir), Kervan adını ve guild'ini kendisi alır.",
               "guildyok": "Karakterin bir guild'de değil.",
-              "uyedegil": "Albion'un oyuncu servisine göre bu karakter bu guild'de görünmüyor. Guild'e yeni girdiysen servis birkaç saat sonra güncellenir.",
+              "uyedegil": "Albion'un oyuncu servisine göre bu karakter bu guild'de görünmüyor. Guild değiştirdiysen Kervan bunu 10 dakikada bir yeniden kontrol eder; Albion'un servisi güncellenince kendiliğinden açılır.",
               "servis": "Albion'un oyuncu servisine şu an ulaşılamadı; biraz sonra tekrar dene.",
               "sifre": "Bu guild'in sayfası şifreli. Guild şifresini yaz.",
               "anahtar": "Bu karakter başka bir cihazda giriş anahtarı almış. O cihazdaki anahtarı buraya yapıştır ya da guild şifresini bilen bir üyeye anahtarını sıfırlat.", "islem": "Bilinmeyen işlem.", "istek": "İstek okunamadı."}

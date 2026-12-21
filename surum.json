@@ -1,14 +1,14 @@
 {
- "surum": "1.25",
- "notlar": "Map: gerçek görünümlü yüksek çözünürlüklü dünya haritası; bölgeler haritada doğru yerlerinde; sunucuya göre bölgeler (Europe/Americas); Map sekmesi her girişte haritayla açılır; boş yere tıklayınca en yakın bölge seçilir.",
+ "surum": "1.26",
+ "notlar": "Harita: bölge adları uzaktan kalabalık yapmadan, yakınlaşınca açılıyor; üst üste binme yok. Sisli bölgeler ve başlangıç adası tıklanabilir, yolları ve noktaları görünür. Europe/Americas bölge verisi düzeltildi. Guild değiştirenler için doğrulama 10 dakikada bir yenileniyor; yöneticisi ayrılan guild'de yöneticilik devralınabiliyor.",
  "dosyalar": {
   "arayuz.html": {
    "url": "arayuz.html",
-   "sha256": "1d1e51baf85f6a73a74edfce474e2d902e59e446f7a1afa45bcb5ced145fdd5e"
+   "sha256": "1088dbbf5b4a4b6d38b268cfc3381647d0c7ef9ae89215ceb8ee32db6e2edc09"
   },
   "albion_market.py": {
    "url": "albion_market.py",
-   "sha256": "339aa9f1b00f7b9c66b7a69398fd9f2486491beba3e86591c0a97d1e4bd4816c"
+   "sha256": "d701fc693a554985053518c051e760e4ad68e8d1ae81fec1fc620d1db5cc9e45"
   },
   "kervan_baslat.pyw": {
    "url": "kervan_baslat.pyw",
