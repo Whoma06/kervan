@@ -34,7 +34,7 @@ import hashlib
 import html
 import shutil
 
-KERVAN_VER = "1.24"
+KERVAN_VER = "1.25"
 
 # ---------------------------------------------------------------- ayarlar
 PORT = 8090
@@ -1741,7 +1741,8 @@ def guild_merkez_post(body):
 UPD_PATH = os.path.join(BASE, "guncelleme_adresi.txt")
 UPD_FILES = ("arayuz.html", "albion_market.py", "kervan_baslat.pyw", "baslat.bat", "mini.bat",
              "kisayol_olustur.bat", "veri_indir.py", "kurulum.bat", "kadro_apps_script.gs", "guild_merkez.gs",
-             "skilldata.json")   # yetenek paneli verisi (arayüz /api/skilldata ile okur)
+             "skilldata.json",   # yetenek paneli verisi (arayüz /api/skilldata ile okur)
+             "harita.jpg", "harita_k2.jpg")   # Map sekmesindeki dünya haritası (büyük ve küçük)
 UPD = {"ver": KERVAN_VER, "url": "", "latest": None, "notes": "", "files": {}, "err": None, "checked": 0,
        "state": "", "update": False}
 RESTART_FLAG = os.path.join(BASE, "yeniden_baslat.flag")
@@ -2694,6 +2695,16 @@ class Handler(BaseHTTPRequestHandler):
                         with open(os.path.join(BASE, "skilldata.json"), "rb") as f:
                             return self.send(200, f.read(), "application/json; charset=utf-8", {"Cache-Control": "max-age=3600"})
                     return self.send(404, {"ok": False, "hata": "skilldata.json bulunamadı"})
+            if u.path in ("/harita.jpg", "/harita_k2.jpg"):
+                ad = u.path[1:]
+                yol = os.path.join(BASE, ad)
+                if not os.path.exists(yol):
+                    eksik_dosya_indir(ad)
+                try:
+                    with open(yol, "rb") as f:
+                        return self.send(200, f.read(), "image/jpeg", {"Cache-Control": "max-age=86400"})
+                except OSError:
+                    return self.send(404, b"", "text/plain")
             if u.path == "/api/festivals":
                 return self.send(200, api_festivals())
             if u.path == "/api/gold":

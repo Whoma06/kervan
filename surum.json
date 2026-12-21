@@ -1,14 +1,14 @@
 {
- "surum": "1.24",
- "notlar": "Yeni: Takım → Map. Gerçek Albion dünya haritası (291 bölge), guild'e özel hedefler: Resource Node, Power Vortex, Power Core, Chest, Ancient Land Gate, Özel. UTC geri sayım, onay, geçmiş, operasyon panosu, haritadan Content oluşturma. Bölgeler artık Map içinde.",
+ "surum": "1.25",
+ "notlar": "Map: gerçek görünümlü yüksek çözünürlüklü dünya haritası; bölgeler haritada doğru yerlerinde; sunucuya göre bölgeler (Europe/Americas); Map sekmesi her girişte haritayla açılır; boş yere tıklayınca en yakın bölge seçilir.",
  "dosyalar": {
   "arayuz.html": {
    "url": "arayuz.html",
-   "sha256": "4547cca67bb530bae5dac2b0d38cd26c6de5ba6f75e924bec55d8fcd04048a7f"
+   "sha256": "1d1e51baf85f6a73a74edfce474e2d902e59e446f7a1afa45bcb5ced145fdd5e"
   },
   "albion_market.py": {
    "url": "albion_market.py",
-   "sha256": "a2ced2dd8befbf0f234a9110ce75648aacbf8e48c274c52039460c23e2037213"
+   "sha256": "339aa9f1b00f7b9c66b7a69398fd9f2486491beba3e86591c0a97d1e4bd4816c"
   },
   "kervan_baslat.pyw": {
    "url": "kervan_baslat.pyw",
@@ -45,6 +45,14 @@
   "skilldata.json": {
    "url": "skilldata.json",
    "sha256": "8fe08aae99ab01be285749c2e30bab4df8428c8077503b9bc2f3adf4b22dae98"
+  },
+  "harita.jpg": {
+   "url": "harita.jpg",
+   "sha256": "9bbe3fa2d527f3bf075a99e6ade64f7708f3812e93ea62a0a9cc199eedcf17b5"
+  },
+  "harita_k2.jpg": {
+   "url": "harita_k2.jpg",
+   "sha256": "d39cc72e02ad88334d966dc884c41b48c6d23183f82d464c5b88ef7827db39d4"
   }
  }
 }
