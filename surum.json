@@ -1,14 +1,14 @@
 {
- "surum": "1.20",
- "notlar": "Loot paylaşımı ve guild kasası kaldırıldı; Balance'a guild'den oyuncu seçici ve guild tax %; Türkçe/İngilizce çeviriler baştan düzeltildi",
+ "surum": "1.21",
+ "notlar": "Yöneticiler için isteğe bağlı hesap şifresi; yetki ve küçük düzeltmeler",
  "dosyalar": {
   "arayuz.html": {
    "url": "arayuz.html",
-   "sha256": "6c61cde619a8baa1c68ee83d84e787666993f3a40cfdf763d289932f0b732252"
+   "sha256": "5e3aa91e116c2187b1e3d4857668e6b8acad040cb8bfea69bb5b6544db713bf3"
   },
   "albion_market.py": {
    "url": "albion_market.py",
-   "sha256": "1d3aff9883e286f77532a854cdba3d390820a6ab189b57906c32778ec84d465f"
+   "sha256": "208ef13638ff5fb6171a579ecd2e224f08175c1ef130a3602ce036e884c5e0c2"
   },
   "kervan_baslat.pyw": {
    "url": "kervan_baslat.pyw",
