@@ -1,14 +1,14 @@
 {
- "surum": "1.22",
- "notlar": "Bildirimler düzeltildi (tüm content olayları, oyundayken masaüstü bildirimi); content build penceresinde swap",
+ "surum": "1.23",
+ "notlar": "Yönetici şifresi açıksa şifre girilmemiş cihazda o karakterle hiçbir değişiklik yapılamaz",
  "dosyalar": {
   "arayuz.html": {
    "url": "arayuz.html",
-   "sha256": "63d348ccbd53301de23aa6db56b222751915efc98cb257018dcfd128dabeb01b"
+   "sha256": "24c1afca511871d52cd00f88e638a92dab7cbf2674f62b92c54fba5233596313"
   },
   "albion_market.py": {
    "url": "albion_market.py",
-   "sha256": "33fe6635ba1896d053c86cb39d504293822adb74201ffd693dffea319125605f"
+   "sha256": "25a63b951383a82bcef1b40f7cbb0aa7787b0e6e32bf2f0149cba720e5717ac6"
   },
   "kervan_baslat.pyw": {
    "url": "kervan_baslat.pyw",
