@@ -552,13 +552,123 @@ textarea{resize:vertical!important;max-width:100%}
 .icx-mod{width:min(720px,96vw);max-height:86vh;overflow:auto;display:flex;flex-direction:column;gap:8px}.icx-msec{display:flex;flex-wrap:wrap;gap:8px}.icx-mp{display:flex;flex-direction:column;gap:6px}.icx-mpr{display:grid;grid-template-columns:150px 70px 1fr auto;gap:8px;align-items:center;padding:6px;border:1px solid #2a313b;border-radius:8px}.icx-mpi{display:flex;gap:2px;overflow:hidden}
 .icx-pk .cplib-l{max-height:62vh;overflow:auto}.icx-pk .cplib-k{border:1px solid #2a313b;color:inherit;font:inherit;cursor:pointer}
 @media(max-width:1100px){.icx-alan{grid-template-columns:1fr}.icx-kutup{position:static}}
+/* ---- Map & Guild Objectives */
+#harita .hr-ust{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.hr-bas{display:flex;align-items:center;gap:10px}.hr-bas h1{margin:0;font-size:24px}
+.hr-rozet{border:1px solid #2f7d5b;color:#7fe0ad;background:rgba(47,125,91,.12);border-radius:7px;padding:3px 8px;font-size:12px;font-weight:600}
+.hr-saat{font-variant-numeric:tabular-nums;font-weight:700;color:var(--tx)}
+.hr-sek{display:inline-flex;border:1px solid var(--line2);border-radius:10px;overflow:hidden}
+.hr-sek button{background:transparent;border:0;color:var(--mut);padding:7px 12px;cursor:pointer;display:flex;gap:6px;align-items:center;font:inherit}
+.hr-sek button.on{background:rgba(217,178,106,.16);color:var(--acc);font-weight:700}
+.hr-ara{flex:1;min-width:200px}.hr-ara input{width:100%}
+.hr-ekle{margin-left:auto}
+.hr-fbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}.hr-fbar input{min-width:220px}
+.hr-ay{width:1px;height:24px;background:var(--line2);margin:0 4px}
+.hr-ch{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);background:var(--panel2);color:var(--tx);border-radius:9px;padding:6px 10px;cursor:pointer;font:inherit;font-size:13px}
+.hr-ch.on{border-color:var(--acc);background:rgba(217,178,106,.15);color:var(--acc)}
+.hr-ch i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.hr-ik{flex:none;vertical-align:middle}
+.hr-alan{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:12px;height:calc(100vh - 230px);min-height:460px}
+.hr-alan.pk{grid-template-columns:minmax(0,1fr) 46px}
+.hr-map{position:relative;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#16314a 0%,#0d1b2a 60%,#0a131d 100%)}
+.hr-map.hr-fs{position:fixed;inset:0;z-index:9000;border-radius:0}
+.hr-map:fullscreen{border-radius:0}
+.hr-svg{width:100%;height:100%;display:block;touch-action:none;cursor:grab;user-select:none;--u:1}
+.hr-svg.hr-surukle{cursor:grabbing}
+.hr-svg:focus{outline:none}
+.hr-edges line{stroke:#5b6b80;stroke-opacity:.55;stroke-width:1px;vector-effect:non-scaling-stroke}
+.hr-nobag .hr-edges{display:none}
+.hr-zn{r:calc(var(--u) * 5px);stroke:#0a131d;stroke-width:1px;vector-effect:non-scaling-stroke;cursor:pointer}
+.hr-zn.hr-city{r:calc(var(--u) * 7px);stroke:#d9b26a;stroke-width:1.5px}
+.hr-zn:hover{stroke:#fff;stroke-width:2px}
+.hr-zn.on{stroke:#d9b26a;stroke-width:3px}.hr-zn.nb{stroke:#d9b26a;stroke-opacity:.6;stroke-width:2px}
+.hr-lb{font-size:calc(var(--u) * 11px);fill:#cfd8e3;paint-order:stroke;stroke:#0a131d;stroke-width:3px;stroke-linejoin:round;text-anchor:middle;dominant-baseline:hanging;transform:translateY(calc(var(--u) * 7px));pointer-events:auto;cursor:pointer;display:none}
+.hr-lb.hr-lbc{display:block;font-weight:700;fill:#f1dfb5;font-size:calc(var(--u) * 12px)}
+.hr-z2 .hr-lb,.hr-lb.hr-lbh{display:block}.hr-terr{opacity:.55;pointer-events:none}.hr-noad .hr-lb:not(.on){display:none}
+.hr-lb.on{display:block;fill:#d9b26a;font-weight:700}
+.hr-sel line{stroke:#d9b26a;stroke-width:2px;vector-effect:non-scaling-stroke;stroke-dasharray:4 3}
+.hr-selz circle{fill:none;stroke:#d9b26a;stroke-width:2;vector-effect:non-scaling-stroke}
+.hr-m{cursor:pointer}.hr-m rect{fill:#121a24;stroke:var(--tc,#5fd08a);stroke-width:1.5;opacity:.95}.hr-m path{fill:#121a24;stroke:#3a4656}
+.hr-m text{font-size:13px;font-weight:700;fill:#e9ebef;font-variant-numeric:tabular-nums}.hr-m text.hr-mn{fill:#d9b26a;font-size:12px;text-anchor:end}
+.hr-m-available rect{stroke:#5fd08a}.hr-m-upcoming rect{stroke:#4ea3ff}.hr-m-unknown rect{stroke:#9aa3b2}.hr-m.on rect{stroke:#d9b26a;stroke-width:2.5}
+.hr-m-available text{fill:#7fe0ad}
+.hr-yer{cursor:pointer}.hr-yer text{font-size:14px}
+.hr-mini .hr-zn{r:calc(var(--u) * 3px)}.hr-mm{stroke:#0a131d;stroke-width:1;vector-effect:non-scaling-stroke}
+.hr-fpin{fill:none;stroke:#d9b26a;stroke-width:3;vector-effect:non-scaling-stroke}
+.hr-mtl{position:absolute;left:10px;bottom:8px;background:rgba(10,19,29,.8);padding:4px 8px;border-radius:7px;font-size:12px}
+.hr-ctl{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}.hr-ctl .b{width:38px;height:38px;padding:0;font-size:17px}
+.hr-kat{position:absolute;right:10px;top:10px;text-align:right}
+.hr-katm{display:none;margin-top:6px;background:var(--panel);border:1px solid var(--line2);border-radius:10px;padding:10px;text-align:left;min-width:220px}
+.hr-katm.ac{display:block}.hr-katm label{display:flex;gap:8px;align-items:center;padding:3px 0;font-size:13px}
+.hr-leg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:8px 0;font-size:12px;color:var(--mut)}.hr-leg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.hr-panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.hr-panel.kapali .hr-ph b,.hr-panel.kapali .hr-ph select,.hr-panel.kapali .hr-n{display:none}
+.hr-panel.kapali .hr-ph{justify-content:center;padding:8px 4px}
+.hr-ph{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.hr-ph b{font-size:15px}.hr-n{background:rgba(217,178,106,.18);color:var(--acc);border-radius:8px;padding:1px 7px;font-size:12px;font-weight:700}
+.hr-sr{margin-left:auto;max-width:130px}.hr-pt{padding:4px 10px}
+.hr-liste{overflow:auto;padding:8px;display:flex;flex-direction:column;gap:8px;flex:1}
+.hr-alan.ilk{grid-template-columns:1fr}
+.hr-alan.ilk .hr-panel{position:absolute;left:24px;top:76px;width:340px;max-height:calc(100% - 100px);z-index:5;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.hr-alan.ilk{position:relative}.hr-alan.ilk.pk .hr-panel{width:auto}
+.hr-kart{border:1px solid var(--line2);border-left:3px solid var(--tc);border-radius:10px;padding:9px 10px;background:var(--panel2);cursor:pointer}
+.hr-kart:hover{border-color:#3a4656;border-left-color:var(--tc)}.hr-kart.ac{border-color:var(--acc);border-left-color:var(--tc);background:#1f2530}
+.hr-kb{display:flex;gap:10px;align-items:center}.hr-kt{display:flex;flex-direction:column;min-width:0;flex:1}.hr-kt b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hr-kt .m{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hr-ksag{display:flex;flex-direction:column;align-items:flex-end;gap:3px}.hr-say{font-weight:800;font-variant-numeric:tabular-nums;color:var(--acc)}
+.hr-kmeta{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;margin-top:6px}.hr-rap{color:#f0a35b}
+.hr-dur{font-size:11px;font-weight:700;border-radius:6px;padding:1px 7px;border:1px solid currentColor;white-space:nowrap}
+.hr-d-upcoming{color:#4ea3ff}.hr-d-available{color:#5fd08a}.hr-d-unknown{color:#9aa3b2}.hr-d-completed{color:#b47cff}.hr-d-expired{color:#7f8796}.hr-d-removed{color:#e0524a}
+.hr-kdet{margin-top:8px;border-top:1px solid var(--line);padding-top:8px;cursor:default}.hr-kdet p{margin:0 0 6px}
+.hr-kinfo{display:grid;gap:2px;font-size:12px;margin-bottom:8px}
+.hr-kbtn{display:flex;flex-wrap:wrap;gap:6px}.hr-kbtn .b{font-size:12px;padding:5px 9px}.hr-kbtn .b.on{border-color:#5fd08a;color:#7fe0ad}
+.hr-bos{text-align:center;padding:30px 10px}
+.hr-zkart{margin:8px;border:1px solid var(--acc);border-radius:10px;padding:10px;background:rgba(217,178,106,.06)}
+.hr-zh{display:flex;gap:10px;align-items:center;margin-bottom:8px}.hr-zh>div{flex:1}.hr-zh b{font-size:16px}.hr-zh .m{font-size:12px}
+.hr-zdot{width:14px;height:14px;border-radius:50%;flex:none;border:2px solid #0a131d;box-shadow:0 0 0 1px var(--acc)}
+.hr-zn2{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.hr-zb{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line2);background:var(--panel2);color:var(--tx);border-radius:7px;padding:3px 7px;font-size:12px;cursor:pointer}
+.hr-zb i{width:8px;height:8px;border-radius:50%}.hr-yerl{font-size:12px;margin-bottom:8px}
+.hr-pano{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px}
+.hr-tl{position:relative;padding:12px}.hr-tlh{display:flex;justify-content:space-between;margin-bottom:6px}
+.hr-tlg{position:relative;height:18px;margin-left:110px;font-size:11px;color:var(--mut)}.hr-tlg span{position:absolute;transform:translateX(-50%)}
+.hr-lane{display:flex;align-items:center;height:30px;border-top:1px solid var(--line)}.hr-ln{width:110px;display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mut);flex:none}
+.hr-lt{position:relative;flex:1;height:100%}
+.hr-tm{position:absolute;top:7px;height:16px;border-radius:5px;border:1px solid var(--tc);background:color-mix(in srgb,var(--tc) 35%,transparent);cursor:pointer;padding:0}
+.hr-tm.hr-m-available{box-shadow:0 0 0 2px rgba(95,208,138,.45)}
+.hr-simdi{position:absolute;top:36px;bottom:10px;width:2px;background:#d9b26a}
+.hr-pmini{padding:10px}.hr-pmini .hr-svg{height:230px;cursor:default}
+.hr-sut{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.hr-col{display:flex;flex-direction:column;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px;min-height:120px}
+.hr-colh{display:flex;align-items:center;gap:6px}.hr-col .hr-kt b,.hr-col .hr-kt .m{white-space:normal}.hr-colh .hr-n{margin-left:auto}
+.hr-stat{align-items:start;display:grid;grid-template-columns:repeat(4,minmax(0,140px)) minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:10px}
+.hr-st{display:flex;flex-direction:column;align-items:flex-start;gap:2px;cursor:pointer;border-top:3px solid var(--tc);text-align:left;color:var(--tx);font:inherit}
+.hr-st b{font-size:26px}.hr-st span{color:var(--mut);font-size:12px}.hr-st.on{outline:2px solid var(--acc)}
+.hr-st2 b{display:block;margin-bottom:6px}.hr-bar{display:flex;align-items:center;gap:6px;font-size:12px;margin:3px 0}.hr-bar span{min-width:22px}.hr-bar i{height:8px;border-radius:4px;display:block;min-width:2px}.hr-bar em{font-style:normal;color:var(--mut);margin-left:auto}
+.hr-gl{display:flex;flex-direction:column;gap:6px}
+.hr-gr{display:grid;grid-template-columns:24px minmax(140px,1.4fr) auto 140px 120px 50px minmax(120px,1fr) auto;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--tc);border-radius:10px;padding:8px 10px;font-size:13px}
+.hr-modal{position:fixed;inset:0;background:rgba(5,8,12,.7);z-index:9500;display:flex;align-items:center;justify-content:center;padding:16px}
+.hr-mod{width:min(980px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column;padding:0;overflow:hidden}
+.hr-mh{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}.hr-mh b{font-size:17px}.hr-mh .b{margin-left:auto}
+.hr-mg{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;padding:14px 16px;overflow:auto}
+.hr-tsec{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.hr-tk{display:flex;flex-direction:column;align-items:center;gap:6px;border:1px solid var(--line2);background:var(--panel2);color:var(--tx);border-radius:12px;padding:12px 6px;cursor:pointer;font:inherit;font-size:12px;text-align:center}
+.hr-tk.on{border-color:var(--tc);background:color-mix(in srgb,var(--tc) 14%,var(--panel2));box-shadow:0 0 0 1px var(--tc)}
+.hr-fr{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px;align-items:center;margin:8px 0}.hr-fr>label{color:var(--mut);font-size:13px}
+.hr-fr>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.hr-fr input:not([type=checkbox]),.hr-fr textarea{flex:1;min-width:160px}.hr-fr input.hr-kis{flex:0 0 80px;min-width:0;width:80px}
+.hr-zok{font-size:12px;color:#7fe0ad}.hr-not{font-size:12px;margin:4px 0 0 120px}.hr-err{color:#ff8f86;font-weight:600}
+.hr-mside{display:flex;flex-direction:column;gap:10px}.hr-mprev{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0d1b2a}.hr-mprev .hr-svg{height:220px;cursor:default}
+.hr-benz{border:1px solid #8a6a2a;background:rgba(242,195,90,.08);border-radius:10px;padding:10px;font-size:13px}.hr-bz{display:flex;gap:6px;align-items:center;margin:4px 0}.hr-bz.ayni{color:var(--acc);font-weight:700}.hr-bz .m{margin-left:auto}
+.hr-mfoot{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
+@media (max-width:1100px){.hr-alan{grid-template-columns:1fr;height:auto}.hr-map{height:62vh}.hr-alan.pk{grid-template-columns:1fr}.hr-panel{max-height:none}
+ .hr-pano{grid-template-columns:1fr}.hr-sut{grid-template-columns:1fr 1fr}.hr-stat{grid-template-columns:repeat(2,1fr)}.hr-gr{grid-template-columns:24px 1fr auto;}.hr-gr>.m{grid-column:2/-1}
+ .hr-mg{grid-template-columns:1fr}.hr-tsec{grid-template-columns:repeat(3,1fr)}.hr-alan.ilk .hr-panel{position:static;width:auto}}
 </style>
 </head>
 <body>
 <header>
   <div class="brand"><span class="logo" aria-hidden="true">🐪</span><div><b>Kervan</b><span>Albion piyasa ve üretim asistanı</span></div></div>
   <div class="appmode" title="Kişisel: piyasa, üretim ve kendi işlerin. Guild: takım kadrosu ve DPS meter."><button data-am="kisisel">🐪 Kişisel</button><button data-am="guild">🛡️ Guild</button></div>
-  <nav id="gnav"><span class="gg" data-gg="takim"><button class="ggh" type="button" data-gg-t="takim" aria-expanded="true" title="Takım: Kadro, Content, Build, Comps, Disarray, DPS meter">🛡️ Takım <span class="ggc">▸</span></button><span class="ggi"><button data-gt="kadro">👥 Kadro</button><button data-gt="icerik">📋 Content</button><button data-gt="build">🧩 Build</button><button data-gt="comps">🧮 Comps</button><button data-gt="disarray">⚖️ Disarray</button><button data-gt="savas">⚔️ DPS meter</button></span></span><span class="gg" data-gg="org"><button class="ggh" type="button" data-gg-t="org" aria-expanded="true" title="Organizasyon: Takvim, Panel, Finans, Bölgeler, Bildirimler">🗂️ Organizasyon <span class="ggc">▸</span></button><span class="ggi"><button data-gt="takvim">📅 Takvim</button><button data-gt="panel">📊 Panel</button><button data-gt="finans">💰 Finans</button><button data-gt="bolgeler">🗺️ Bölgeler</button><button id="bellBtn" class="bell" title="Bildirimler" aria-label="Bildirimler">🔔<span id="bellN"></span></button></span></span><div id="bellPanel" class="card"></div><a class="b dl" href="https://github.com/Whoma06/kervan/raw/main/Kervan.zip" title="Kervan'ı bilgisayarına kur: kendi fiyatların, DPS meter ve otomatik karakter algılama">⬇ Kervan'ı indir</a></nav>
+  <nav id="gnav"><span class="gg" data-gg="takim"><button class="ggh" type="button" data-gg-t="takim" aria-expanded="true" title="Takım: Kadro, Content, Map, Build, Comps, Disarray, DPS meter">🛡️ Takım <span class="ggc">▸</span></button><span class="ggi"><button data-gt="kadro">👥 Kadro</button><button data-gt="icerik">📋 Content</button><button data-gt="harita">🗺️ Map</button><button data-gt="build">🧩 Build</button><button data-gt="comps">🧮 Comps</button><button data-gt="disarray">⚖️ Disarray</button><button data-gt="savas">⚔️ DPS meter</button></span></span><span class="gg" data-gg="org"><button class="ggh" type="button" data-gg-t="org" aria-expanded="true" title="Organizasyon: Takvim, Panel, Finans, Bildirimler">🗂️ Organizasyon <span class="ggc">▸</span></button><span class="ggi"><button data-gt="takvim">📅 Takvim</button><button data-gt="panel">📊 Panel</button><button data-gt="finans">💰 Finans</button><button id="bellBtn" class="bell" title="Bildirimler" aria-label="Bildirimler">🔔<span id="bellN"></span></button></span></span><div id="bellPanel" class="card"></div><a class="b dl" href="https://github.com/Whoma06/kervan/raw/main/Kervan.zip" title="Kervan'ı bilgisayarına kur: kendi fiyatların, DPS meter ve otomatik karakter algılama">⬇ Kervan'ı indir</a></nav>
   <nav id="tabs">
     <div class="grp" data-g="piyasa" style="--gc:#5aa9ff"><button class="gbtn" type="button"><span class="gl">Piyasa</span><span class="cur"></span><span class="car">▾</span></button><div class="menu"><div class="msec">Fiyatlar</div>
       <button data-t="sehir" class="on"><b>Şehirler</b><small>Tüm şehirlerde fiyatlar yan yana</small></button>
@@ -613,7 +723,7 @@ textarea{resize:vertical!important;max-width:100%}
 <optgroup label="Refine"><option value="refine">Refine</option><option value="zincir">Zincir</option><option value="elimdeki">Elimdekiyle refine</option></optgroup>
 <optgroup label="Craft"><option value="craft">Bütün craft'lar</option><option value="canta">Çanta &amp; Pelerin</option><option value="yemek">Yemek</option><option value="hesap">Craft hesaplayıcı</option><option value="ciftlik">Çiftlik ve ada</option></optgroup>
 <optgroup label="Plan"><option value="gunluk">🗺️ Günün planı</option><option value="bugun">Bugün ne yapayım (tablo)</option><option value="focus">Focus planı</option><option value="fce">FCE ve focus</option></optgroup>
-<optgroup label="Benim"><option value="emir">Emirlerim</option><option value="defter">Defter</option><option value="stok">Stok</option><option value="savas">⚔️ Savaş</option></optgroup><optgroup label="Guild"><option value="kadro">👥 Kadro</option><option value="icerik">📋 Content</option><option value="build">🧩 Build</option><option value="takvim">📅 Takvim</option><option value="panel">📊 Panel</option><option value="finans">💰 Finans</option><option value="bolgeler">🗺️ Bölgeler</option></optgroup>
+<optgroup label="Benim"><option value="emir">Emirlerim</option><option value="defter">Defter</option><option value="stok">Stok</option><option value="savas">⚔️ Savaş</option></optgroup><optgroup label="Guild"><option value="kadro">👥 Kadro</option><option value="icerik">📋 Content</option><option value="harita">🗺️ Map</option><option value="build">🧩 Build</option><option value="takvim">📅 Takvim</option><option value="panel">📊 Panel</option><option value="finans">💰 Finans</option></optgroup>
 <optgroup label="Diğer"><option value="kayit">Kayıt</option><option value="ayar">Ayarlar</option></optgroup></select><button class="b" id="mPrev" title="Önceki sayfa">◀</button><button class="b" id="mNext" title="Sonraki sayfa">▶</button><button class="b" id="mMode" title="Basit / Gelişmiş">B</button><button class="b" id="mFind" title="Eşya ara">🔍</button><button class="b" id="mLang" title="Dil / Language">EN</button></div>
 
 <!-- ŞEHİRLER -->
@@ -939,7 +1049,7 @@ textarea{resize:vertical!important;max-width:100%}
 <section id="takvim"><div class="ptitle"><h1>📅 Takvim</h1><p>Guild content'leri gün, hafta ve ay görünümünde; tekrarlanan seriler.</p></div><div id="tkBody"></div></section>
 <section id="panel"><div class="ptitle"><h1>📊 Panel</h1><p>Yaklaşan content'lerin, katılım istatistikleri ve oyuncu profilleri.</p></div><div id="pnBody"></div></section>
 <section id="finans"><div class="ptitle"><h1>💰 Finans</h1><p>Regear talepleri ve balance.</p></div><div id="fnBody"></div></section>
-<section id="bolgeler"><div class="ptitle"><h1>🗺️ Bölgeler</h1><p>Hideout, territory ve toplanma noktaları; savaş raporları.</p></div><div id="blBody"></div></section>
+<section id="harita"><div id="hrBody"></div></section>
 
 <!-- BUILD LIBRARY (Guild) -->
 <section id="build">
@@ -2298,8 +2408,8 @@ function setMode(m){S.mode=m;$$('.langsw button').forEach(b=>b.classList.toggle(
 
 
 // ------------------------------------------------------------ BASİT MOD: kartlar, plan, fiyat bak
-const SIMPLE_TABS=['basit','gunluk','fiyat','hesap','elimdeki','savas','kadro','icerik','build','comps','disarray','takvim','panel','finans','bolgeler','emir','defter','ayar','fce'];const INIT_TAB=location.hash.slice(1);
-const GUILD_TABS=['kadro','icerik','build','comps','disarray','takvim','panel','finans','bolgeler','savas'];const GUILD_ONLY=['kadro','icerik','build','comps','disarray','takvim','panel','finans','bolgeler'];
+const SIMPLE_TABS=['basit','gunluk','fiyat','hesap','elimdeki','savas','kadro','icerik','build','comps','disarray','takvim','panel','finans','harita','emir','defter','ayar','fce'];const INIT_TAB=location.hash.slice(1).replace(/^bolgeler$/,'harita');
+const GUILD_TABS=['kadro','icerik','build','comps','disarray','takvim','panel','finans','harita','savas'];const GUILD_ONLY=['kadro','icerik','build','comps','disarray','takvim','panel','finans','harita'];
 function setAppMode(m,keepTab){m=m==='guild'?'guild':'kisisel';const was=S.appMode||'kisisel';S.appMode=m;document.body.classList.toggle('guild',m==='guild');$$('.appmode button').forEach(b=>b.classList.toggle('on',b.dataset.am===m));
  if(IS_MINI||keepTab)return;if(was!==m||!(m==='guild'?GUILD_TABS.includes(TAB):!GUILD_ONLY.includes(TAB))){const last=m==='guild'?(S.lastTabGuild||'kadro'):(S.lastTabKisisel||(S.mode==='adv'?'bugun':'basit'));goTab(last)}saveS()}
 // ---- Yenileme sırasında kullanıcıyı bölmeme: yazarken/seçerken/metin seçiliyken arka plan yeniden çizimi ertelenir
@@ -2312,7 +2422,7 @@ function mesgul(){const a=document.activeElement;
  if(Date.now()-KULLANICI.son<2500)return true;
  try{const sel=window.getSelection();if(sel&&!sel.isCollapsed&&String(sel).trim())return true}catch(e){}
  return false}
-function goTab(t){if(!document.getElementById(t))return;if(TAB==='build'&&t!=='build'&&typeof bdCikisOnay==='function'){if(!bdCikisOnay())return;if(BD.dirty){BD.ed=BD.det?bdEdFrom(BD.det.build):null;BD.dirty=false}BD.pk=null;BD.cmp=null}if(TAB==='icerik'&&t!=='icerik'&&typeof icCikisOnay==='function'){if(!icCikisOnay())return;if(IC.view==='form'){IC.view=IC.form&&IC.form.id?'detay':'liste';IC.form=null;IC.dirty=false}}if(!IS_MINI){const g=S.appMode==='guild';if(g&&!GUILD_TABS.includes(t))setAppMode('kisisel',true);else if(!g&&GUILD_ONLY.includes(t))setAppMode('guild',true);if(S.appMode==='guild')S.lastTabGuild=t;else S.lastTabKisisel=t}$$('#gnav button').forEach(x=>x.classList.toggle('on',x.dataset.gt===t));TAB=t;$$('main>section').forEach(x=>x.classList.toggle('on',x.id===TAB));$$('#tabs button[data-t]').forEach(x=>x.classList.toggle('on',x.dataset.t===t));$$('#snav button').forEach(x=>x.classList.toggle('on',x.dataset.st===t));if($('#mnav'))$('#mnav').value=t;document.body.classList.toggle('tab-savas',t==='savas');if(IS_MINI&&S.miniTab!==t){S.miniTab=t;saveS()}try{history.replaceState(null,'','#'+t)}catch(e){}updNav();window.scrollTo(0,0);document.body.classList.add('sekmegir');clearTimeout(goTab.at);goTab.at=setTimeout(()=>document.body.classList.remove('sekmegir'),900);render()}
+function goTab(t){if(t==='bolgeler'){HR.v='yerler';t='harita'}if(!document.getElementById(t))return;if(TAB==='build'&&t!=='build'&&typeof bdCikisOnay==='function'){if(!bdCikisOnay())return;if(BD.dirty){BD.ed=BD.det?bdEdFrom(BD.det.build):null;BD.dirty=false}BD.pk=null;BD.cmp=null}if(TAB==='icerik'&&t!=='icerik'&&typeof icCikisOnay==='function'){if(!icCikisOnay())return;if(IC.view==='form'){IC.view=IC.form&&IC.form.id?'detay':'liste';IC.form=null;IC.dirty=false}}if(!IS_MINI){const g=S.appMode==='guild';if(g&&!GUILD_TABS.includes(t))setAppMode('kisisel',true);else if(!g&&GUILD_ONLY.includes(t))setAppMode('guild',true);if(S.appMode==='guild')S.lastTabGuild=t;else S.lastTabKisisel=t}$$('#gnav button').forEach(x=>x.classList.toggle('on',x.dataset.gt===t));TAB=t;$$('main>section').forEach(x=>x.classList.toggle('on',x.id===TAB));$$('#tabs button[data-t]').forEach(x=>x.classList.toggle('on',x.dataset.t===t));$$('#snav button').forEach(x=>x.classList.toggle('on',x.dataset.st===t));if($('#mnav'))$('#mnav').value=t;document.body.classList.toggle('tab-savas',t==='savas');if(IS_MINI&&S.miniTab!==t){S.miniTab=t;saveS()}try{history.replaceState(null,'','#'+t)}catch(e){}updNav();window.scrollTo(0,0);document.body.classList.add('sekmegir');clearTimeout(goTab.at);goTab.at=setTimeout(()=>document.body.classList.remove('sekmegir'),900);render()}
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&!h.startsWith('d:')&&h!==TAB)goTab(h)});
 const KICON={'Refine':'🔥','Black Market':'🖤','Taşıma':'🐪','Yemek':'🍲','Çanta/Pelerin':'🎒','İksir':'🧪','Silah':'⚔️','Zırh':'🛡️','Off-hand':'🛡️','Alet':'⛏️','Toplayıcı ekipmanı':'🧺','Kesim':'🥩'};
 const sn=id=>bareName(nameOf(id)),tn=id=>tname(tierOf(id),enchOf(id));
@@ -3740,6 +3850,298 @@ try{const c=kdCfg(),g=kdBen&&kdBen().guild;if(c.tema&&g&&c.tema[g]){GT.veri=c.te
 // ============================================================ AŞAMA 4–11 ARAYÜZ
 const orgGet=(o,ek)=>icGet(Object.assign({org:o},ek||{}));
 const orgPost=b=>icPost(b);
+// ============================================================ MAP & GUILD OBJECTIVES (Takım → Map)
+// Bölge verisi: ao-bin-dumps cluster/world_europe.xml (+ _patch): gerçek ad, tür, tier, biyom, world map konumu ve çıkışlar.
+const HR_MAP={"z":[["0000","Thetford","C",1,"SW",-19.8,187.3],["0004","Swamp Cross","C",2,"SW",-52.4,160.5],["0005","Camlann","R",7,"SW",11.4,243.0],["0008","Morgana's Rest","H",1,"SW",-4.7,-261.1],["0201","Sleetwater Basin","Y",5,"SW",6.9,192.6],["0202","Chillhag","S",3,"SW",-40.2,173.2],["0203","Willowsigh Marsh","Y",5,"SW",-8.1,200.5],["0204","Windripple Fen","S",4,"SW",-6.9,176.1],["0205","Stinkhag","S",3,"SW",-54.9,179.4],["0206","Dusklight Fen","S",4,"SW",-35.6,191.3],["0207","Nightcreak Marsh","Y",5,"SW",-14.5,217.7],["0208","Stumprot Swamp","R",6,"SW",-11.1,247.2],["0210","Wispwhisper Marsh","Y",5,"SW",-57.4,223.6],["0211","Spectral Sump","R",6,"SW",31.0,214.8],["0212","Bonepool Marsh","Y",5,"SW",-68.5,235.3],["0213","Curlew Fen","S",4,"SW",-86.3,250.4],["0214","Slimehag","S",3,"SW",-95.1,267.6],["0216","Fog Fen","S",4,"SW",-67.7,187.2],["0217","Drownhorse Basin","Y",5,"SW",-1.4,159.3],["0218","Slithertail Marsh","Y",5,"SW",-28.9,225.2],["0219","Wanderlure Basin","Y",5,"SW",-41.6,233.0],["0220","Falsestep Marsh","Y",5,"SW",-53.3,201.4],["0221","Darkground Swamp","R",6,"SW",5.5,222.2],["0222","Anklesnag Mire","R",6,"SW",25.8,231.2],["0223","Dusktree Swamp","R",6,"SW",-6.6,229.1],["0301","Thetford Portal","P",1,"SW",-125.3,-337.0],["0307","Meltwater Bog","B",5,"SW",45.8,-282.3],["0308","Drownfield Course","B",5,"SW",-34.6,-316.3],["0310","Drownfield Mire","B",5,"SW",-33.2,-287.0],["0311","Runnelvein Slough","B",5,"SW",71.7,-166.2],["0312","Widemoor Pool","B",5,"SW",-96.0,-342.0],["0313","Drownfield Fen","B",5,"SW",-21.3,-250.9],["0314","Willowshade Wetlands","B",5,"SW",-108.5,-304.3],["0316","Widemoor Estuary","B",5,"SW",-136.0,-322.4],["0318","Willowshade Mire","B",5,"SW",-123.5,-252.1],["0319","Willowshade Lake","B",5,"SW",-106.7,-243.9],["0320","Willowshade Icemarsh","B",5,"SW",-135.9,-244.2],["0322","Longfen Marsh","B",5,"SW",-134.4,-50.4],["0323","Mudfoot Sump","B",5,"SW",-207.4,-90.6],["0326","Runnelvein Bog","B",6,"SW",86.4,-176.1],["0328","Drownfield Wetland","B",6,"SW",-53.4,-311.7],["0329","Drownfield Slough","B",6,"SW",-17.5,-270.2],["0330","Widemoor End","B",6,"SW",-90.8,-325.2],["0331","Willowshade Pools","B",6,"SW",-89.7,-295.4],["0332","Drownfield Rut","B",6,"SW",-37.6,-247.1],["0333","Widemoor Woods","B",6,"SW",-125.5,-300.2],["0335","Springsump Wetland","B",6,"SW",-38.4,-11.7],["0340","Drownfield Quag","B",7,"SW",-32.5,-262.2],["0341","Runnelvein Sink","B",7,"SW",67.4,-151.2],["0344","Willowshade Hills","B",7,"SW",-109.1,-276.4],["0345","Willowshade Sink","B",7,"SW",-92.4,-262.4],["0346","Deathwisp Sink","B",7,"SW",-76.0,-216.5],["0347","Deathwisp Bog","B",7,"SW",-65.3,-171.3],["0349","Sunkenbough Woods","B",7,"SW",32.7,-55.6],["0350","Twinchannel Narrows","B",7,"SW",-191.6,-192.7],["0352","Longfen Veins","B",7,"SW",-123.6,-62.1],["0354","Meltwater Channel","B",8,"SW",36.9,-271.2],["0355","Drownfield Sink","B",8,"SW",-32.8,-230.4],["0356","Black Monastery","B",8,"SW",-73.8,-191.8],["0357","Unhallowed Cloister","B",8,"SW",-178.6,-202.5],["0358","Sunkenbough Spring","B",8,"SW",21.7,-36.5],["0359","Deathreach Priory","B",8,"SW",-136.1,-78.2],["1000","Lymhurst","C",1,"FR",127.5,313.7],["1006","Forest Cross","C",2,"FR",155.0,333.0],["1007","Inis Mon","Y",5,"FR",113.7,262.2],["1012","Merlyn's Rest","H",1,"FR",119.2,-95.4],["1201","Larchroad","S",3,"FR",101.5,207.5],["1203","Rowanwood","Y",5,"FR",119.9,245.0],["1204","Oakcopse","S",4,"FR",139.0,247.3],["1205","Highbole Glen","R",6,"FR",88.3,279.0],["1206","Willow Wood","Y",5,"FR",111.3,342.1],["1207","Birchcopse","S",4,"FR",139.5,307.3],["1208","Redlake","S",3,"FR",153.3,318.2],["1209","Longtimber Glen","R",6,"FR",56.1,284.0],["1210","Murkweald","R",7,"FR",72.6,321.9],["1211","Yew Wood","Y",5,"FR",108.8,289.5],["1212","Stagbourne","S",3,"FR",137.3,327.9],["1213","Wyre Forest","R",6,"FR",43.7,294.2],["1214","Hornbeam Wood","Y",5,"FR",99.1,297.4],["1215","Ferndell","S",4,"FR",118.7,321.4],["1217","Pinecopse","S",4,"FR",104.0,377.5],["1218","Deeproot Wood","Y",5,"FR",87.9,317.8],["1220","Aspenwood","Y",5,"FR",124.1,277.1],["1221","Spindlewood","Y",5,"FR",97.0,347.6],["1222","Owlsong Glen","R",6,"FR",96.1,266.9],["1223","Nightbloom Forest","R",6,"FR",72.1,276.4],["1246","Cedarcopse","S",4,"FR",116.0,215.3],["1301","Lymhurst Portal","P",1,"FR",111.1,-29.8],["1306","Deepwood Dell","B",5,"FR",90.4,-238.4],["1307","Greenshore Peninsula","B",5,"FR",173.7,-67.7],["1308","Giantweald Dale","B",5,"FR",139.2,-91.8],["1309","Timberscar Dell","B",5,"FR",-75.3,-302.3],["1310","Giantweald Copse","B",5,"FR",113.1,-110.5],["1311","Watchwood Precipice","B",5,"FR",144.7,-49.6],["1312","Deadpine Forest","B",5,"FR",-19.9,-219.6],["1316","Hightree Lake","B",5,"FR",87.3,-56.8],["1318","Rivercopse Crossing","B",5,"FR",25.5,-87.1],["1319","Hightree Strand","B",5,"FR",88.6,-22.3],["1321","Driftwood Vale","B",5,"FR",-97.6,-214.4],["1324","Greenhollow Vale","B",5,"FR",-162.1,-102.2],["1327","Deepwood Gorge","B",6,"FR",64.9,-234.2],["1328","Giantweald Woods","B",6,"FR",133.1,-109.0],["1330","Watchwood Bluffs","B",6,"FR",161.2,-34.1],["1331","Giantweald Roots","B",6,"FR",95.6,-103.8],["1333","Hightree Borderlands","B",6,"FR",57.6,-47.8],["1334","Driftwood Glen","B",6,"FR",-118.7,-232.1],["1340","Deepwood Pines","B",7,"FR",95.0,-218.3],["1341","Giantweald Edge","B",7,"FR",157.5,-115.7],["1343","Deepwood Copse","B",7,"FR",56.7,-216.4],["1344","Giantweald Glade","B",7,"FR",104.6,-91.6],["1346","Rivercopse Curve","B",7,"FR",36.6,-75.0],["1347","Hightree Hillock","B",7,"FR",69.0,-40.7],["1348","Driftwood Hollow","B",7,"FR",-91.3,-199.8],["1349","Rivercopse Path","B",7,"FR",7.8,-76.6],["1352","Greenhollow Copse","B",7,"FR",-175.9,-95.7],["1355","Greenshore Bay","B",8,"FR",180.5,-79.5],["1356","Eye of the Forest","B",8,"FR",117.4,-130.7],["1357","Eldersleep","B",8,"FR",50.9,-206.1],["1358","Darkbough Snag","B",8,"FR",36.0,-160.4],["1359","Rivercopse Fount","B",8,"FR",39.4,-103.5],["2000","Bridgewatch","C",1,"ST",15.8,370.8],["2002","Steppe Cross","C",2,"ST",0.1,403.6],["2009","Astolat","R",6,"ST",28.8,336.8],["2201","Kindlegrass Steppe","R",6,"ST",45.6,343.9],["2202","Cracked Earth","S",3,"ST",131.5,345.6],["2203","Roastcorpse Steppe","R",6,"ST",10.8,299.8],["2204","Deadvein Gully","R",6,"ST",16.7,312.8],["2205","Shiftshadow Expanse","R",7,"ST",9.3,328.7],["2206","Parchthroat Plain","Y",5,"ST",51.5,386.3],["2207","Drywater Meadow","S",4,"ST",37.6,399.4],["2208","Slowtree Plain","Y",5,"ST",17.6,351.6],["2209","Lazygrass Plain","Y",5,"ST",36.3,356.6],["2210","Snapshaft Trough","Y",5,"ST",42.9,373.3],["2211","Smoothfloor Cleft","S",4,"ST",2.6,362.5],["2212","Longmarch Meadow","S",4,"ST",26.2,385.6],["2214","Fractured Ground","S",3,"ST",6.3,384.3],["2215","Prospector's Hope","S",3,"ST",15.4,401.3],["2216","Dryfield Meadow","S",4,"ST",129.3,359.9],["2218","Longshadow Plain","Y",5,"ST",56.6,362.0],["2219","Flatriver Trough","Y",5,"ST",2.3,344.2],["2220","Redstone Plain","Y",5,"ST",-13.1,350.2],["2221","Flimmerair Steppe","R",6,"ST",33.3,309.0],["2222","Goldshimmer Plain","Y",5,"ST",84.6,337.6],["2301","Bridgewatch Portal","P",1,"ST",-75.3,32.9],["2310","Sunfang Ravine","B",5,"ST",-16.8,-91.4],["2313","Dryvein Riverbed","B",5,"ST",-25.0,-26.7],["2314","Bleachskull Steppe","B",5,"ST",-192.1,-166.9],["2315","Dryvein Cross","B",5,"ST",-54.8,-21.7],["2319","Dryvein Plain","B",5,"ST",-58.5,-1.3],["2320","Farshore Esker","B",5,"ST",-120.1,-36.3],["2321","Sandrift Steppe","B",5,"ST",-58.3,16.4],["2322","Sandrift Prairie","B",5,"ST",-97.9,20.8],["2325","Farshore Bay","B",5,"ST",-114.0,33.8],["2330","Sunfang Approach","B",6,"ST",-37.0,-75.2],["2331","Parchsand Cliffs","B",6,"ST",-112.7,-126.2],["2332","Dryvein Steppe","B",6,"ST",2.8,-18.8],["2333","Bleachskull Desert","B",6,"ST",-176.5,-148.6],["2334","Dryvein Oasis","B",6,"ST",-75.0,-21.0],["2336","Farshore Heath","B",6,"ST",-110.6,-22.6],["2341","Drybasin Oasis","B",7,"ST",150.0,-133.3],["2342","Slakesands Mesa","B",7,"ST",170.2,-49.0],["2343","Sunfang Cliffs","B",7,"ST",-52.7,-132.9],["2344","Sunfang Wasteland","B",7,"ST",-29.5,-116.5],["2345","Dryvein End","B",7,"ST",-20.7,-51.3],["2347","Dryvein Confluence","B",7,"ST",-39.5,-46.2],["2350","Sandrift Dunes","B",7,"ST",-73.7,7.0],["2351","Farshore Drylands","B",7,"ST",-134.7,-27.5],["2355","Citadel of Ash","B",8,"ST",-15.5,-298.5],["2356","Wailing Bulwark","B",8,"ST",2.6,-104.2],["2357","Sunfang Dawn","B",8,"ST",-61.6,-87.2],["2359","Parchsand Drought","B",8,"ST",-108.7,-109.5],["3002","Highland Cross","C",2,"HL",-96.4,302.4],["3003","Caerleon","K",7,"HL",28.2,288.9],["3004","Martlock","C",1,"HL",-58.6,280.3],["3201","Birken Fell","R",6,"HL",14.0,271.7],["3202","Mardale","R",6,"HL",1.0,285.3],["3203","Lewsdon Hill","Y",5,"HL",-50.8,248.4],["3204","Eldon Hill","Y",5,"HL",-45.2,263.1],["3205","Gutras Hill","Y",5,"HL",-27.3,273.2],["3206","Haytor","S",4,"HL",-68.3,259.2],["3207","Blackthorn Quarry","S",4,"HL",-44.4,296.7],["3208","Bowscale Fell","R",6,"HL",-31.0,248.5],["3209","Brent Knoll","S",3,"HL",-81.8,283.5],["3210","Mase Knoll","S",3,"HL",-78.4,300.5],["3212","Croker Hill","Y",5,"HL",-39.2,324.9],["3213","Vixen Tor","S",4,"HL",-10.3,368.2],["3214","Haldon Tor","S",4,"HL",-62.9,312.6],["3215","Goffers Knoll","S",3,"HL",-23.1,378.1],["3217","Carns Hill","Y",5,"HL",-19.4,331.7],["3219","Felniks Hill","Y",5,"HL",-31.6,343.2],["3220","Adrens Hill","Y",5,"HL",-34.3,307.4],["3221","Garrow Fell","R",6,"HL",-12.7,302.5],["3222","Broken Fell","R",6,"HL",-9.7,319.9],["3245","Runnel Sink","R",7,"HL",-12.2,274.8],["3249","Bellever Tor","S",4,"HL",-52.7,335.1],["3301","Martlock Portal","P",1,"HL",-220.3,-132.6],["3306","Murdergulch Cross","B",5,"HL",-78.6,-243.9],["3307","Murdergulch Gap","B",5,"HL",-52.9,-219.9],["3308","Razorrock Passage","B",5,"HL",-88.0,-176.9],["3310","Razorrock Valley","B",5,"HL",-89.0,-123.2],["3311","Highstone Meadow","B",5,"HL",-129.0,-156.6],["3312","Battlebrae Plain","B",5,"HL",-93.0,-86.9],["3313","Battlebrae Lake","B",5,"HL",-64.9,-60.5],["3315","Highstone Plains","B",5,"HL",-135.7,-141.9],["3316","Battlebrae Flatland","B",5,"HL",-120.8,-85.9],["3317","Battlebrae Peaks","B",5,"HL",-77.6,-53.4],["3318","Windgrass Border","B",5,"HL",-205.6,-150.5],["3319","Highstone Grassland","B",5,"HL",-166.1,-129.6],["3321","Windgrass Rill","B",5,"HL",-201.9,-127.3],["3325","Stonelake Fields","B",5,"HL",-103.2,3.8],["3327","Skylake Bridge","B",6,"HL",145.3,-163.8],["3328","Flatrock Plateau","B",6,"HL",162.1,-89.3],["3329","Thunderrock Rapids","B",6,"HL",63.0,-77.2],["3330","Razorrock Ravine","B",6,"HL",-50.2,-103.9],["3332","Razorrock Edge","B",6,"HL",-96.7,-151.8],["3333","Windgrass Fields","B",6,"HL",-189.2,-138.6],["3336","Stonelake Hillock","B",6,"HL",-93.7,-11.1],["3339","Skylake Hinterlands","B",7,"HL",138.0,-151.0],["3340","Thunderrock Ascent","B",7,"HL",31.2,-130.1],["3341","Thunderrock Upland","B",7,"HL",63.1,-95.5],["3342","Murdergulch Trail","B",7,"HL",-88.0,-230.9],["3343","Razorrock Chasm","B",7,"HL",-78.6,-136.8],["3344","Razorrock Verge","B",7,"HL",-113.2,-162.4],["3345","Razorrock Bank","B",7,"HL",-75.4,-110.0],["3346","Highstone Mound","B",7,"HL",-163.8,-180.7],["3347","Highstone Plateau","B",7,"HL",-159.8,-161.5],["3348","Battlebrae Grassland","B",7,"HL",-73.5,-73.1],["3349","Battlebrae Meadow","B",7,"HL",-107.5,-75.3],["3350","Windgrass Terrace","B",7,"HL",-189.4,-110.3],["3351","Gravemound Knoll","B",7,"HL",-160.4,-67.3],["3353","Thunderrock Draw","B",8,"HL",58.3,-131.4],["3354","Murdergulch Divide","B",8,"HL",-63.6,-238.9],["3355","Murdergulch Ravine","B",8,"HL",-47.9,-197.6],["3356","Razorrock Gulch","B",8,"HL",-59.8,-113.7],["3357","Highstone Loch","B",8,"HL",-140.9,-114.5],["4000","Fort Sterling","C",1,"MN",70.8,208.9],["4006","Mountain Cross","C",2,"MN",101.1,179.1],["4201","Pen Garn","S",4,"MN",45.4,180.3],["4202","Bryn Gorge","S",3,"MN",74.7,184.1],["4203","Crose Gorge","S",3,"MN",91.6,191.5],["4204","Pen Kerrig","S",4,"MN",101.6,228.3],["4205","Cairn Gorm","Y",5,"MN",30.6,198.9],["4206","Tharcal Fissure","Y",5,"MN",76.2,235.3],["4207","Pen Gent","S",4,"MN",59.1,184.1],["4208","Mawar Gorge","S",4,"MN",87.0,213.9],["4209","Cairn Darg","Y",5,"MN",99.4,243.0],["4210","Gwan Gorge","S",3,"MN",-28.5,164.7],["4211","Creag Garr","R",6,"MN",56.6,248.1],["4212","Cairn Glascore","Y",5,"MN",15.6,210.4],["4213","Cairn Camain","Y",5,"MN",61.8,226.4],["4214","Cairn Fidair","Y",5,"MN",46.2,213.2],["4215","Malag Crevasse","R",6,"MN",26.8,255.9],["4216","Creag Morr","R",6,"MN",36.9,271.2],["4218","Cairn Drain","Y",5,"MN",88.4,251.8],["4219","Caulder Fissure","Y",5,"MN",36.7,166.9],["4220","Cairn Cloch","Y",5,"MN",18.9,176.8],["4221","Creag Dhor","R",6,"MN",47.0,232.2],["4222","Creag Meagir","R",6,"MN",42.0,245.8],["4223","Domhain Chasm","R",7,"MN",51.2,261.7],["4300","Arthur's Rest","H",1,"MN",-91.8,-65.6],["4301","Fort Sterling Portal","P",1,"MN",109.2,-271.7],["4308","Whitebank Stream","B",5,"MN",76.7,-272.8],["4309","Whitebank Shore","B",5,"MN",101.8,-256.9],["4311","Whitebank Cross","B",5,"MN",67.5,-251.6],["4312","Glacierfall Passage","B",5,"MN",48.2,-251.4],["4313","Floatshoal Floe","B",5,"MN",106.0,-177.9],["4314","Avalanche Ravine","B",5,"MN",-129.0,-201.7],["4317","Whitepeak Ascent","B",5,"MN",-62.7,-259.8],["4318","Iceburn Firth","B",5,"MN",35.0,-178.7],["4319","Flammog Fork","B",5,"MN",78.4,-120.8],["4320","Frostseep Ravine","B",5,"MN",-148.1,-260.3],["4326","Whitebank Wall","B",6,"MN",57.4,-265.1],["4327","Floatshoal Fissure","B",6,"MN",116.7,-195.3],["4328","Iceburn Peaks","B",6,"MN",66.3,-189.0],["4329","Glacierfall Canyon","B",6,"MN",17.8,-227.7],["4330","Flammog Valley","B",6,"MN",93.2,-125.9],["4333","Firesink Caldera","B",6,"MN",40.6,-34.7],["4341","Everwinter Gap","B",7,"MN",13.4,-279.6],["4342","Iceburn Cliffs","B",7,"MN",78.3,-205.9],["4343","Glacierfall Cross","B",7,"MN",29.5,-243.5],["4344","Glacierfall Valley","B",7,"MN",39.0,-230.7],["4346","Iceburn Tundra","B",7,"MN",52.5,-181.2],["4347","Frostseep Crevasse","B",7,"MN",-129.6,-274.0],["4348","Whitepeak Spring","B",7,"MN",-70.7,-278.0],["4349","Firesink Trench","B",7,"MN",33.0,-24.5],["4352","Whitewall Ridge","B",7,"MN",-94.6,-35.5],["4354","Flammog Desolation","B",8,"MN",99.3,-151.2],["4355","Glacierfall Pass","B",8,"MN",2.8,-240.6],["4356","Glacierfall Fissure","B",8,"MN",17.0,-203.5],["4358","Avalanche Incline","B",8,"MN",-113.5,-185.6],["4359","Whitewall Pass","B",8,"MN",-100.8,-51.3]],"e":[[0,5],[0,6],[0,7],[0,9],[1,5],[1,8],[1,246],[2,11],[2,23],[2,24],[2,251],[3,31],[3,41],[3,277],[3,279],[4,6],[4,248],[4,255],[5,8],[5,246],[6,10],[7,18],[7,246],[8,9],[8,17],[9,21],[10,19],[10,24],[11,24],[11,181],[11,193],[12,14],[12,20],[12,21],[13,23],[13,248],[13,250],[13,256],[14,15],[14,176],[15,16],[15,179],[16,171],[16,182],[17,21],[18,255],[19,20],[19,21],[20,176],[20,181],[22,23],[22,24],[22,248],[23,257],[25,30],[25,32],[25,33],[26,56],[27,40],[27,167],[28,40],[28,41],[28,167],[29,39],[29,48],[29,273],[29,286],[30,42],[31,44],[31,47],[31,287],[32,43],[32,45],[33,45],[34,35],[34,49],[34,282],[35,50],[35,105],[36,59],[36,105],[36,270],[37,149],[37,229],[38,195],[38,228],[39,265],[39,278],[40,91],[42,91],[43,91],[43,283],[44,57],[44,231],[45,49],[46,145],[46,147],[47,267],[48,275],[50,196],[50,283],[51,58],[51,112],[51,231],[52,58],[52,221],[52,232],[53,60],[53,110],[53,276],[54,59],[54,224],[55,61],[55,290],[56,277],[56,279],[57,94],[58,197],[59,266],[60,163],[60,284],[61,204],[61,229],[62,71],[62,75],[62,76],[62,79],[63,72],[63,76],[63,124],[64,67],[64,82],[64,84],[64,245],[65,92],[65,101],[65,109],[66,86],[66,236],[66,239],[66,244],[67,68],[67,240],[68,82],[69,74],[69,78],[69,84],[69,85],[70,79],[70,81],[70,83],[70,137],[71,72],[72,76],[73,77],[73,85],[73,252],[74,77],[74,141],[74,142],[75,78],[75,82],[76,124],[77,126],[77,172],[78,81],[79,124],[80,83],[80,128],[80,137],[81,142],[83,138],[83,142],[84,253],[85,253],[85,258],[86,240],[87,93],[87,95],[87,97],[88,106],[88,262],[88,263],[89,115],[89,160],[89,211],[90,101],[90,107],[92,103],[92,116],[92,275],[93,102],[94,274],[94,288],[95,212],[96,110],[96,113],[96,119],[96,168],[97,111],[98,105],[98,112],[98,220],[98,289],[99,114],[99,207],[99,234],[100,263],[100,264],[100,278],[101,116],[101,159],[102,160],[103,109],[103,219],[104,111],[104,212],[104,276],[105,266],[106,272],[107,159],[107,211],[108,117],[108,273],[108,280],[110,219],[112,198],[113,144],[114,228],[114,229],[116,286],[117,274],[117,288],[118,218],[118,268],[119,218],[119,219],[119,269],[120,131],[120,133],[120,134],[120,135],[121,135],[121,136],[121,187],[122,123],[122,127],[122,141],[123,138],[123,141],[124,137],[125,126],[125,172],[125,175],[125,192],[126,127],[127,139],[127,192],[128,129],[128,138],[129,132],[129,134],[130,131],[130,139],[131,132],[132,138],[133,140],[133,185],[134,136],[135,136],[135,185],[139,140],[139,188],[140,189],[143,150],[143,151],[143,152],[144,153],[145,155],[145,164],[146,156],[146,206],[147,157],[147,164],[147,205],[148,157],[148,165],[149,158],[149,166],[149,290],[150,165],[151,165],[151,209],[152,209],[153,163],[153,169],[154,170],[154,214],[154,234],[155,284],[156,215],[156,225],[157,216],[158,216],[161,162],[161,233],[162,168],[162,213],[163,164],[169,213],[169,226],[170,199],[170,201],[171,182],[171,183],[172,174],[172,252],[173,177],[173,179],[173,180],[173,183],[174,175],[174,251],[175,193],[176,177],[177,178],[178,180],[179,182],[180,186],[180,190],[182,183],[183,186],[184,186],[184,189],[184,190],[184,194],[185,187],[186,194],[188,189],[188,190],[190,191],[191,192],[191,193],[195,206],[195,208],[196,220],[196,231],[196,267],[197,231],[197,232],[198,221],[199,214],[199,221],[199,223],[200,203],[200,222],[200,225],[201,226],[201,227],[202,205],[202,226],[203,234],[204,227],[204,234],[205,259],[205,285],[206,215],[207,215],[208,215],[208,228],[209,216],[210,217],[210,272],[213,233],[214,222],[217,265],[218,230],[222,289],[223,233],[224,225],[226,259],[227,259],[230,268],[230,269],[235,239],[235,243],[235,244],[235,249],[236,238],[236,239],[237,241],[237,243],[237,254],[238,239],[238,243],[240,244],[240,245],[241,248],[241,250],[241,255],[242,245],[242,249],[245,253],[247,256],[247,258],[249,250],[251,252],[251,257],[254,255],[257,258],[259,290],[260,261],[260,262],[260,263],[261,271],[263,271],[264,280],[265,272],[266,289],[267,283],[268,281],[269,275],[270,282],[273,278],[273,281],[275,286],[276,284],[279,280],[279,287],[285,290]]};
+const hr2=(tr,en)=>S.lang==='en'?en:tr;
+const HR_TUR={kaynak:{tr:'Resource Node',en:'Resource Node',k:'Node',c:'#5fd08a'},vortex:{tr:'Power Vortex',en:'Power Vortex',k:'Vortex',c:'#4ea3ff'},core:{tr:'Power Core',en:'Power Core',k:'Core',c:'#b47cff'},
+ sandik:{tr:'Chest',en:'Chest',k:'Chest',c:'#f2c35a'},kapi:{tr:'Ancient Land Gate',en:'Ancient Land Gate',k:'Gate',c:'#f08a4b'},ozel:{tr:'Özel',en:'Custom',k:'Custom',c:'#cfd4dd'}};
+const HR_TURLER=['kaynak','vortex','core','sandik','kapi','ozel'];
+// Kaynak tier/enchant sınırları oyun verisinden (items.xml): Stone .3'e kadar, diğerleri .4; T4 altı enchant yok.
+const HR_KAYNAK={fiber:{tr:'Fiber',en:'Fiber',t:[2,8],e:4},hide:{tr:'Hide',en:'Hide',t:[1,8],e:4},ore:{tr:'Ore',en:'Ore',t:[2,8],e:4},wood:{tr:'Wood',en:'Wood',t:[1,8],e:4},stone:{tr:'Stone',en:'Stone',t:[1,8],e:3}};
+const HR_RENK={green:{tr:'Green',en:'Green',c:'#99ff00'},blue:{tr:'Blue',en:'Blue',c:'#1f8cf2'},purple:{tr:'Purple',en:'Purple',c:'#cc12c9'},gold:{tr:'Gold',en:'Gold',c:'#f2ba4f'}};
+const HR_BOYUT={small:{tr:'Small',en:'Small'},medium:{tr:'Medium',en:'Medium'},large:{tr:'Large',en:'Large'}};
+const HR_NADIR={standard:{tr:'Standard',en:'Standard',c:'#cfd4dd'},uncommon:{tr:'Uncommon',en:'Uncommon',c:'#5fd08a'},rare:{tr:'Rare',en:'Rare',c:'#4ea3ff'},legendary:{tr:'Legendary',en:'Legendary',c:'#f2c35a'}};
+const HR_KAPI={orange:{tr:'Turuncu (sarı bölge, ölümsüz)',en:'Orange (yellow zone, non-lethal)',c:'#f08a4b'},black:{tr:'Siyah (kırmızı/siyah, ölümcül)',en:'Black (red/black, lethal)',c:'#9aa3b2'}};
+const HR_ZT={Y:{tr:'Sarı',en:'Yellow',c:'#e5b93a'},R:{tr:'Kırmızı',en:'Red',c:'#e0524a'},B:{tr:'Siyah',en:'Black',c:'#596273'},S:{tr:'Mavi',en:'Blue',c:'#3d82e0'},C:{tr:'Şehir',en:'City',c:'#e9ebef'},K:{tr:'Caerleon',en:'Caerleon',c:'#e05ad1'},P:{tr:'Portal şehri',en:'Portal town',c:'#38c7d6'},H:{tr:'Rest',en:'Rest',c:'#7fd38f'}};
+const HR_BIYOM={SW:{tr:'Bataklık',en:'Swamp'},FR:{tr:'Orman',en:'Forest'},HL:{tr:'Yayla',en:'Highland'},MN:{tr:'Dağ',en:'Mountain'},ST:{tr:'Bozkır',en:'Steppe'}};
+const HR_DUR={upcoming:{tr:'Yaklaşıyor',en:'Upcoming',c:'#4ea3ff'},available:{tr:'Açık',en:'Available',c:'#5fd08a'},unknown:{tr:'Bilinmiyor',en:'Unknown',c:'#9aa3b2'},completed:{tr:'Tamamlandı',en:'Completed',c:'#b47cff'},expired:{tr:'Süresi doldu',en:'Expired',c:'#7f8796'},removed:{tr:'Kaldırıldı',en:'Removed',c:'#e0524a'}};
+const HR_Z=(()=>{const z=HR_MAP.z.map(([id,ad,t,tr,b,x,y],i)=>({i,id,ad,t,tr,b,x,y,n:[]}));HR_MAP.e.forEach(([a,b])=>{z[a].n.push(b);z[b].n.push(a)});
+ const xs=z.map(o=>o.x),ys=z.map(o=>o.y);return{z,byId:Object.fromEntries(z.map(o=>[o.id,o])),bx:[Math.min(...xs)-14,Math.min(...ys)-14,Math.max(...xs)-Math.min(...xs)+28,Math.max(...ys)-Math.min(...ys)+28]}})();
+let HR={v:'harita',d:null,g:null,f:'all',sr:'yakin',q:'',sec:null,odak:null,panel:true,ilk:false,kat:{bag:true,ad:true,hedef:true,yer:true},vb:null,form:null,yuk:0,ofs:0,son:0,hq:'',htur:'',hdur:'',hsr:'yeni',sig:''};
+try{const k=JSON.parse(localStorage.getItem('kervan_harita')||'{}');if(k.ilk)HR.ilk=true;if(k.panel===false)HR.panel=false;if(k.kat)Object.assign(HR.kat,k.kat)}catch(e){}
+function hrKayit(){try{localStorage.setItem('kervan_harita',JSON.stringify({ilk:HR.ilk,panel:HR.panel,kat:HR.kat}))}catch(e){}}
+const hrSimdi=()=>Date.now()+HR.ofs;
+function hrIk(t,s){s=s||18;const c=(HR_TUR[t]||HR_TUR.ozel).c;const p={
+ kaynak:'<path d="M3 17 9.5 5 13 11l2-3 4 9z" fill="none" stroke="C" stroke-width="1.8" stroke-linejoin="round"/>',
+ vortex:'<circle cx="11" cy="11" r="7.5" fill="none" stroke="C" stroke-width="1.6"/><path d="M11 6.5a4.5 4.5 0 1 1-4.3 3.2M11 9a2 2 0 1 1-1.9 1.4" fill="none" stroke="C" stroke-width="1.6" stroke-linecap="round"/>',
+ core:'<path d="M11 2.5 17 11l-6 8.5L5 11z" fill="C" fill-opacity=".25" stroke="C" stroke-width="1.6" stroke-linejoin="round"/><path d="M11 6v10" stroke="C" stroke-width="1.2"/>',
+ sandik:'<rect x="3.5" y="7" width="15" height="10" rx="1.5" fill="none" stroke="C" stroke-width="1.6"/><path d="M3.5 10.5h15M9.5 10.5v2.5h3v-2.5M5 7l1.2-2.5h9.6L17 7" fill="none" stroke="C" stroke-width="1.4" stroke-linejoin="round"/>',
+ kapi:'<path d="M5 19V9.5a6 6 0 0 1 12 0V19" fill="none" stroke="C" stroke-width="1.7"/><path d="M8 19v-8.5a3 3 0 0 1 6 0V19" fill="C" fill-opacity=".28" stroke="C" stroke-width="1.2"/><path d="M3 19h16" stroke="C" stroke-width="1.6" stroke-linecap="round"/>',
+ ozel:'<path d="M11 19.5s6-5.6 6-10a6 6 0 0 0-12 0c0 4.4 6 10 6 10z" fill="none" stroke="C" stroke-width="1.7"/><circle cx="11" cy="9.5" r="2.2" fill="C"/>'}[t]||'';
+ return`<svg class="hr-ik" width="${s}" height="${s}" viewBox="0 0 22 22" aria-hidden="true">${p.replace(/C/g,c)}</svg>`}
+function hrTurAd(t){const x=HR_TUR[t]||HR_TUR.ozel;return hr2(x.tr,x.en)}
+function hrAd(h){const x=(o,k)=>o&&o[k]?hr2(o[k].tr,o[k].en):'';
+ if(h.tur==='kaynak')return`T${h.tier}${h.ench?'.'+h.ench:''} ${x(HR_KAYNAK,h.alt)}`;
+ if(h.tur==='vortex'||h.tur==='core')return`${x(HR_RENK,h.renk)} ${hrTurAd(h.tur)}`;
+ if(h.tur==='sandik')return`${x(HR_BOYUT,h.boyut)} ${x(HR_NADIR,h.nadir)} ${hrTurAd('sandik')}`;
+ if(h.tur==='kapi')return`${x(HR_BOYUT,h.boyut)} ${hrTurAd('kapi')}`;
+ return h.ad||hrTurAd('ozel')}
+function hrDurum(h,now){if(h.durum==='tamam')return'completed';if(h.durum==='kaldirildi')return'removed';if(h.zaman==null)return'unknown';if(now<h.zaman)return'upcoming';if(now<h.zaman+(h.pencere||30)*60000)return'available';return'expired'}
+function hrSure(ms){const s=Math.max(0,Math.round(ms/1000)),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),sn=s%60;
+ if(d)return`${d}${hr2('g','d')} ${h}${hr2('s','h')}`;return`${h}:${String(m).padStart(2,'0')}:${String(sn).padStart(2,'0')}`}
+function hrUtc(ms,tarih){if(ms==null)return'—';const d=new Date(ms),p=n=>String(n).padStart(2,'0');const s=`${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`;
+ return tarih?`${p(d.getUTCDate())}.${p(d.getUTCMonth()+1)} ${s} UTC`:s+' UTC'}
+function hrSayac(h,now){const d=hrDurum(h,now);if(d==='upcoming')return hrSure(h.zaman-now);if(d==='available')return hr2('kalan ','left ')+hrSure(h.zaman+(h.pencere||30)*60000-now);return''}
+function hrDurChip(d){const x=HR_DUR[d];return`<span class="hr-dur hr-d-${d}" ${d==='available'?`title="${esc(hr2('Bildirilen zaman geldi. Oyunda doğrulanmadı.','Reported time reached. Not verified in game.'))}"`:''}>${hr2(x.tr,x.en)}</span>`}
+async function hrYukle(gecmis){try{const d=await icGet({hedef:gecmis?'gecmis':'liste'});if(!d||d.ok===false){HR.err=icMsg(d);return}HR.err=null;HR.ofs=(d.simdi||Date.now())-Date.now();if(gecmis)HR.g=d;else{HR.d=d;HR.son=Date.now()}}catch(e){HR.err=hr2('Guild sunucusuna ulaşılamadı.','Could not reach the guild server.')}}
+async function hrPost(b){let r;try{r=await icPost(b)}catch(e){r={ok:false}}if(!r||r.ok===false){toast(icMsg(r));return null}if(r.liste){HR.ofs=(r.simdi||Date.now())-Date.now();if(b.gecmis){HR.g=r;HR.son=0}else{HR.d=r;HR.g=null;HR.son=Date.now()}}return r}
+function hrFiltre(l,now){const f=HR.f,q=HR.q.trim().toLowerCase(),ben=HR.d&&HR.d.ben;
+ return l.filter(h=>{const d=hrDurum(h,now);if(['completed','removed','expired'].includes(d))return false;
+  if(HR_TURLER.includes(f)&&h.tur!==f)return false;if(f==='simdi'&&d!=='available')return false;
+  const lim={'1s':3600e3,'6s':6*3600e3,'24s':864e5}[f];if(lim&&!(d==='available'||(d==='upcoming'&&h.zaman-now<=lim)))return false;
+  if(f==='benim'&&h.olusturan!==ben)return false;
+  if(q&&!(h.zone_ad.toLowerCase().includes(q)||hrAd(h).toLowerCase().includes(q)||String(h.aciklama||'').toLowerCase().includes(q)))return false;return true})}
+function hrSirala(l,now){const s=HR.sr,r={available:0,upcoming:1,unknown:2};
+ return l.slice().sort((a,b)=>s==='yeni'?b.olusturma-a.olusturma:s==='onay'?(b.son_onay||0)-(a.son_onay||0):s==='zone'?a.zone_ad.localeCompare(b.zone_ad):s==='tur'?HR_TURLER.indexOf(a.tur)-HR_TURLER.indexOf(b.tur)||(a.zaman||9e15)-(b.zaman||9e15)
+  :(r[hrDurum(a,now)]-r[hrDurum(b,now)])||(a.zaman||9e15)-(b.zaman||9e15))}
+// ---------- harita SVG
+const HR_BC={SW:'#2f5a45',FR:'#2f6a38',HL:'#5f7436',MN:'#6c7684',ST:'#8a7040'};
+function hrZoneHtml(){const Z=HR_Z.z;let e='',n='',l='',t='';
+ HR_MAP.e.forEach(([a,b])=>{const A=Z[a],B=Z[b];e+=`<line x1="${A.x}" y1="${A.y}" x2="${B.x}" y2="${B.y}"/>`});
+ Z.forEach(z=>{const c=HR_ZT[z.t]||HR_ZT.B,city='CKPH'.includes(z.t);
+  t+=`<circle cx="${z.x}" cy="${z.y}" r="15" fill="${HR_BC[z.b]||'#3a4656'}"/>`;
+  n+=`<circle class="hr-zn${city?' hr-city':''}" data-zid="${z.id}" cx="${z.x}" cy="${z.y}" fill="${c.c}"><title>${esc(z.ad)}</title></circle>`;
+  l+=`<text class="hr-lb${city?' hr-lbc':''}" data-zl="${z.id}" x="${z.x}" y="${z.y}" data-notr>${esc(z.ad)}</text>`});
+ return{e,n,l,t}}
+let HR_SVG=null;
+function hrSvg(id,mini){HR_SVG=HR_SVG||hrZoneHtml();const vb=HR_Z.bx.join(' ');
+ return`<svg id="${id}" class="hr-svg${mini?' hr-mini':''}" viewBox="${vb}" preserveAspectRatio="xMidYMid meet" ${mini?'':'tabindex="0" aria-label="'+esc(hr2('Albion dünya haritası','Albion world map'))+'"'}>
+  <defs><filter id="hrBlur${mini?'m':''}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter></defs><g class="hr-terr" filter="url(#hrBlur${mini?'m':''})">${HR_SVG.t}</g><g class="hr-edges">${HR_SVG.e}</g><g class="hr-nodes">${HR_SVG.n}</g>${mini?'':`<g class="hr-labels">${HR_SVG.l}</g>`}<g class="hr-sel"></g><g class="hr-mk"></g></svg>`}
+function hrMarkers(svg,list,now,mini){const g=svg.querySelector('.hr-mk');if(!g)return;const by={};list.forEach(h=>{(by[h.zone]=by[h.zone]||[]).push(h)});let s='';
+ for(const [zid,hs] of Object.entries(by)){const z=HR_Z.byId[zid];if(!z)continue;const r={available:0,upcoming:1,unknown:2};hs.sort((a,b)=>(r[hrDurum(a,now)]-r[hrDurum(b,now)])||(a.zaman||9e15)-(b.zaman||9e15));const h=hs[0],d=hrDurum(h,now);
+  s+=mini?`<circle class="hr-mm" cx="${z.x}" cy="${z.y}" r="5" fill="${HR_TUR[h.tur].c}"/>`
+   :`<g class="hr-m hr-m-${d}${HR.odak&&hs.some(x=>x.id===HR.odak)?' on':''}" data-mz="${zid}" data-x="${z.x}" data-y="${z.y}"><rect x="-4" y="-38" width="${hs.length>1?118:100}" height="26" rx="6"/>${hrIk(h.tur,16).replace('<svg','<svg x="2" y="-33"')}
+   <text x="22" y="-20" data-hrt="${h.id}">${d==='available'?esc(hr2('Açık','Available')):d==='unknown'?'?':esc(hrSayac(h,now))}</text>${hs.length>1?`<text class="hr-mn" x="96" y="-20">+${hs.length-1}</text>`:''}<path d="M6 -12 L0 -4 L-1 -12z"/></g>`}
+ g.innerHTML=s;if(!mini){svg.querySelectorAll('.hr-lb.hr-lbh').forEach(x=>x.classList.remove('hr-lbh'));Object.keys(by).forEach(z=>svg.querySelector(`[data-zl="${z}"]`)?.classList.add('hr-lbh'));hrOlcek(svg)}}
+function hrLegacy(){const B=BL&&BL.bolge&&BL.bolge.liste||[];const by={};B.forEach(b=>{const z=HR_Z.z.find(z=>z.ad.toLowerCase()===String(b.zone||'').trim().toLowerCase());if(z)(by[z.id]=by[z.id]||[]).push(b)});return by}
+function hrOlcek(svg){if(!svg)return;const vb=svg.viewBox.baseVal,w=svg.clientWidth||800,h=svg.clientHeight||500,u=Math.max(vb.width/w,vb.height/h);svg.style.setProperty('--u',u);
+ const k=HR_Z.bx[2]/vb.width;svg.classList.toggle('hr-z2',k>=3.4);svg.classList.toggle('hr-z3',k>=6);
+ svg.querySelectorAll('.hr-m,.hr-yer,.hr-selz').forEach(m=>m.setAttribute('transform',`translate(${m.dataset.x} ${m.dataset.y}) scale(${u})`))}
+function hrBoy(){const a=document.querySelector('#hrBody .hr-alan');if(!a)return;if(innerWidth<=1100){a.style.height='';return}const t=a.getBoundingClientRect().top+scrollY;a.style.height=Math.max(460,innerHeight-t-14)+'px'}
+function hrVb(svg,v){if(!svg)return;v=v||HR.vb;if(!v)return;svg.setAttribute('viewBox',v.join(' '));HR.vb=v;hrOlcek(svg)}
+function hrZoom(svg,f,cx,cy){const v=(HR.vb||HR_Z.bx).slice(),b=HR_Z.bx;let nw=Math.min(b[2]*1.2,Math.max(b[2]/14,v[2]*f));const s=nw/v[2];
+ if(cx==null){cx=v[0]+v[2]/2;cy=v[1]+v[3]/2}hrVb(svg,[cx-(cx-v[0])*s,cy-(cy-v[1])*s,v[2]*s,v[3]*s])}
+function hrOdakla(zid,k){const z=HR_Z.byId[zid],svg=$('#hrSvg');if(!z||!svg)return;const b=HR_Z.bx,w=b[2]/(k||5),hh=b[3]/(k||5);hrVb(svg,[z.x-w/2,z.y-hh/2,w,hh])}
+function hrSecCiz(svg){const g=svg&&svg.querySelector('.hr-sel');if(!g)return;const z=HR.sec&&HR_Z.byId[HR.sec];
+ svg.querySelectorAll('.hr-zn.on,.hr-lb.on').forEach(x=>x.classList.remove('on'));svg.querySelectorAll('.hr-zn.nb').forEach(x=>x.classList.remove('nb'));
+ if(!z){g.innerHTML='';return}svg.querySelector(`[data-zid="${z.id}"]`)?.classList.add('on');svg.querySelector(`[data-zl="${z.id}"]`)?.classList.add('on');
+ z.n.forEach(i=>svg.querySelector(`[data-zid="${HR_Z.z[i].id}"]`)?.classList.add('nb'));
+ g.innerHTML=z.n.map(i=>{const o=HR_Z.z[i];return`<line x1="${z.x}" y1="${z.y}" x2="${o.x}" y2="${o.y}"/>`}).join('')+`<g class="hr-selz" data-x="${z.x}" data-y="${z.y}"><circle r="11"/></g>`}
+function hrBagla(svg){if(!svg||svg.__hr)return;svg.__hr=1;let dr=null;
+ svg.addEventListener('pointerdown',e=>{if(e.button!==0)return;dr={x:e.clientX,y:e.clientY,v:(HR.vb||HR_Z.bx).slice(),m:false,id:e.pointerId}});
+ svg.addEventListener('pointermove',e=>{if(!dr)return;const dx=e.clientX-dr.x,dy=e.clientY-dr.y;if(!dr.m&&Math.hypot(dx,dy)<4)return;if(!dr.m){dr.m=true;try{svg.setPointerCapture(dr.id)}catch(_){}}svg.classList.add('hr-surukle');
+  const u=parseFloat(svg.style.getPropertyValue('--u'))||1;hrVb(svg,[dr.v[0]-dx*u,dr.v[1]-dy*u,dr.v[2],dr.v[3]])});
+ const bit=e=>{if(!dr)return;const m=dr.m;dr=null;svg.classList.remove('hr-surukle');if(m)return;
+  const t=e.target.closest&&e.target.closest('[data-zid],[data-zl],[data-mz]');if(t){const id=t.dataset.zid||t.dataset.zl||t.dataset.mz;hrSec(id,!!t.dataset.mz)}};
+ svg.addEventListener('pointerup',bit);svg.addEventListener('pointercancel',()=>{dr=null;svg.classList.remove('hr-surukle')});
+ svg.addEventListener('wheel',e=>{e.preventDefault();const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());hrZoom(svg,e.deltaY>0?1.2:1/1.2,q.x,q.y)},{passive:false});
+ svg.addEventListener('keydown',e=>{const v=(HR.vb||HR_Z.bx).slice(),s=v[2]*.1;const m={ArrowLeft:[-s,0],ArrowRight:[s,0],ArrowUp:[0,-s],ArrowDown:[0,s]}[e.key];
+  if(m){e.preventDefault();hrVb(svg,[v[0]+m[0],v[1]+m[1],v[2],v[3]])}else if(e.key==='+'||e.key==='='){hrZoom(svg,1/1.3)}else if(e.key==='-'){hrZoom(svg,1.3)}})}
+function hrSec(zid,odak){HR.sec=zid;if(odak){const h=(HR.d&&HR.d.liste||[]).find(x=>x.zone===zid);HR.odak=h?h.id:null}renderHarita()}
+// ---------- kartlar
+function hrKart(h,now,genis){const d=hrDurum(h,now),ac=HR.odak===h.id,yon=HR.d&&HR.d.yonetici;
+ return`<div class="hr-kart${ac?' ac':''}" data-hrk="${h.id}" style="--tc:${HR_TUR[h.tur].c}">
+ <div class="hr-kb">${hrIk(h.tur,28)}<div class="hr-kt"><b data-notr>${esc(hrAd(h))}</b><span class="m" data-notr>${esc(h.zone_ad)}${h.konum_not?' · '+esc(h.konum_not):''}</span></div>
+  <div class="hr-ksag"><span class="hr-say" data-hrt="${h.id}">${d==='unknown'?'—':esc(hrSayac(h,now))}</span>${hrDurChip(d)}</div></div>
+ <div class="hr-kmeta m"><span title="UTC">🕒 ${hrUtc(h.zaman,true)}</span><span>👤 <b data-notr>${esc(h.olusturan)}</b></span><span title="${esc(hr2('Onaylar','Confirmations'))}">✔ ${h.onay_n}</span>${h.rapor_n?`<span class="hr-rap" title="${esc(hr2('Yok diye bildiren','Reported unavailable'))}">⚠ ${h.rapor_n}</span>`:''}</div>
+ ${ac||genis?`<div class="hr-kdet">${h.aciklama?`<p data-notr>${esc(h.aciklama)}</p>`:''}
+  <div class="hr-kinfo m"><span>${hr2('Ekleyen','Reporter')}: <b data-notr>${esc(h.olusturan)}</b></span><span>${hr2('Oluşturma','Created')}: ${hrUtc(h.olusturma,true)}</span><span>${hr2('Son güncelleme','Last updated')}: ${hrUtc(h.guncelleme||h.olusturma,true)}${h.guncelleyen&&h.guncelleyen!==h.olusturan?` (<span data-notr>${esc(h.guncelleyen)}</span>)`:''}</span>
+   <span>${hr2('Onaylayanlar','Confirmed by')} (${h.onay_n}): <b data-notr>${h.onaylar.map(o=>esc(o.ad)).join(', ')||'—'}</b></span><span>${hr2('Son onay','Last confirmation')}: ${h.son_onay?hrUtc(h.son_onay,true):'—'}</span></div>
+  <div class="hr-kbtn">${h.olusturan!==HR.d.ben?`<button class="b${h.onayladim?' on':''}" data-hr="onay" data-id="${h.id}" ${h.onayladim?'disabled':''}>✔ ${h.onayladim?hr2('Onayladın','Confirmed'):hr2('Onayla','Confirm')}</button>
+   <button class="b${h.raporlarim?' on':''}" data-hr="rapor" data-id="${h.id}" data-g="${h.raporlarim?1:0}">⚠ ${h.raporlarim?hr2('Bildirimi geri al','Undo report'):hr2('Yok diye bildir','Report Unavailable')}</button>`:''}
+   ${h.duzenler?`<button class="b" data-hr="duz" data-id="${h.id}">✏️ ${hr2('Düzenle','Edit')}</button>`:''}
+   ${h.kapatir?`<button class="b" data-hr="tamam" data-id="${h.id}">✅ ${hr2('Tamamlandı','Completed')}</button><button class="b icno" data-hr="kaldir" data-id="${h.id}">🗑 ${hr2('Kaldır','Remove')}</button>`:''}
+   ${yon?`<button class="b" data-hr="kopya" data-id="${h.id}">⧉ ${hr2('Kopya','Duplicate')}</button>`:''}
+   <button class="b icpri" data-hr="icerik" data-id="${h.id}">📋 ${hr2('Content oluştur','Create Content')}</button></div></div>`:''}</div>`}
+function hrFiltreBar(){const ch=(k,l,ik)=>`<button class="hr-ch${HR.f===k?' on':''}" data-hr="f" data-v="${k}">${ik||''}<span>${l}</span></button>`;
+ return`<div class="hr-fbar">${ch('all',hr2('Tümü','All'))}${HR_TURLER.map(t=>ch(t,HR_TUR[t].k==='Custom'?hr2('Özel','Custom'):HR_TUR[t].k,hrIk(t,16))).join('')}<span class="hr-ay"></span>
+  ${ch('simdi',hr2('Şimdi açık','Available Now'),'🟢')}${ch('1s',hr2('1 sa','Next 1h'))}${ch('6s',hr2('6 sa','Next 6h'))}${ch('24s',hr2('24 sa','Next 24h'))}${ch('benim',hr2('Benimkiler','My Objectives'),'👤')}</div>`}
+function hrPanel(list,now){const sel=HR.sec&&HR_Z.byId[HR.sec];
+ return`<aside class="hr-panel${HR.panel?'':' kapali'}"><div class="hr-ph"><b>${hr2('Hedefler','Objectives')}</b><span class="hr-n">${list.length}</span>
+  <select class="b hr-sr" data-hrs="sr" aria-label="${esc(hr2('Sırala','Sort'))}">${[['yakin',hr2('En yakın','Soonest')],['yeni',hr2('En yeni','Newest')],['onay',hr2('Son onay','Last confirmed')],['zone',hr2('Bölge adı','Zone name')],['tur',hr2('Tür','Type')]].map(([k,l])=>`<option value="${k}" ${HR.sr===k?'selected':''}>${l}</option>`).join('')}</select>
+  <button class="b hr-pt" data-hr="panel" title="${esc(hr2('Paneli daralt/aç','Collapse/expand panel'))}">${HR.panel?'⟩':'⟨'}</button></div>
+  ${HR.panel?`${sel?hrBolgeKart(sel,now):''}<div class="hr-liste">${list.map(h=>hrKart(h,now)).join('')||`<div class="hr-bos">${hrIk('ozel',30)}<p class="m">${hr2('Bu filtrede hedef yok.','No objectives for this filter.')}</p><button class="b icpri" data-hr="ekle">＋ ${hr2('Hedef ekle','Add Objective')}</button></div>`}</div>`:''}</aside>`}
+function hrBolgeKart(z,now){const zt=HR_ZT[z.t]||HR_ZT.B,hs=(HR.d.liste||[]).filter(h=>h.zone===z.id&&!['completed','removed','expired'].includes(hrDurum(h,now))),yer=hrLegacy()[z.id]||[];
+ return`<div class="hr-zkart"><div class="hr-zh"><span class="hr-zdot" style="background:${zt.c}"></span><div><b data-notr>${esc(z.ad)}</b><div class="m">${hr2(zt.tr,zt.en)}${z.tr?' · T'+z.tr:''}${HR_BIYOM[z.b]?' · '+hr2(HR_BIYOM[z.b].tr,HR_BIYOM[z.b].en):''} · ${hs.length} ${hr2('hedef','objectives')}</div></div><button class="b" data-hr="secx" aria-label="${esc(hr2('Kapat','Close'))}">✕</button></div>
+  <div class="hr-zn2">${z.n.map(i=>`<button class="hr-zb" data-hr="sec" data-z="${HR_Z.z[i].id}"><i style="background:${(HR_ZT[HR_Z.z[i].t]||HR_ZT.B).c}"></i><span data-notr>${esc(HR_Z.z[i].ad)}</span></button>`).join('')}</div>
+  ${yer.length?`<div class="hr-yerl m">📍 ${yer.map(b=>`<b data-notr>${esc(b.ad)}</b>`).join(', ')}</div>`:''}
+  <div class="hr-kbtn"><button class="b icpri" data-hr="ekle" data-z="${z.id}">＋ ${hr2('Buraya hedef ekle','Add objective here')}</button><button class="b" data-hr="odak" data-z="${z.id}">◎ ${hr2('Ortala','Center')}</button></div></div>`}
+function hrUst(){const yon=HR.d&&HR.d.yonetici;const vs=[['harita','🗺️',hr2('Harita','Map')],['pano','🕒',hr2('Operasyon panosu','Operations Board')],['gecmis','📜',hr2('Geçmiş','History')],['yerler','📍',hr2('Yerler & savaşlar','Places & battles')]];
+ return`<div class="hr-ust"><div class="hr-bas"><h1>${hr2('Guild Haritası','Guild Map')}</h1><span class="hr-rozet" title="${esc(hr2('Yalnızca guild\'inin doğrulanmış üyeleri görür','Only verified members of your guild can see this'))}">🔒 ${hr2('Sadece guild','Guild only')}</span><span class="hr-saat m" data-hrclock>${hrUtc(hrSimdi())}</span></div>
+ <div class="hr-sek">${vs.map(([k,ik,l])=>`<button class="${HR.v===k?'on':''}" data-hr="v" data-v="${k}"><span>${ik}</span>${l}</button>`).join('')}</div>
+ <div class="hr-ara"><input class="b" id="hrAra" list="hrZl" placeholder="${esc(hr2('Bölge ya da hedef ara…','Search zone or objective…'))}" value="${esc(HR.q)}" autocomplete="off"><datalist id="hrZl">${HR_Z.z.map(z=>`<option value="${esc(z.ad)}">`).join('')}</datalist></div>
+ <button class="b icpri hr-ekle" data-hr="ekle">＋ ${hr2('Hedef ekle','Add Objective')}</button></div>`}
+function renderHarita(){const body=$('#hrBody');if(!body)return;hrBindBody(body);
+ if(!HR.d){body.innerHTML=hrUstIsk()+(HR.err?`<div class="card"><p>${esc(HR.err)}</p><button class="b" data-hr="yenile">↻</button></div>`:iskelet(4));if(!HR.yuk&&!HR.err){HR.yuk=1;hrYukle().then(()=>{HR.yuk=0;if(TAB==='harita')renderHarita()})}return}
+ if(typeof BL!=='undefined'&&!BL.bolge&&!BL.hrY){BL.hrY=1;orgGet('bolge').then(r=>{if(r&&r.ok!==false){BL.bolge=r;if(TAB==='harita')renderHarita()}}).catch(()=>{})}
+ const now=hrSimdi();let h=hrUst();
+ if(HR.v==='harita')h+=hrHaritaGor(now);else if(HR.v==='pano')h+=hrPano(now);else if(HR.v==='gecmis')h+=hrGecmis(now);else h+=`<div id="blBody"></div>`;
+ if(HR.form)h+=hrFormHtml(now);
+ const sc=body.querySelector('.hr-liste')?.scrollTop||0;body.innerHTML=h;
+ if(HR.v==='harita'){hrBoy();const svg=$('#hrSvg');hrBagla(svg);hrVb(svg,HR.vb||HR_Z.bx);hrSecCiz(svg);const list=hrFiltre(HR.d.liste,now);if(HR.kat.hedef)hrMarkers(svg,list,now);hrYerCiz(svg);svg.classList.toggle('hr-nobag',!HR.kat.bag);svg.classList.toggle('hr-noad',!HR.kat.ad);const l=body.querySelector('.hr-liste');if(l)l.scrollTop=sc}
+ if(HR.v==='pano'){const m=$('#hrMini');if(m)hrMarkers(m,hrFiltre(HR.d.liste,now),now,true)}
+ if(HR.form)hrFormMini();
+ if(HR.v==='yerler'){renderBolge()}
+ HR.sig=hrSig(now);i18Tree(body)}
+function hrUstIsk(){return`<div class="hr-ust"><div class="hr-bas"><h1>${hr2('Guild Haritası','Guild Map')}</h1></div></div>`}
+function hrYerCiz(svg){if(!HR.kat.yer)return;const g=svg.querySelector('.hr-mk'),by=hrLegacy();let s='';for(const [zid,bs] of Object.entries(by)){const z=HR_Z.byId[zid];s+=`<g class="hr-yer" data-mz="${zid}" data-x="${z.x}" data-y="${z.y}"><text x="-7" y="16">📍</text><title>${esc(bs.map(b=>b.ad).join(', '))}</title></g>`}g.insertAdjacentHTML('beforeend',s);hrOlcek(svg)}
+function hrHaritaGor(now){const list=hrSirala(hrFiltre(HR.d.liste,now),now);
+ const kat=[['hedef',hr2('Hedefler','Objectives')],['yer',hr2('Guild yerleri','Guild places')],['bag',hr2('Bağlantılar','Connections')],['ad',hr2('Bölge adları','Zone names')]];
+ return hrFiltreBar()+`<div class="hr-alan${HR.ilk?' ilk':''}${HR.panel?'':' pk'}"><div class="hr-map" id="hrMap">${hrSvg('hrSvg')}
+  <div class="hr-mtl"><span class="m">${hr2('Gerçek Albion dünya haritası · Europe · tüm saatler UTC','Real Albion world map · Europe · all times UTC')}</span></div>
+  <div class="hr-ctl"><button class="b" data-hr="zin" aria-label="zoom in">＋</button><button class="b" data-hr="zout" aria-label="zoom out">－</button><button class="b" data-hr="sifirla" title="${esc(hr2('Tümünü göster','Fit all'))}">◎</button><button class="b" data-hr="tam" title="${esc(hr2('Tam ekran','Fullscreen'))}">⛶</button></div>
+  <div class="hr-kat"><button class="b" data-hr="katac">☰ ${hr2('Katmanlar','Layers')}</button><div class="hr-katm${HR.katAc?' ac':''}">${kat.map(([k,l])=>`<label><input type="checkbox" data-hrkat="${k}" ${HR.kat[k]?'checked':''}> ${l}</label>`).join('')}
+   <div class="hr-leg">${Object.entries(HR_ZT).map(([k,z])=>`<span><i style="background:${z.c}"></i>${hr2(z.tr,z.en)}</span>`).join('')}</div>
+   <label><input type="checkbox" data-hr="ilk" ${HR.ilk?'checked':''}> ${hr2('Önce harita (tam genişlik)','Map first (full width)')}</label></div></div>
+ </div>${hrPanel(list,now)}</div>`}
+// ---------- operasyon panosu
+function hrPano(now){const list=hrSirala(hrFiltre(HR.d.liste,now),now),bas=now-3600e3,bit=now+24*3600e3,X=t=>((t-bas)/(bit-bas)*100).toFixed(2);
+ const saatler=[];for(let t=Math.ceil(bas/3600e3)*3600e3;t<=bit;t+=3*3600e3)saatler.push(t);
+ const sutun=[['available',hr2('Şimdi açık','Available now'),h=>hrDurum(h,now)==='available'],['1s',hr2('1 saat içinde','Within 1h'),h=>hrDurum(h,now)==='upcoming'&&h.zaman-now<=3600e3],
+  ['6s',hr2('6 saat içinde','Within 6h'),h=>hrDurum(h,now)==='upcoming'&&h.zaman-now>3600e3&&h.zaman-now<=6*3600e3],['sonra',hr2('Daha sonra','Later'),h=>hrDurum(h,now)==='upcoming'&&h.zaman-now>6*3600e3],['unknown',hr2('Zamanı bilinmiyor','Time unknown'),h=>hrDurum(h,now)==='unknown']];
+ return hrFiltreBar()+`<div class="hr-pano"><div class="card hr-tl"><div class="hr-tlh"><b>${hr2('Önümüzdeki 24 saat','Next 24 hours')}</b><span class="m">UTC</span></div>
+  <div class="hr-tlg">${saatler.map(t=>`<span style="left:${X(t)}%">${hrUtc(t).replace(' UTC','')}</span>`).join('')}</div>
+  ${HR_TURLER.map(t=>{const hs=list.filter(h=>h.tur===t&&h.zaman!=null&&h.zaman<=bit);return`<div class="hr-lane"><span class="hr-ln">${hrIk(t,16)}${HR_TUR[t].k==='Custom'?hr2('Özel','Custom'):HR_TUR[t].k}</span><div class="hr-lt">
+   ${hs.map(h=>`<button class="hr-tm hr-m-${hrDurum(h,now)}" style="left:${X(Math.max(bas,h.zaman))}%;width:max(8px,${((h.pencere||30)*60000/(bit-bas)*100).toFixed(2)}%);--tc:${HR_TUR[t].c}" data-hr="git" data-id="${h.id}" title="${esc(hrAd(h)+' · '+h.zone_ad+' · '+hrUtc(h.zaman))}"></button>`).join('')}</div></div>`}).join('')}
+  <div class="hr-simdi" style="left:calc(122px + (100% - 134px) * ${X(now)/100})"></div></div>
+  <div class="card hr-pmini"><b>${hr2('Mini harita','Mini map')}</b>${hrSvg('hrMini',true)}</div>
+  <div class="hr-sut">${sutun.map(([k,l,f])=>{const hs=list.filter(f);return`<div class="hr-col"><div class="hr-colh">${k==='available'||k==='unknown'?hrDurChip(k):''}<b>${l}</b><span class="hr-n">${hs.length}</span></div>${hs.map(h=>hrKart(h,now)).join('')||'<p class="m">—</p>'}</div>`}).join('')}</div></div>`}
+// ---------- geçmiş
+function hrGecmis(now){if(!HR.g){if(!HR.gy){HR.gy=1;hrYukle(true).then(()=>{HR.gy=0;if(TAB==='harita'&&HR.v==='gecmis')renderHarita()})}return iskelet(4)}
+ const all=HR.g.liste.map(h=>({...h,dk:hrDurum(h,now)})),q=HR.hq.trim().toLowerCase();
+ let l=all.filter(h=>(!HR.htur||h.tur===HR.htur)&&(!HR.hdur||h.dk===HR.hdur)&&(!q||h.zone_ad.toLowerCase().includes(q)||hrAd(h).toLowerCase().includes(q)||h.olusturan.toLowerCase().includes(q)));
+ const t=h=>h.kapanis||(h.zaman!=null?h.zaman+(h.pencere||30)*60000:h.guncelleme);
+ l.sort((a,b)=>HR.hsr==='eski'?t(a)-t(b):HR.hsr==='zone'?a.zone_ad.localeCompare(b.zone_ad):HR.hsr==='tur'?HR_TURLER.indexOf(a.tur)-HR_TURLER.indexOf(b.tur):t(b)-t(a));
+ const say=k=>all.filter(h=>h.dk===k).length,tur=HR_TURLER.map(x=>[x,all.filter(h=>h.tur===x).length]),mx=Math.max(1,...tur.map(x=>x[1]));
+ const kisi={};all.forEach(h=>kisi[h.olusturan]=(kisi[h.olusturan]||0)+1);const top=Object.entries(kisi).sort((a,b)=>b[1]-a[1]).slice(0,5);
+ const yon=HR.g.yonetici,ben=HR.g.ben;
+ return`<div class="hr-stat">${[['all',hr2('Toplam','Total'),all.length,'#d9b26a'],['completed',hr2(HR_DUR.completed.tr,'Completed'),say('completed'),HR_DUR.completed.c],['expired',hr2(HR_DUR.expired.tr,'Expired'),say('expired'),HR_DUR.expired.c],['removed',hr2(HR_DUR.removed.tr,'Removed'),say('removed'),HR_DUR.removed.c]].map(([k,l,n,c])=>`<button class="card hr-st${HR.hdur===(k==='all'?'':k)?' on':''}" data-hr="hdur" data-v="${k==='all'?'':k}" style="--tc:${c}"><b>${n}</b><span>${l}</span></button>`).join('')}
+  <div class="card hr-st2"><b>${hr2('Türe göre','By type')}</b>${tur.map(([x,n])=>`<div class="hr-bar"><span>${hrIk(x,14)}</span><i style="width:${n/mx*100}%;background:${HR_TUR[x].c}"></i><em>${n}</em></div>`).join('')}</div>
+  <div class="card hr-st2"><b>${hr2('En çok bildiren','Top reporters')}</b>${top.map(([a,n])=>`<div class="hr-bar"><span data-notr>${esc(a)}</span><em>${n}</em></div>`).join('')||'<p class="m">—</p>'}</div></div>
+ <div class="hr-fbar"><input class="b" id="hrHq" placeholder="${esc(hr2('Bölge, hedef ya da oyuncu ara…','Search zone, objective or player…'))}" value="${esc(HR.hq)}"><button class="hr-ch${!HR.htur?' on':''}" data-hr="htur" data-v="">${hr2('Tümü','All')}</button>${HR_TURLER.map(x=>`<button class="hr-ch${HR.htur===x?' on':''}" data-hr="htur" data-v="${x}">${hrIk(x,16)}</button>`).join('')}
+  <select class="b" data-hrs="hsr">${[['yeni',hr2('En yeni','Newest')],['eski',hr2('En eski','Oldest')],['zone',hr2('Bölge adı','Zone name')],['tur',hr2('Tür','Type')]].map(([k,v])=>`<option value="${k}" ${HR.hsr===k?'selected':''}>${v}</option>`).join('')}</select></div>
+ <div class="hr-gl">${l.map(h=>`<div class="hr-gr" style="--tc:${HR_TUR[h.tur].c}">${hrIk(h.tur,22)}<div class="hr-kt"><b data-notr>${esc(hrAd(h))}</b><span class="m" data-notr>${esc(h.zone_ad)}</span></div>${hrDurChip(h.dk)}
+  <span class="m">🕒 ${hrUtc(h.zaman,true)}</span><span class="m">👤 <span data-notr>${esc(h.olusturan)}</span></span><span class="m">✔ ${h.onay_n}</span>
+  <span class="m">${h.kapanis?`${h.dk==='removed'?'🗑':'✅'} <span data-notr>${esc(h.kapatan||'')}</span> · ${hrUtc(h.kapanis,true)}${h.kapanis_neden==='kopya'?' · '+hr2('kopya','duplicate'):h.kapanis_neden?' · <span data-notr>'+esc(h.kapanis_neden)+'</span>':''}`:''}</span>
+  ${(h.dk==='completed'||h.dk==='removed')&&(yon||h.kapatan===ben)?`<button class="b" data-hr="geri" data-id="${h.id}">↩ ${hr2('Geri al','Restore')}</button>`:'<span></span>'}</div>`).join('')||`<p class="m">${hr2('Geçmiş boş.','History is empty.')}</p>`}</div>`}
+// ---------- hedef ekle / düzenle
+function hrFormYeni(zid){const z=zid&&HR_Z.byId[zid];HR.form={mod:'yeni',tur:'',zone:z?z.id:'',zq:z?z.ad:'',alt:'',tier:'',ench:0,renk:'',boyut:'',nadir:'',baslik:'',aciklama:'',konum_not:'',zm:'utc',tarih:'',saat:'',ks:'',kd:'',err:''}}
+function hrFormDuz(h){const d=h.zaman!=null?new Date(h.zaman):null,p=n=>String(n).padStart(2,'0');
+ HR.form={mod:'duz',id:h.id,tur:h.tur,zone:h.zone,zq:h.zone_ad,alt:h.alt||'',tier:h.tier||'',ench:h.ench||0,renk:h.renk||'',boyut:h.boyut||'',nadir:h.nadir||'',baslik:h.ad||'',aciklama:h.aciklama||'',konum_not:h.konum_not||'',
+  zm:'koru',tarih:d?`${d.getUTCFullYear()}-${p(d.getUTCMonth()+1)}-${p(d.getUTCDate())}`:'',saat:d?`${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`:'',ks:'',kd:'',err:'',zaman:h.zaman}}
+function hrFormHtml(now){const f=HR.form,ch=(alan,v,l,c)=>`<button type="button" class="hr-ch${String(f[alan])===String(v)?' on':''}" data-hrf="${alan}" data-v="${esc(v)}"${c?` style="--cc:${c}"`:''}>${c?`<i style="background:${c}"></i>`:''}${l}</button>`;
+ const z=HR_Z.byId[f.zone],t=f.tur,K=HR_KAYNAK[f.alt];
+ let alan='';
+ if(t==='kaynak'){alan=`<div class="hr-fr"><label>${hr2('Kaynak','Resource')}</label><div>${Object.entries(HR_KAYNAK).map(([k,o])=>ch('alt',k,hr2(o.tr,o.en))).join('')}</div></div>
+  <div class="hr-fr"><label>Tier</label><div>${[1,2,3,4,5,6,7,8].filter(n=>!K||n>=K.t[0]).map(n=>ch('tier',n,'T'+n)).join('')}</div></div>
+  <div class="hr-fr"><label>Enchant</label><div>${[0,1,2,3,4].filter(n=>!K||n<=(+f.tier>=4?K.e:0)).map(n=>ch('ench',n,'.'+n,['#cfd4dd','#5fd08a','#4ea3ff','#b47cff','#f2c35a'][n])).join('')}</div></div>`}
+ else if(t==='vortex'||t==='core')alan=`<div class="hr-fr"><label>${hr2('Renk','Color')}</label><div>${Object.entries(HR_RENK).map(([k,o])=>ch('renk',k,hr2(o.tr,o.en),o.c)).join('')}</div></div>`;
+ else if(t==='sandik')alan=`<div class="hr-fr"><label>${hr2('Boyut','Size')}</label><div>${Object.entries(HR_BOYUT).map(([k,o])=>ch('boyut',k,hr2(o.tr,o.en))).join('')}</div></div>
+  <div class="hr-fr"><label>${hr2('Nadirlik','Rarity')}</label><div>${Object.entries(HR_NADIR).map(([k,o])=>ch('nadir',k,hr2(o.tr,o.en),o.c)).join('')}</div></div>`;
+ else if(t==='kapi')alan=`<div class="hr-fr"><label>${hr2('Boyut','Size')}</label><div>${Object.entries(HR_BOYUT).map(([k,o])=>ch('boyut',k,hr2(o.tr,o.en))).join('')}</div></div>
+  <div class="hr-fr"><label>${hr2('Varyant','Variant')}</label><div>${Object.entries(HR_KAPI).map(([k,o])=>ch('alt',k,hr2(o.tr,o.en),o.c)).join('')}</div></div>
+  <p class="m hr-not">${hr2('Large kapılar önceden duyurulur, Small kapılar az uyarıyla çıkabilir. Kapılar oyunda World Map\'te görünür.','Large gates are announced in advance; Small gates can appear with little warning. Gates are visible on the in-game World Map.')}</p>`;
+ else if(t==='ozel')alan=`<div class="hr-fr"><label>${hr2('Ad','Name')}</label><div><input class="b" data-hrfi="baslik" maxlength="60" value="${esc(f.baslik)}"></div></div>`;
+ const benz=f.zone?(HR.d.liste||[]).filter(h=>h.zone===f.zone&&h.id!==f.id&&!['completed','removed','expired'].includes(hrDurum(h,now))):[];
+ const zmB=(k,l)=>`<button type="button" class="hr-ch${f.zm===k?' on':''}" data-hrf="zm" data-v="${k}">${l}</button>`;
+ return`<div class="hr-modal" role="dialog" aria-modal="true" aria-label="${esc(hr2('Hedef ekle','Add Objective'))}"><div class="hr-mod card"><div class="hr-mh"><b>${f.mod==='yeni'?hr2('Hedef ekle','Add Objective'):hr2('Hedefi düzenle','Edit Objective')}</b><span class="m">${hr2('Guild\'deki herkes anında görür','Visible to your guild instantly')}</span><button class="b" data-hr="fkapat" aria-label="${esc(hr2('Kapat','Close'))}">✕</button></div>
+ <div class="hr-mg"><div class="hr-mf">
+  <div class="hr-tsec">${HR_TURLER.map(k=>`<button type="button" class="hr-tk${t===k?' on':''}" data-hrf="tur" data-v="${k}" style="--tc:${HR_TUR[k].c}" ${f.mod==='duz'&&t!==k?'':''}>${hrIk(k,30)}<span>${hrTurAd(k)}</span></button>`).join('')}</div>
+  ${t?`<div class="hr-fr"><label>${hr2('Bölge','Zone')}</label><div><input class="b" id="hrFz" list="hrZl2" value="${esc(f.zq)}" placeholder="${esc(hr2('Bölge adı yaz…','Type a zone name…'))}" autocomplete="off"><datalist id="hrZl2">${HR_Z.z.map(z=>`<option value="${esc(z.ad)}">`).join('')}</datalist>${z?`<span class="hr-zok">✔ <span data-notr>${esc(z.ad)}</span> · ${hr2((HR_ZT[z.t]||HR_ZT.B).tr,(HR_ZT[z.t]||HR_ZT.B).en)}${z.tr?' T'+z.tr:''}</span>`:''}</div></div>
+  ${alan}
+  <div class="hr-fr"><label>${hr2('Zaman','Time')}</label><div>${f.mod==='duz'?zmB('koru',hr2('Değiştirme','Keep')):''}${zmB('utc',hr2('UTC saati','UTC Time'))}${zmB('kalan',hr2('Kalan süre','Time Remaining'))}${zmB('simdi',hr2('Şimdi açık','Available Now'))}${zmB('bilinmiyor',hr2('Bilinmiyor','Unknown'))}</div></div>
+  ${f.zm==='utc'?`<div class="hr-fr"><label></label><div><input class="b" type="date" data-hrfi="tarih" value="${esc(f.tarih)}"><input class="b" type="time" data-hrfi="saat" value="${esc(f.saat)}"><span class="m">UTC</span></div></div>`:''}
+  ${f.zm==='kalan'?`<div class="hr-fr"><label></label><div><input class="b hr-kis" type="number" min="0" max="167" data-hrfi="ks" value="${esc(f.ks)}" placeholder="0"><span class="m">${hr2('sa','h')}</span><input class="b hr-kis" type="number" min="0" max="59" data-hrfi="kd" value="${esc(f.kd)}" placeholder="0"><span class="m">${hr2('dk','min')}</span><span class="m" id="hrKalanUtc"></span></div></div>`:''}
+  <div class="hr-fr"><label>${hr2('Konum notu','Location note')}</label><div><input class="b" data-hrfi="konum_not" maxlength="160" value="${esc(f.konum_not)}" placeholder="${esc(hr2('ör. kuzey çıkışı yanında','e.g. near the north exit'))}"></div></div>
+  <div class="hr-fr"><label>${hr2('Açıklama','Description')}</label><div><textarea class="b" data-hrfi="aciklama" maxlength="500" rows="2">${esc(f.aciklama)}</textarea></div></div>`:`<p class="m">${hr2('Önce türü seç.','Pick a type first.')}</p>`}
+  ${f.err?`<p class="hr-err">${esc(f.err)}</p>`:''}
+ </div><div class="hr-mside"><div class="hr-mprev">${hrSvg('hrFmini',true)}</div>
+  ${benz.length?`<div class="hr-benz"><b>⚠ ${hr2('Bu bölgede benzer hedefler','Similar objectives in this zone')}</b>${benz.map(h=>`<div class="hr-bz${h.tur===t?' ayni':''}">${hrIk(h.tur,16)}<span data-notr>${esc(hrAd(h))}</span><span class="m">${hrUtc(h.zaman)}</span></div>`).join('')}<p class="m">${hr2('Gerçekten farklıysa yine ekleyebilirsin; hiçbir kayıt otomatik silinmez.','If it is genuinely different you can still add it; nothing is deleted automatically.')}</p></div>`:''}
+ </div></div>
+ <div class="hr-mfoot"><button class="b" data-hr="fkapat">${hr2('Vazgeç','Cancel')}</button><button class="b icpri" data-hr="fkaydet" ${t?'':'disabled'}>${f.mod==='yeni'?hr2('Hedefi ekle','Add Objective'):hr2('Kaydet','Save')}</button></div></div></div>`}
+function hrFormMini(){const m=$('#hrFmini'),f=HR.form;if(!m||!f)return;const z=HR_Z.byId[f.zone];
+ if(z){const w=HR_Z.bx[2]/5,h=HR_Z.bx[3]/5;m.setAttribute('viewBox',[z.x-w/2,z.y-h/2,w,h].join(' '));m.querySelector('.hr-sel').innerHTML=`<circle cx="${z.x}" cy="${z.y}" r="9" class="hr-fpin"/>`+z.n.map(i=>{const o=HR_Z.z[i];return`<line x1="${z.x}" y1="${z.y}" x2="${o.x}" y2="${o.y}"/>`}).join('')}
+ hrMarkers(m,(HR.d.liste||[]).filter(h=>!['completed','removed','expired'].includes(hrDurum(h,hrSimdi()))),hrSimdi(),true);hrKalanGoster()}
+function hrKalanGoster(){const e=$('#hrKalanUtc'),f=HR.form;if(!e||!f)return;const dk=(+f.ks||0)*60+(+f.kd||0);e.textContent=dk>0?'→ '+hrUtc(hrSimdi()+dk*60000,true):''}
+function hrFormGovde(){const f=HR.form,b={tur:f.tur,zone:f.zone,zone_ad:(HR_Z.byId[f.zone]||{}).ad||'',aciklama:f.aciklama,konum_not:f.konum_not};
+ if(f.tur==='kaynak')Object.assign(b,{alt:f.alt,tier:+f.tier,ench:+f.ench});if(f.tur==='vortex'||f.tur==='core')b.renk=f.renk;if(f.tur==='sandik')Object.assign(b,{boyut:f.boyut,nadir:f.nadir});if(f.tur==='kapi')Object.assign(b,{boyut:f.boyut,alt:f.alt});if(f.tur==='ozel')b.baslik=f.baslik;
+ if(f.zm!=='koru'){b.zaman_mod=f.zm;if(f.zm==='utc'){const t=Date.parse(`${f.tarih}T${f.saat}:00Z`);b.zaman=t}if(f.zm==='kalan')b.kalan_dk=(+f.ks||0)*60+(+f.kd||0)}return b}
+function hrFormDenetle(){const f=HR.form;if(!f.tur)return hr2('Tür seç.','Pick a type.');if(!HR_Z.byId[f.zone])return hr2('Listeden geçerli bir bölge seç.','Pick a valid zone from the list.');
+ if(f.tur==='kaynak'){const K=HR_KAYNAK[f.alt];if(!K)return hr2('Kaynak tipini seç.','Pick the resource type.');if(!(+f.tier>=K.t[0]&&+f.tier<=K.t[1]))return hr2('Tier seç.','Pick the tier.');if(+f.ench>(+f.tier>=4?K.e:0))return hr2('Bu tier için enchant geçersiz.','Invalid enchant for this tier.')}
+ if((f.tur==='vortex'||f.tur==='core')&&!HR_RENK[f.renk])return hr2('Renk seç.','Pick a color.');if(f.tur==='sandik'&&(!HR_BOYUT[f.boyut]||!HR_NADIR[f.nadir]))return hr2('Boyut ve nadirlik seç.','Pick size and rarity.');
+ if(f.tur==='kapi'&&!HR_BOYUT[f.boyut])return hr2('Boyut seç.','Pick a size.');if(f.tur==='ozel'&&!f.baslik.trim())return hr2('Ad yaz.','Enter a name.');
+ if(f.zm==='utc'&&!(Date.parse(`${f.tarih}T${f.saat}:00Z`)>0))return hr2('UTC tarih ve saat gir.','Enter a UTC date and time.');if(f.zm==='kalan'&&!((+f.ks||0)*60+(+f.kd||0)>0))return hr2('Kalan süreyi gir.','Enter the time remaining.');return''}
+async function hrFormKaydet(){const f=HR.form,e=hrFormDenetle();if(e){f.err=e;return renderHarita()}const b=hrFormGovde();
+ const r=await hrPost(Object.assign({islem:f.mod==='yeni'?'hd_ekle':'hd_duzenle',hid:f.id},b));if(!r){return}
+ const id=f.mod==='yeni'?r.eklenen:f.id;HR.form=null;HR.sec=b.zone;HR.odak=id;HR.f='all';toast(f.mod==='yeni'?hr2('Hedef eklendi; guild\'in görüyor.','Objective added; your guild can see it.'):r.onay_sifirlandi?hr2('Kaydedildi. Önemli alan değiştiği için eski onaylar geçersiz oldu.','Saved. Key fields changed, so earlier confirmations no longer count.'):hr2('Kaydedildi.','Saved.'));
+ if(HR.v!=='harita')HR.v='harita';renderHarita();hrOdakla(b.zone,4)}
+function hrIcerikAc(h){goTab('icerik');if(TAB!=='icerik')return;icYeniForm();const z=icxUtcParca(h.zaman!=null?h.zaman:Date.now());
+ const ac=[h.aciklama,`${hrAd(h)} · ${h.zone_ad}${h.konum_not?' · '+h.konum_not:''}`,`${hr2('Haritadan','From map')}: ${h.olusturan}`].filter(Boolean).join('\n');
+ Object.assign(IC.form.f,{ad:(hrAd(h)+' – '+h.zone_ad).slice(0,80),aciklama:ac.slice(0,1500),konum:h.zone_ad,tarihUtc:z.t,saatUtc:z.s});IC.form.hedef=h.id;IC.view='form';IC.dirty=true;renderIcerik();
+ toast(hr2('Content taslağı hazır; Comp seçip kendin yayınla.','Content draft ready; pick a Comp and publish it yourself.'))}
+function hrSig(now){const l=(HR.d&&HR.d.liste)||[];return l.map(h=>h.id+':'+hrDurum(h,now)).join('|')}
+function hrBindBody(body){if(body.__hr)return;body.__hr=1;
+ body.addEventListener('click',async e=>{const fb=e.target.closest('[data-hrf]');if(fb&&HR.form){const a=fb.dataset.hrf,v=fb.dataset.v,f=HR.form;
+   if(a==='tur'&&f.tur!==v){Object.assign(f,{tur:v,alt:'',tier:'',ench:0,renk:'',boyut:'',nadir:''})}else f[a]=v;
+   if(a==='alt'&&f.tur==='kaynak'){const K=HR_KAYNAK[v];if(+f.tier&&(+f.tier<K.t[0]))f.tier='';if(+f.ench>(+f.tier>=4?K.e:0))f.ench=0}
+   if(a==='tier'&&+f.ench>(+v>=4?(HR_KAYNAK[f.alt]||{e:4}).e:0))f.ench=0;f.err='';return renderHarita()}
+  const k=e.target.closest('[data-hrk]');const t=e.target.closest('[data-hr]');
+  if(!t&&k){const h=HR.d.liste.find(x=>x.id===k.dataset.hrk);if(!h)return;HR.odak=HR.odak===h.id?null:h.id;HR.sec=h.zone;if(HR.v!=='harita'){HR.v='harita';renderHarita();return hrOdakla(h.zone,4)}renderHarita();if(HR.odak)hrOdakla(h.zone,Math.max(4,HR_Z.bx[2]/(HR.vb||HR_Z.bx)[2]));return}
+  if(!t)return;const a=t.dataset.hr,id=t.dataset.id,h=id&&((HR.d&&HR.d.liste)||[]).concat((HR.g&&HR.g.liste)||[]).find(x=>x.id===id);e.preventDefault();
+  if(a==='v'){HR.v=t.dataset.v;HR.form=null;return renderHarita()}
+  if(a==='f'){HR.f=HR.f===t.dataset.v&&t.dataset.v!=='all'?'all':t.dataset.v;return renderHarita()}
+  if(a==='yenile'){HR.err=null;HR.d=null;return renderHarita()}
+  if(a==='panel'){HR.panel=!HR.panel;hrKayit();return renderHarita()}
+  if(a==='ilk'){HR.ilk=!HR.ilk;hrKayit();return renderHarita()}
+  if(a==='katac'){HR.katAc=!HR.katAc;return $('.hr-katm')?.classList.toggle('ac',HR.katAc)}
+  if(a==='zin'||a==='zout')return hrZoom($('#hrSvg'),a==='zin'?1/1.4:1.4);
+  if(a==='sifirla'){HR.vb=null;return hrVb($('#hrSvg'),HR_Z.bx)}
+  if(a==='tam'){const m=$('#hrMap');if(document.fullscreenElement)document.exitFullscreen();else if(m.requestFullscreen)m.requestFullscreen().catch(()=>m.classList.toggle('hr-fs'));else m.classList.toggle('hr-fs');setTimeout(()=>hrOlcek($('#hrSvg')),250);return}
+  if(a==='sec'){HR.sec=t.dataset.z;renderHarita();return hrOdakla(t.dataset.z,Math.max(4,HR_Z.bx[2]/(HR.vb||HR_Z.bx)[2]))}
+  if(a==='secx'){HR.sec=null;HR.odak=null;return renderHarita()}
+  if(a==='odak')return hrOdakla(t.dataset.z,6);
+  if(a==='git'){HR.v='harita';HR.odak=id;HR.sec=h&&h.zone;renderHarita();return h&&hrOdakla(h.zone,5)}
+  if(a==='ekle'){hrFormYeni(t.dataset.z||HR.sec);return renderHarita()}
+  if(a==='fkapat'){HR.form=null;return renderHarita()}
+  if(a==='fkaydet')return hrFormKaydet();
+  if(a==='duz'&&h){hrFormDuz(h);return renderHarita()}
+  if(a==='onay'){if(await hrPost({islem:'hd_onayla',hid:id}))toast(hr2('Onaylandı.','Confirmed.'));return renderHarita()}
+  if(a==='rapor'){if(await hrPost({islem:'hd_rapor',hid:id,geri:t.dataset.g==='1'}))toast(t.dataset.g==='1'?hr2('Bildirim geri alındı.','Report withdrawn.'):hr2('Bildirildi. Kayıt silinmez; ekleyen ya da yönetici karar verir.','Reported. The entry is not deleted; the reporter or a manager decides.'));return renderHarita()}
+  if(a==='tamam'||a==='kaldir'){if(a==='kaldir'&&!confirm(hr2('Bu hedef geçmişe "kaldırıldı" olarak taşınsın mı? (Silinmez, geri alınabilir.)','Move this objective to history as removed? (Not deleted; can be restored.)')))return;
+   if(await hrPost({islem:'hd_durum',hid:id,durum:a==='tamam'?'tamam':'kaldirildi'})){HR.odak=null;toast(hr2('Geçmişe taşındı.','Moved to history.'))}return renderHarita()}
+  if(a==='geri'){if(await hrPost({islem:'hd_durum',hid:id,durum:'aktif',gecmis:true}))toast(hr2('Geri alındı.','Restored.'));return renderHarita()}
+  if(a==='kopya'&&h){const ad=(HR.d.liste||[]).filter(x=>x.id!==h.id&&x.zone===h.zone);if(!ad.length)return toast(hr2('Aynı bölgede birleştirilecek başka hedef yok.','No other objective in this zone to merge into.'));
+   const s=prompt(hr2('Bu kayıt hangisinin kopyası? Numarayı yaz:\n','Which entry is this a duplicate of? Type the number:\n')+ad.map((x,i)=>`${i+1}) ${hrAd(x)} · ${hrUtc(x.zaman)} · ${x.olusturan}`).join('\n'));const x=ad[(+s||0)-1];if(!x)return;
+   if(await hrPost({islem:'hd_kopya',hid:h.id,asil:x.id})){HR.odak=x.id;toast(hr2('Kopya asıl kayda bağlandı; geçmişte duruyor.','Duplicate linked to the original; kept in history.'))}return renderHarita()}
+  if(a==='icerik'&&h)return hrIcerikAc(h);
+  if(a==='htur'){HR.htur=t.dataset.v;return renderHarita()}
+  if(a==='hdur'){HR.hdur=HR.hdur===t.dataset.v?'':t.dataset.v;return renderHarita()}});
+ body.addEventListener('change',e=>{const t=e.target;if(t.dataset.hrs){HR[t.dataset.hrs]=t.value;return renderHarita()}if(t.dataset.hrkat){HR.kat[t.dataset.hrkat]=t.checked;hrKayit();return renderHarita()}
+  if(t.id==='hrAra'){const z=HR_Z.z.find(z=>z.ad.toLowerCase()===t.value.trim().toLowerCase());if(z){HR.q='';HR.sec=z.id;HR.v='harita';renderHarita();hrOdakla(z.id,5)}}
+  if(t.id==='hrFz'&&HR.form){const z=HR_Z.z.find(z=>z.ad.toLowerCase()===t.value.trim().toLowerCase());HR.form.zq=t.value;HR.form.zone=z?z.id:'';renderHarita();$('#hrFz')?.focus()}});
+ body.addEventListener('input',e=>{const t=e.target;if(t.dataset.hrfi&&HR.form){HR.form[t.dataset.hrfi]=t.value;if(t.dataset.hrfi==='ks'||t.dataset.hrfi==='kd')hrKalanGoster();return}
+  if(t.id==='hrAra'){HR.q=t.value;const z=HR_Z.z.find(z=>z.ad.toLowerCase()===t.value.trim().toLowerCase());if(z)return;clearTimeout(HR.qt);HR.qt=setTimeout(()=>{const p=t.selectionStart;renderHarita();const n=$('#hrAra');if(n){n.focus();try{n.setSelectionRange(p,p)}catch(_){}}},250)}
+  if(t.id==='hrHq'){HR.hq=t.value;clearTimeout(HR.qt);HR.qt=setTimeout(()=>{renderHarita();const n=$('#hrHq');if(n){n.focus();n.setSelectionRange(n.value.length,n.value.length)}},250)}});
+ body.addEventListener('keydown',e=>{if(e.key==='Escape'&&HR.form){HR.form=null;renderHarita()}if(e.key==='Enter'&&e.target.id==='hrAra'){const v=e.target.value.trim().toLowerCase(),z=HR_Z.z.find(z=>z.ad.toLowerCase().startsWith(v));if(z){HR.q='';HR.sec=z.id;HR.v='harita';renderHarita();hrOdakla(z.id,5)}}})}
+// her saniye: geri sayımlar + saat; durum değişince yeniden çiz; 20 sn'de bir guild verisini tazele (web ↔ masaüstü aynı sunucu)
+setInterval(()=>{if(TAB!=='harita'||!HR.d)return;const now=hrSimdi();document.querySelectorAll('[data-hrclock]').forEach(e=>e.textContent=hrUtc(now));
+ if(!HR.form&&hrSig(now)!==HR.sig&&!document.querySelector('#hrBody input:focus,#hrBody select:focus'))return renderHarita();
+ document.querySelectorAll('[data-hrt]').forEach(e=>{const h=HR.d.liste.find(x=>x.id===e.dataset.hrt);if(!h)return;const d=hrDurum(h,now);e.textContent=d==='unknown'?(e.closest('.hr-m')?'?':'—'):d==='available'&&e.closest('.hr-m')?hr2('Açık','Available'):hrSayac(h,now)});
+ if(!document.hidden&&!HR.form&&!HR.yuk&&Date.now()-HR.son>20000&&!document.querySelector('#hrBody input:focus,#hrBody select:focus')){HR.yuk=1;const eski=JSON.stringify(HR.d.liste);hrYukle().then(()=>{HR.yuk=0;if(TAB==='harita'&&HR.d&&JSON.stringify(HR.d.liste)!==eski){HR.g=null;renderHarita()}})}},1000);
+window.addEventListener('resize',()=>{if(TAB==='harita'){hrBoy();hrOlcek($('#hrSvg'))}});
+document.addEventListener('fullscreenchange',()=>setTimeout(()=>hrOlcek($('#hrSvg')),100));
+
 async function icListeYukle(){try{const d=await icGet({icerik:'liste',arsiv:'0'});if(d.ok)IC.list=d.liste;return d}catch(e){return{ok:false}}}
 const fmtS=n=>n==null||isNaN(n)?'—':Math.round(n).toLocaleString(LOC());
 const yuzde=x=>x==null?'N/A':(x*100).toLocaleString(LOC(),{maximumFractionDigits:1})+'%';
@@ -4177,7 +4579,7 @@ function fnBind(){const body=$('#fnBody');if(!body||body.__fn)return;body.__fn=1
 let BL={sekme:'bolge',bolge:null,savas:null,form:null,arsiv:false,acik:null};
 async function blYukle(){try{if(BL.sekme==='bolge')BL.bolge=await orgGet('bolge',{arsiv:BL.arsiv?'1':''});else{BL.savas=await orgGet('savas');if(!IC.list)await icListeYukle()}}catch(e){toast('Guild sunucusuna ulaşılamadı.')}}
 function renderBolge(){const body=$('#blBody');if(!body)return;blBind();
- if((BL.sekme==='bolge'&&!BL.bolge)||(BL.sekme==='savas'&&!BL.savas)){body.innerHTML=iskelet(4);if(!BL.yuk){BL.yuk=1;blYukle().then(()=>{BL.yuk=0;if(TAB==='bolgeler')renderBolge()})}return}
+ if((BL.sekme==='bolge'&&!BL.bolge)||(BL.sekme==='savas'&&!BL.savas)){body.innerHTML=iskelet(4);if(!BL.yuk){BL.yuk=1;blYukle().then(()=>{BL.yuk=0;if(TAB==='harita'&&HR.v==='yerler')renderBolge()})}return}
  const tab=`<div class="bar icbar"><span class="ictog">${[['bolge','📍 Bölgeler'],['savas','⚔ Savaş raporları']].map(([k,l])=>`<button class="${BL.sekme===k?'on':''}" data-bl="sekme" data-v="${k}">${l}</button>`).join('')}</span><button class="b" data-bl="yenile" style="margin-left:auto">↻</button></div>`;
  let h='';
  if(BL.sekme==='bolge'){const B=BL.bolge,f=BL.form,yon=B.yonetici;
@@ -5671,7 +6073,7 @@ document.addEventListener('change',e=>{const t=e.target;if(!IC.form)return;
  if(t.id==='icAtMod'){IC.form.atamaModu=t.value;IC.dirty=true}
  if(t.id==='icSab'&&t.value&&IC.form.comp){IC.form.comp=null;renderIcerik()}});
 
-function render(){try{syncDay()}catch(e){}if(TAB==='ozet'){if(IS_MINI)renderMini();return}try{const r=({fce:renderFce,hesap:renderHesap,elimdeki:renderElimdeki,savas:renderSavas,kadro:renderKadro,icerik:renderIcerik,build:renderBuild,comps:renderComps,disarray:renderDisarray,takvim:renderTakvim,panel:renderPanel,finans:renderFinans,bolgeler:renderBolge,basit:renderBasit,fiyat:renderFiyat,bugun:renderBugun,gunluk:renderGunluk,emir:renderEmir,sehir:renderSehir,takip:renderTakip,craft:renderCraft,ciftlik:renderCiftlik,stok:renderStok,zincir:renderZincir,focus:renderFocus,defter:renderDefter,refine:renderRefine,canta:renderCanta,yemek:renderYemek,bm:renderBM,tasima:renderTasima,firsat:renderFirsat,bak:renderBak,kayit:renderKayit,ayar:syncInputs})[TAB]();if(r&&r.then)r.then(()=>{sortable('#'+TAB);addCSV('#'+TAB);addCols('#'+TAB);markAdv();applyCols()});else{sortable('#'+TAB);addCSV('#'+TAB);addCols('#'+TAB);markAdv();applyCols()}sendWants()}catch(e){console.error(e)}}
+function render(){try{syncDay()}catch(e){}if(TAB==='ozet'){if(IS_MINI)renderMini();return}try{const r=({fce:renderFce,hesap:renderHesap,elimdeki:renderElimdeki,savas:renderSavas,kadro:renderKadro,icerik:renderIcerik,build:renderBuild,comps:renderComps,disarray:renderDisarray,takvim:renderTakvim,panel:renderPanel,finans:renderFinans,harita:renderHarita,basit:renderBasit,fiyat:renderFiyat,bugun:renderBugun,gunluk:renderGunluk,emir:renderEmir,sehir:renderSehir,takip:renderTakip,craft:renderCraft,ciftlik:renderCiftlik,stok:renderStok,zincir:renderZincir,focus:renderFocus,defter:renderDefter,refine:renderRefine,canta:renderCanta,yemek:renderYemek,bm:renderBM,tasima:renderTasima,firsat:renderFirsat,bak:renderBak,kayit:renderKayit,ayar:syncInputs})[TAB]();if(r&&r.then)r.then(()=>{sortable('#'+TAB);addCSV('#'+TAB);addCols('#'+TAB);markAdv();applyCols()});else{sortable('#'+TAB);addCSV('#'+TAB);addCols('#'+TAB);markAdv();applyCols()}sendWants()}catch(e){console.error(e)}}
 let busy=false;
 async function refresh(force){if(WEB_ONLY){$('#st').innerHTML='<i class="off">●</i> Web modu · bu bilgisayarda Kervan çalışmıyor';return}if(busy)return;busy=true;setTimeout(()=>{try{updNav()}catch(e){}},1500);try{
  if(!refresh.fest||now()-refresh.fest>60){refresh.fest=now();try{FEST=(await j('/api/festivals')).events||[]}catch(e){}}

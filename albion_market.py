@@ -34,7 +34,7 @@ import hashlib
 import html
 import shutil
 
-KERVAN_VER = "1.23"
+KERVAN_VER = "1.24"
 
 # ---------------------------------------------------------------- ayarlar
 PORT = 8090
@@ -1710,9 +1710,9 @@ def guild_post(body):
     try:
         b = json.loads(body.decode("utf-8") or "{}")
         islem = b.get("islem")
-        if islem not in ("kaydet", "sil", "sifre", "anahtar_sifirla") and not (isinstance(islem, str) and islem.startswith(("icerik_", "build_", "org_"))):
+        if islem not in ("kaydet", "sil", "sifre", "anahtar_sifirla") and not (isinstance(islem, str) and islem.startswith(("icerik_", "build_", "org_", "hd_"))):
             return _guild_cevap({"ok": False, "hata": "islem"})
-        if islem.startswith(("icerik_", "build_", "org_")):
+        if islem.startswith(("icerik_", "build_", "org_", "hd_")):
             # Content işlemleri: kimlik her zaman oyundan (BEN) gelir, gövdedeki ad/guild yok sayılır
             q = _guild_ortak({k: v for k, v in b.items() if k not in ("ad", "guild", "ittifak", "bolge", "anahtar")})
         else:

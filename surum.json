@@ -1,14 +1,14 @@
 {
- "surum": "1.23",
- "notlar": "Yönetici şifresi açıksa şifre girilmemiş cihazda o karakterle hiçbir değişiklik yapılamaz",
+ "surum": "1.24",
+ "notlar": "Yeni: Takım → Map. Gerçek Albion dünya haritası (291 bölge), guild'e özel hedefler: Resource Node, Power Vortex, Power Core, Chest, Ancient Land Gate, Özel. UTC geri sayım, onay, geçmiş, operasyon panosu, haritadan Content oluşturma. Bölgeler artık Map içinde.",
  "dosyalar": {
   "arayuz.html": {
    "url": "arayuz.html",
-   "sha256": "24c1afca511871d52cd00f88e638a92dab7cbf2674f62b92c54fba5233596313"
+   "sha256": "4547cca67bb530bae5dac2b0d38cd26c6de5ba6f75e924bec55d8fcd04048a7f"
   },
   "albion_market.py": {
    "url": "albion_market.py",
-   "sha256": "25a63b951383a82bcef1b40f7cbb0aa7787b0e6e32bf2f0149cba720e5717ac6"
+   "sha256": "a2ced2dd8befbf0f234a9110ce75648aacbf8e48c274c52039460c23e2037213"
   },
   "kervan_baslat.pyw": {
    "url": "kervan_baslat.pyw",
