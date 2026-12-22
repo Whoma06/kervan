@@ -1,14 +1,14 @@
 {
- "surum": "1.30",
- "notlar": "Haritada kapali/sisli (girilemeyen) bolgelerin adlari ve aralarindaki yollar artik normal bolgelerle ayni gorunur: ayni boyut, renk ve opaklik, soluk/italik degil, ve ayni uzaklikta acilir. Yollar uzaktan bakinca da diger yollarla esit gorunur. (Gri noktalar o bolgelere girilemedigini gostermek icin ayni kaldi.)",
+ "surum": "1.31",
+ "notlar": "Canta/pelerin ve refine craft hesaplari artik tam tier/enchant araliginda: canta T4.0-T8.4, refine T2-T8 ve .0-.4 (eskiden T6.2'de kesiliyordu). Tas (ROCK) refine ailesi varsayilana eklendi. Eski kayitli filtre ayarlarin bir kez otomatik tam aralia genisletilir.",
  "dosyalar": {
   "arayuz.html": {
    "url": "arayuz.html",
-   "sha256": "96fd3842d186c4083a93f316aaf8ea360b42a01152656bdf5a9aadd27338902a"
+   "sha256": "b08c2ebf5be5445ee68a1d8adedbc359acd9f4c66c9cdde08c2850a7e9c93bc0"
   },
   "albion_market.py": {
    "url": "albion_market.py",
-   "sha256": "b1560b640c1d2fd77b69bd693cc5e85fd5dc47341bb23ddaffd0278354c74100"
+   "sha256": "519fdd9e4accc34c26490b4fb7fe1e5797bd892159a1d538b592fa694c031848"
   },
   "kervan_baslat.pyw": {
    "url": "kervan_baslat.pyw",

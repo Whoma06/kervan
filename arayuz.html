@@ -1248,7 +1248,7 @@ const DEF={hours:24,premium:true,setup:2.5,staleH:6,focus:false,dayPct:0,dayCats
  fees:{'Thetford':250,'Fort Sterling':300,'Lymhurst':305,'Bridgewatch':300,'Martlock':350,'Caerleon':300,'Brecilien':300},
  buyMode:'sell',buyWhere:'home',sellMode:'order',sellWhere:'home',
  craftCity:'Brecilien',bagBuyMode:'sell',bagBuyWhere:'best',bagSellMode:'buy',bagSellWhere:'Black Market',bagQ:1,
- tiers:[3,4,5,6],enchs:[0,1,2],bagTiers:[4,5,6],bagEnchs:[0,1,2],fams:['ORE','HIDE','FIBER','WOOD'],
+ tiers:[2,3,4,5,6,7,8],enchs:[0,1,2,3,4],bagTiers:[4,5,6,7,8],bagEnchs:[0,1,2,3,4],fams:['ORE','HIDE','FIBER','WOOD','ROCK'],
  fav:[],src:'all',mode:'simple',lang:((navigator.language||'').toLowerCase().startsWith('tr')?'tr':'en'),itemLang:'en',icons:true,help:true,cols:{},sound:true,jobAlert:1,alerts:{},notified:{},role:'',simpleBudget:'',planDone:{},recent:[],orders:[],spec:{},refChain:false,transmute:false,ext:true,region:'europe',premiumGold:0,fceCraft:0,farmFocus:false,farmSellMode:'buy',farmPlots:1,craftBuyMode:'sell',craftSellMode:'buy',fceFoodT:{roasts:50190,omelettes:50190,stews:49440,sandwiches:49440,pies:49190,soups:47440,salads:46440,other:48190,meat:50440},cap:28150,fceRefine:0,fceBag:0,fceFood:0,focusBudget:10000,volShare:25,tripMin:15,riskPct:0,qDist:[68.9,25,5,1,0.1],bagQualMode:'exp',journalPct:0,foodMake:false,cookCity:'Caerleon',foodBuyMode:'sell',foodBuyWhere:'best',foodSellMode:'buy',foodSellWhere:'best',foodEnch:'',foodKind:'meal',foodSort:'pct',foodOnlyPriced:false,refSort:'tier',refView:'fam',bagSort:'tier'};
 
 // ------------------------------------------------------------ yardımcılar
@@ -1278,7 +1278,7 @@ async function j(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new
 // ------------------------------------------------------------ ayarlar
 let S=loadS();
 function loadS(src){let o={};try{o=src||JSON.parse(localStorage.getItem('albion_market_ayar')||'{}')}catch(e){}
- const s=JSON.parse(JSON.stringify(DEF));Object.assign(s,o);if(o.fce&&!o.fceFood)s.fceFood=o.fce;s.fceFoodT=Object.assign({},DEF.fceFoodT,o.fceFoodT||{});s.fees=Object.assign({},DEF.fees,o.fees||{});if(o.dayPct==null)s.dayPct=o.bonusDay?(+o.dayBonus||10):0;delete s.bonusDay;s.dayCats=Object.assign({},o.dayCats||{});if(!o.migSell1){s.sellMode='order';s.migSell1=1}return s}
+ const s=JSON.parse(JSON.stringify(DEF));Object.assign(s,o);if(o.fce&&!o.fceFood)s.fceFood=o.fce;s.fceFoodT=Object.assign({},DEF.fceFoodT,o.fceFoodT||{});s.fees=Object.assign({},DEF.fees,o.fees||{});if(o.dayPct==null)s.dayPct=o.bonusDay?(+o.dayBonus||10):0;delete s.bonusDay;s.dayCats=Object.assign({},o.dayCats||{});if(!o.migSell1){s.sellMode='order';s.migSell1=1}if(!o.migTier1){s.tiers=[2,3,4,5,6,7,8];s.enchs=[0,1,2,3,4];s.bagTiers=[4,5,6,7,8];s.bagEnchs=[0,1,2,3,4];if(!(s.fams||[]).includes('ROCK'))s.fams=[...(s.fams||[]),'ROCK'];s.migTier1=1}return s}
 function saveS(){try{if(S.profiles&&S.profile&&typeof profSnap==='function')S.profiles[S.profile]=profSnap()}catch(e){}S._ts=Date.now();try{localStorage.setItem('albion_market_ayar',JSON.stringify(S))}catch(e){}clearTimeout(saveS.t);saveS.t=setTimeout(()=>{fetch('/api/settings',{method:'POST',body:JSON.stringify({s:S})}).catch(()=>{})},800)}
 async function syncSettings(){try{const d=await j('/api/settings');if(d.s&&(d.s._ts||0)>(S._ts||0)){S=loadS(d.s);try{localStorage.setItem('albion_market_ayar',JSON.stringify(S))}catch(e){}fillSelects();syncInputs();updSrc();if(S.lang==='en'&&!I18ON){i18Start();$$('.langsw button').forEach(b=>b.classList.toggle('on',S.lang===b.dataset.lang));if($('#mLang'))$('#mLang').textContent='TR'}else if(S.lang!=='en'&&I18ON){location.reload();return}setMode(S.mode||'simple');render()}else if(!d.s||(S._ts||0)>(d.s._ts||0)){fetch('/api/settings',{method:'POST',body:JSON.stringify({s:S})})}}catch(e){}}
 const tax=()=>S.premium?4:8;
@@ -1708,7 +1708,7 @@ function renderGunluk(){
  $$('#gunBody [data-gbak]').forEach(b=>b.onclick=()=>{const cat=b.dataset.gbak,c=bakCfg(),refK=Object.entries(DAYREF).find(([k,v])=>v===cat);
   if(refK){const f=FAMS.find(x=>x.k===refK[0].toUpperCase());if(!c.fams.includes(f.k))c.fams.push(f.k);c.src.refine=true}
   else{const ex=Object.keys(IT).find(k=>IT[k].c===cat.toLowerCase()&&IT[k].r&&(IT[k].s||[])[1]);if(!ex){toast('Bu kategori için eşya bulunamadı.');return}
-   const grp=IT[ex].s[1];if(!c.rules.some(r=>r.grp===grp))c.rules.push({base:bakBase(ex),rep:ex,grp,tiers:[4,5,6],enchs:[0],q:1,where:'all',cities:[]});c.src.rules=true}
+   const grp=IT[ex].s[1];if(!c.rules.some(r=>r.grp===grp))c.rules.push({base:bakBase(ex),rep:ex,grp,tiers:[4,5,6,7,8],enchs:[0],q:1,where:'all',cities:[]});c.src.rules=true}
   saveS();toast('Bakılacaklar listene eklendi.')});
  $$('#gunBody [data-gfm]').forEach(b=>b.onclick=()=>{G.fmode=b.dataset.gfm;if(G.fmode==='manual'&&!G.fk.length)G.fk=plan.filter(c=>c.useF).map(kOf);sv()});
  $$('#gunBody [data-gfk]').forEach(cb=>cb.onchange=()=>{const k=cb.dataset.gfk;G.fk=cb.checked?[...new Set([...G.fk,k])]:G.fk.filter(x=>x!==k);sv()});
@@ -1719,7 +1719,7 @@ function renderGunluk(){
 
 // ------------------------------------------------------------ BAKILACAKLAR
 const BAKSRC=[['refine','Refine malzemeleri','ham madde, bir alt tier ve ürün; ailenin bonus şehrinde'],['bag','Çanta ve pelerin','kumaş, deri ve satış yerindeki çanta/pelerin'],['fav','Takip listem','yıldızladığın eşyalar, seçili bütün şehirlerde'],['orders','Emirlerim','koyduğun alış/satış emirlerinin şehri'],['rules','Kendi listem','aşağıdan eklediğin eşyalar']];
-function bakCfg(){const d={v:'basit',only:false,src:{refine:true,bag:true,fav:true,orders:true,rules:true},fams:[...(S.fams||[])],tiers:[...(S.tiers||[4,5,6])],enchs:[...(S.enchs||[0,1,2])],bagTiers:[...(S.bagTiers||[4,5,6])],bagEnchs:[...(S.bagEnchs||[0,1,2])],cities:[...MAIN],hide:[],rules:[]};
+function bakCfg(){const d={v:'basit',only:false,src:{refine:true,bag:true,fav:true,orders:true,rules:true},fams:[...(S.fams||[])],tiers:[...(S.tiers||[2,3,4,5,6,7,8])],enchs:[...(S.enchs||[0,1,2,3,4])],bagTiers:[...(S.bagTiers||[4,5,6,7,8])],bagEnchs:[...(S.bagEnchs||[0,1,2,3,4])],cities:[...MAIN],hide:[],rules:[]};
  const o=S.bak||{};S.bak=Object.assign(d,o);S.bak.src=Object.assign({},d.src,o.src||{});return S.bak}
 const bakBase=id=>id.replace(/^T\d_/,'').replace(/@\d$/,'').replace(/_LEVEL\d$/,'');
 function bakRuleIds(r){const out=[];
@@ -5545,7 +5545,7 @@ function fillSelects(){
  $('#qdistBox').innerHTML=[0,1,2,3,4].map(i=>`<input class="qd" type="number" step="0.1" data-qd="${i}" value="${S.qDist[i]}" title="${['Normal','Good','Outstanding','Excellent','Masterpiece'][i]}">`).join('');
  $('#famBox').innerHTML=FAMS.map(f=>`<label style="display:inline-flex;margin-right:8px"><input type="checkbox" data-fam="${f.k}" ${S.fams.includes(f.k)?'checked':''}> ${f.lab.split(' → ')[1]} (${f.city})</label>`).join('');
  $('#tierBox').innerHTML=box('tiers',[2,3,4,5,6,7,8],v=>'T'+v);$('#enchBox').innerHTML=box('enchs',[0,1,2,3,4],v=>'.'+v);
- $('#bagTierBox').innerHTML=box('bagTiers',[2,3,4,5,6,7,8],v=>'T'+v);$('#bagEnchBox').innerHTML=box('bagEnchs',[0,1,2,3,4],v=>'.'+v)}
+ $('#bagTierBox').innerHTML=box('bagTiers',[4,5,6,7,8],v=>'T'+v);$('#bagEnchBox').innerHTML=box('bagEnchs',[0,1,2,3,4],v=>'.'+v)}
 function syncInputs(){$$('[data-s]').forEach(el=>{const v=S[el.dataset.s];if(el.type==='checkbox')el.checked=!!v;else el.value=v});
  $('#rrInfo').innerHTML=`Refine (bonus şehir): <b>%${(rr(S.cityBonus)*100).toFixed(1).replace('.',',')}</b> · Brecilien çanta: <b>%${(rr(S.bagBonus)*100).toFixed(1).replace('.',',')}</b> · Bonussuz şehir: <b>%${(rr(0)*100).toFixed(1).replace('.',',')}</b>`}
 document.addEventListener('change',async e=>{const el=e.target;if(el.closest&&el.closest('#fce')&&(el.dataset.spec||el.dataset.ff||el.dataset.cook||el.dataset.fcat))return;
