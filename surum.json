@@ -1,14 +1,14 @@
 {
- "surum": "1.27",
- "notlar": "DPS meter: partidekilerin hepsi (20 kişiye kadar) listede, ayrılanlar ve harita değişimi doğru izleniyor. (Sunucu tarafında ayrıca guild değiştirme ve yönetici güvenlik düzeltmeleri yapıldı.)",
+ "surum": "1.28",
+ "notlar": "Kârlı iş bildirimi: uygulama açılınca artık mevcut işler için topluca bildirim atılmıyor; açılıştan ~2 dk sonra yalnızca YENİ çıkan kârlı işler bildiriliyor. Taşıma/Black Market işlerinde rota değişince aynı eşya tekrar bildirilmiyor.",
  "dosyalar": {
   "arayuz.html": {
    "url": "arayuz.html",
-   "sha256": "d0c8e375a0bc6e5b86f85be4ae47580ffe8fcf9b766a03b51f05652e83bea09a"
+   "sha256": "6d29b7f42f4caca1f1f9d7f90ecd387fa4146263af91588c18eb02599f52a00d"
   },
   "albion_market.py": {
    "url": "albion_market.py",
-   "sha256": "ff5fb053d582d8a941e09145915188281a0e6b1853df1d4542dd48a94228e07a"
+   "sha256": "1ebc1f6e3f6791ea155803d9e0acd1410ea2db821017c464d8c728608c30d97b"
   },
   "kervan_baslat.pyw": {
    "url": "kervan_baslat.pyw",
