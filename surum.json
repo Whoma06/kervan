@@ -1,14 +1,14 @@
 {
- "surum": "1.31",
- "notlar": "Canta/pelerin ve refine craft hesaplari artik tam tier/enchant araliginda: canta T4.0-T8.4, refine T2-T8 ve .0-.4 (eskiden T6.2'de kesiliyordu). Tas (ROCK) refine ailesi varsayilana eklendi. Eski kayitli filtre ayarlarin bir kez otomatik tam aralia genisletilir.",
+ "surum": "1.33",
+ "notlar": "Dil denetimi: 36 sayfanın tamamında İngilizce/Türkçe karışıklıkları giderildi. Bugün planı artık tek bir piyasa satış emrini hem Kara Pazar hem taşıma işine aynı anda yazmıyor (çift sayım düzeltildi). Taşıma rotası en yüksek birim kâr yerine ulaşılabilir toplam kâra göre seçiliyor. Refine kâr tahminleri değer değişince anında yenileniyor. Hedef düzenlemede eşzamanlı değişiklik çakışması koruması eklendi.",
  "dosyalar": {
   "arayuz.html": {
    "url": "arayuz.html",
-   "sha256": "b08c2ebf5be5445ee68a1d8adedbc359acd9f4c66c9cdde08c2850a7e9c93bc0"
+   "sha256": "7daf9bf56df1381f2c892e30483b49f0b50f652cd4d3bab1aafe42720f50e667"
   },
   "albion_market.py": {
    "url": "albion_market.py",
-   "sha256": "519fdd9e4accc34c26490b4fb7fe1e5797bd892159a1d538b592fa694c031848"
+   "sha256": "559bcb2232eb30a631798afbd74dfe5588c3e05dff8d4eda64c98aaf7d4bbaeb"
   },
   "kervan_baslat.pyw": {
    "url": "kervan_baslat.pyw",
