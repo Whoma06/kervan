@@ -1,14 +1,14 @@
 {
- "surum": "1.29",
- "notlar": "Albion Data Client artık sistem tepsisinde (saat yanı) simge olarak durur. Kervan penceresini kapatınca program ve Data Client ARKA PLANDA calismaya devam eder (veri toplanmaya devam eder, pencere gizlenir). Tepsi simgesine cift tiklayinca pencere acilir; sag tik menuden 'Cikis' ile program ve Data Client tamamen kapatilir.",
+ "surum": "1.30",
+ "notlar": "Haritada kapali/sisli (girilemeyen) bolgelerin adlari ve aralarindaki yollar artik normal bolgelerle ayni gorunur: ayni boyut, renk ve opaklik, soluk/italik degil, ve ayni uzaklikta acilir. Yollar uzaktan bakinca da diger yollarla esit gorunur. (Gri noktalar o bolgelere girilemedigini gostermek icin ayni kaldi.)",
  "dosyalar": {
   "arayuz.html": {
    "url": "arayuz.html",
-   "sha256": "6d29b7f42f4caca1f1f9d7f90ecd387fa4146263af91588c18eb02599f52a00d"
+   "sha256": "96fd3842d186c4083a93f316aaf8ea360b42a01152656bdf5a9aadd27338902a"
   },
   "albion_market.py": {
    "url": "albion_market.py",
-   "sha256": "6733a4cfb6a3b0d54025c25bc9d58308be739f4af2766c21a091f5aaf8a2d99f"
+   "sha256": "b1560b640c1d2fd77b69bd693cc5e85fd5dc47341bb23ddaffd0278354c74100"
   },
   "kervan_baslat.pyw": {
    "url": "kervan_baslat.pyw",
