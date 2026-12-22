@@ -2,9 +2,11 @@
 """Kervan başlatıcı (pythonw ile pencere açmadan çalışır).
 
 - Kayıt programını (albion_market.py) ve Albion Data Client'ı arka planda, pencere açmadan başlatır.
-- Kervan penceresini açar ve kapanmasını bekler.
-- Kervan penceresi kapanınca programı, Data Client'ı ve Kervan Mini'yi kapatır.
+- Saat yanındaki sistem tepsisine bir Kervan simgesi koyar (çift tıkla pencereyi aç, sağ tıkla menü).
+- Kervan penceresini açar. Pencere kapanınca program ve Albion Data Client ARKA PLANDA çalışmaya
+  devam eder (tepsi simgesi durur, veri toplanmaya devam eder); her şeyi yalnız tepsideki "Çıkış" kapatır.
 - Kervan güncellendiyse yalnızca programı yeniden başlatır (Data Client açık kalır).
+- Tepsi simgesi bir sebeple kurulamazsa eski davranışa düşer: pencere kapanınca her şey kapanır.
 Kullanım:  pythonw kervan_baslat.pyw          (ana pencere)
            pythonw kervan_baslat.pyw --mini   (Kervan Mini penceresi)
 """
@@ -247,6 +249,261 @@ def last_lines(n=6):
         return ""
 
 
+# ------------------------------------------------------------------ Sistem tepsisi (saat yanı) simgesi
+# Kervan arka planda çalışırken saat yanında küçük bir simge durur. Pencere kapansa da program ve
+# Albion Data Client çalışmaya devam eder; yalnız tepsideki "Çıkış" hepsini kapatır.
+# Yalnız ctypes/Win32 (PowerShell/COM yok). Kurulum başarısız olursa run_legacy ile eski davranışa düşülür.
+shell32 = ctypes.windll.shell32
+
+WM_DESTROY = 0x0002
+WM_COMMAND = 0x0111
+WM_TIMER = 0x0113
+WM_CLOSE = 0x0010
+WM_LBUTTONDBLCLK = 0x0203
+WM_RBUTTONUP = 0x0205
+WM_TRAY = 0x8000 + 1          # WM_APP + 1 (tepsi geri çağırma mesajı)
+NIM_ADD, NIM_MODIFY, NIM_DELETE = 0, 1, 2
+NIF_MESSAGE, NIF_ICON, NIF_TIP = 0x01, 0x02, 0x04
+IMAGE_ICON = 1
+LR_LOADFROMFILE, LR_DEFAULTSIZE = 0x10, 0x40
+MF_STRING, MF_SEPARATOR = 0x0000, 0x0800
+TPM_RIGHTBUTTON = 0x0002
+IDI_APPLICATION = 32512
+TIMER_ID = 1
+CMD_OPEN, CMD_MINI, CMD_QUIT = 1, 2, 3
+
+WNDPROC = ctypes.WINFUNCTYPE(wintypes.LPARAM, wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM)
+
+
+class GUID(ctypes.Structure):
+    _fields_ = [("a", ctypes.c_ulong), ("b", ctypes.c_ushort), ("c", ctypes.c_ushort), ("d", ctypes.c_ubyte * 8)]
+
+
+class NOTIFYICONDATAW(ctypes.Structure):
+    _fields_ = [
+        ("cbSize", wintypes.DWORD), ("hWnd", wintypes.HWND), ("uID", wintypes.UINT), ("uFlags", wintypes.UINT),
+        ("uCallbackMessage", wintypes.UINT), ("hIcon", wintypes.HICON), ("szTip", wintypes.WCHAR * 128),
+        ("dwState", wintypes.DWORD), ("dwStateMask", wintypes.DWORD), ("szInfo", wintypes.WCHAR * 256),
+        ("uTimeoutOrVersion", wintypes.UINT), ("szInfoTitle", wintypes.WCHAR * 64),
+        ("dwInfoFlags", wintypes.DWORD), ("guidItem", GUID), ("hBalloonIcon", wintypes.HANDLE),
+    ]
+
+
+class WNDCLASS(ctypes.Structure):
+    _fields_ = [
+        ("style", wintypes.UINT), ("lpfnWndProc", WNDPROC), ("cbClsExtra", ctypes.c_int),
+        ("cbWndExtra", ctypes.c_int), ("hInstance", wintypes.HINSTANCE), ("hIcon", wintypes.HICON),
+        ("hCursor", wintypes.HANDLE), ("hbrBackground", wintypes.HBRUSH),
+        ("lpszMenuName", wintypes.LPCWSTR), ("lpszClassName", wintypes.LPCWSTR),
+    ]
+
+
+# İmza/boyut ayarları (64-bit'te tutamaç kırpılmasını önler)
+kernel32.GetModuleHandleW.restype = wintypes.HMODULE
+user32.DefWindowProcW.restype = wintypes.LPARAM
+user32.DefWindowProcW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
+user32.RegisterClassW.restype = wintypes.ATOM
+user32.RegisterClassW.argtypes = [ctypes.POINTER(WNDCLASS)]
+user32.CreateWindowExW.restype = wintypes.HWND
+user32.CreateWindowExW.argtypes = [wintypes.DWORD, wintypes.LPCWSTR, wintypes.LPCWSTR, wintypes.DWORD,
+                                   ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int,
+                                   wintypes.HWND, wintypes.HMENU, wintypes.HINSTANCE, wintypes.LPVOID]
+user32.LoadImageW.restype = wintypes.HANDLE
+user32.LoadImageW.argtypes = [wintypes.HINSTANCE, wintypes.LPCWSTR, wintypes.UINT, ctypes.c_int, ctypes.c_int, wintypes.UINT]
+user32.LoadIconW.restype = wintypes.HICON
+user32.CreatePopupMenu.restype = wintypes.HMENU
+user32.AppendMenuW.argtypes = [wintypes.HMENU, wintypes.UINT, ctypes.c_size_t, wintypes.LPCWSTR]
+user32.TrackPopupMenu.argtypes = [wintypes.HMENU, wintypes.UINT, ctypes.c_int, ctypes.c_int, ctypes.c_int, wintypes.HWND, wintypes.LPVOID]
+user32.DestroyMenu.argtypes = [wintypes.HMENU]
+user32.SetForegroundWindow.argtypes = [wintypes.HWND]
+user32.GetCursorPos.argtypes = [ctypes.POINTER(wintypes.POINT)]
+user32.SetTimer.argtypes = [wintypes.HWND, ctypes.c_size_t, wintypes.UINT, wintypes.LPVOID]
+user32.KillTimer.argtypes = [wintypes.HWND, ctypes.c_size_t]
+user32.GetMessageW.argtypes = [ctypes.POINTER(wintypes.MSG), wintypes.HWND, wintypes.UINT, wintypes.UINT]
+user32.TranslateMessage.argtypes = [ctypes.POINTER(wintypes.MSG)]
+user32.DispatchMessageW.argtypes = [ctypes.POINTER(wintypes.MSG)]
+user32.PostMessageW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
+shell32.Shell_NotifyIconW.restype = wintypes.BOOL
+shell32.Shell_NotifyIconW.argtypes = [wintypes.DWORD, ctypes.POINTER(NOTIFYICONDATAW)]
+
+HOST = {}   # host örneğinin durumu (srv, hwnd, nid, wndproc, cls, bitti)
+
+
+def _host_cleanup():
+    """Her şeyi düzgün kapat: program (/api/shutdown sonra kill), Data Client, Mini, tepsi simgesi."""
+    if HOST.get("bitti"):
+        return
+    HOST["bitti"] = True
+    try:
+        urllib.request.urlopen(URL + "/api/shutdown", timeout=3).read()
+    except Exception:
+        pass
+    srv = HOST.get("srv")
+    for _ in range(20):
+        if srv is None or srv.poll() is not None:
+            break
+        time.sleep(0.5)
+    if srv is not None and srv.poll() is None:
+        srv.kill()
+    kill_image("albiondata-client.exe")
+    for h in edge_windows(is_mini):
+        user32.PostMessageW(h, WM_CLOSE, 0, 0)
+    nid = HOST.get("nid")
+    if nid is not None:
+        try:
+            shell32.Shell_NotifyIconW(NIM_DELETE, ctypes.byref(nid))
+        except Exception:
+            pass
+
+
+def _host_tick():
+    """2 sn'de bir: program beklenmedik kapandıysa — güncelleme ise yeniden başlat, değilse temiz çık."""
+    srv = HOST.get("srv")
+    if srv is None:
+        return
+    if srv.poll() is not None and not server_up():
+        if os.path.exists(FLAG):          # güncellendi: yalnız programı yeniden başlat (Data Client açık kalır)
+            try:
+                os.remove(FLAG)
+            except OSError:
+                pass
+            HOST["srv"] = start_server()
+        else:                              # program başka yoldan kapandı: tepsiyi kaldır ve çık
+            _host_cleanup()
+            user32.PostQuitMessage(0)
+
+
+def _show_menu(hwnd):
+    menu = user32.CreatePopupMenu()
+    user32.AppendMenuW(menu, MF_STRING, CMD_OPEN, "Kervan'ı aç")
+    user32.AppendMenuW(menu, MF_STRING, CMD_MINI, "Kervan Mini")
+    user32.AppendMenuW(menu, MF_SEPARATOR, 0, None)
+    user32.AppendMenuW(menu, MF_STRING, CMD_QUIT, "Çıkış (Data Client dahil)")
+    pt = wintypes.POINT()
+    user32.GetCursorPos(ctypes.byref(pt))
+    user32.SetForegroundWindow(hwnd)                       # menü odak dışına çıkınca kapansın (KB135788)
+    user32.TrackPopupMenu(menu, TPM_RIGHTBUTTON, pt.x, pt.y, 0, hwnd, None)
+    user32.PostMessageW(hwnd, 0, 0, 0)                     # WM_NULL: menünün düzgün kapanması için
+    user32.DestroyMenu(menu)
+
+
+def _wndproc(hwnd, msg, wparam, lparam):
+    try:
+        if msg == WM_TRAY:
+            low = lparam & 0xFFFF
+            if low == WM_LBUTTONDBLCLK:
+                open_window()
+            elif low == WM_RBUTTONUP:
+                _show_menu(hwnd)
+            return 0
+        if msg == WM_COMMAND:
+            cmd = wparam & 0xFFFF
+            if cmd == CMD_OPEN:
+                open_window()
+            elif cmd == CMD_MINI:
+                open_window(mini=True)
+            elif cmd == CMD_QUIT:
+                _host_cleanup()
+                user32.PostQuitMessage(0)
+            return 0
+        if msg == WM_TIMER:
+            _host_tick()
+            return 0
+        if msg == WM_DESTROY:
+            user32.PostQuitMessage(0)
+            return 0
+    except Exception:
+        pass
+    return user32.DefWindowProcW(hwnd, msg, wparam, lparam)
+
+
+def run_host(srv):
+    """Tepsi simgesini kur, Kervan penceresini aç, Win32 mesaj döngüsünü çalıştır.
+    Kervan penceresi kapanınca KAPANMAZ; yalnız tepsideki 'Çıkış' kapatır. Kurulum hatasında yükseltir."""
+    HOST["srv"] = srv
+    HOST["bitti"] = False
+    hinst = kernel32.GetModuleHandleW(None)
+    wndproc = WNDPROC(_wndproc)
+    cls = WNDCLASS()
+    cls.lpfnWndProc = wndproc
+    cls.hInstance = hinst
+    cls.lpszClassName = "KervanTepsiPenceresi"
+    HOST["wndproc"], HOST["cls"] = wndproc, cls              # GC'den koru
+    if not user32.RegisterClassW(ctypes.byref(cls)):
+        raise ctypes.WinError()
+    hwnd = user32.CreateWindowExW(0, cls.lpszClassName, "Kervan", 0, 0, 0, 0, 0, None, None, hinst, None)
+    if not hwnd:                                             # görünmez yardımcı pencere (hiç gösterilmez)
+        raise ctypes.WinError()
+    HOST["hwnd"] = hwnd
+    hicon = user32.LoadImageW(None, os.path.join(HERE, "kervan.ico"), IMAGE_ICON, 0, 0,
+                              LR_LOADFROMFILE | LR_DEFAULTSIZE)
+    if not hicon:
+        hicon = user32.LoadIconW(None, ctypes.c_void_p(IDI_APPLICATION))
+    nid = NOTIFYICONDATAW()
+    nid.cbSize = ctypes.sizeof(NOTIFYICONDATAW)
+    nid.hWnd = hwnd
+    nid.uID = 1
+    nid.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP
+    nid.uCallbackMessage = WM_TRAY
+    nid.hIcon = hicon
+    nid.szTip = "Kervan çalışıyor — Albion Data Client açık"
+    if not shell32.Shell_NotifyIconW(NIM_ADD, ctypes.byref(nid)):
+        raise ctypes.WinError()
+    HOST["nid"] = nid
+    open_window()
+    user32.SetTimer(hwnd, TIMER_ID, 2000, None)
+    msg = wintypes.MSG()
+    while user32.GetMessageW(ctypes.byref(msg), None, 0, 0) > 0:
+        user32.TranslateMessage(ctypes.byref(msg))
+        user32.DispatchMessageW(ctypes.byref(msg))
+    _host_cleanup()
+
+
+def run_legacy(srv):
+    """Tepsi kurulamazsa eski davranış: pencereyi aç, kapanınca program + Data Client + Mini kapanır."""
+    if open_window():
+        seen, gone, t = False, 0, 0
+        while True:
+            time.sleep(2)
+            t += 1
+            if edge_windows(is_main):
+                seen, gone = True, 0
+            elif seen:
+                gone += 1
+                if gone >= 3:
+                    break
+            elif t > 45:  # pencere hiç açılmadı
+                break
+            if srv.poll() is not None and not server_up():
+                if os.path.exists(FLAG):  # güncellendi: sadece programı yeniden başlat
+                    try:
+                        os.remove(FLAG)
+                    except OSError:
+                        pass
+                    srv = start_server()
+                    for _ in range(40):
+                        if server_up():
+                            break
+                        time.sleep(0.5)
+                    continue
+                break  # program başka yoldan kapandı
+    else:
+        srv.wait()
+    try:
+        urllib.request.urlopen(URL + "/api/shutdown", timeout=3).read()
+    except Exception:
+        pass
+    for _ in range(20):
+        if srv.poll() is not None:
+            break
+        time.sleep(0.5)
+    if srv.poll() is None:
+        srv.kill()
+    kill_image("albiondata-client.exe")
+    for h in edge_windows(is_mini):
+        user32.PostMessageW(h, WM_CLOSE, 0, 0)
+
+
 def main():
     os.chdir(HERE)
     # Kervan zaten çalışıyorsa yalnızca pencereyi aç (Data Client'ı yeniden başlatma: konum kaybolur)
@@ -300,49 +557,12 @@ def main():
             pass
     run_hidden([adc, "-debug", "-i", URL, "-p", URL])
 
-    if open_window():
-        seen, gone, t = False, 0, 0
-        while True:
-            time.sleep(2)
-            t += 1
-            if edge_windows(is_main):
-                seen, gone = True, 0
-            elif seen:
-                gone += 1
-                if gone >= 3:
-                    break
-            elif t > 45:  # pencere hiç açılmadı
-                break
-            if srv.poll() is not None and not server_up():
-                if os.path.exists(FLAG):  # güncellendi: sadece programı yeniden başlat
-                    try:
-                        os.remove(FLAG)
-                    except OSError:
-                        pass
-                    srv = start_server()
-                    for _ in range(40):
-                        if server_up():
-                            break
-                        time.sleep(0.5)
-                    continue
-                break  # program başka yoldan kapandı
-    else:
-        srv.wait()
-
-    # kapanış: programı düzgün kapat, Data Client'ı ve Mini'yi kapat
+    # Tepsi simgesi + pencere. Pencere kapanınca program ve Data Client arka planda çalışmaya devam eder;
+    # yalnız tepsideki "Çıkış" hepsini kapatır. Tepsi kurulamazsa eski davranışa düşülür.
     try:
-        urllib.request.urlopen(URL + "/api/shutdown", timeout=3).read()
+        run_host(srv)
     except Exception:
-        pass
-    for _ in range(20):
-        if srv.poll() is not None:
-            break
-        time.sleep(0.5)
-    if srv.poll() is None:
-        srv.kill()
-    kill_image("albiondata-client.exe")
-    for h in edge_windows(is_mini):
-        user32.PostMessageW(h, 0x0010, 0, 0)  # WM_CLOSE
+        run_legacy(srv)
 
 
 if __name__ == "__main__":
