@@ -121,6 +121,35 @@ def kill_image(name):
                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
+# Albion Data Client'i (veri toplayici) ayakta tut: olurse/kapanirsa en cok 60 sn'de bir yeniden baslat.
+ADC_STATE = {"path": None, "proc": None, "next": 0.0}
+
+
+def adc_start():
+    """ADC'yi baslat: once varsa oldur, sonra gizli calistir, handle'i sakla. Asla istisna firlatmaz."""
+    if not ADC_STATE.get("path"):
+        return
+    ADC_STATE["next"] = time.time() + 60
+    try:
+        kill_image("albiondata-client.exe")
+        time.sleep(0.3)
+        ADC_STATE["proc"] = run_hidden([ADC_STATE["path"], "-debug", "-i", URL, "-p", URL])
+    except Exception:
+        ADC_STATE["proc"] = None
+
+
+def adc_watch():
+    """ADC olmusse (ve sunucu ayaktaysa) yeniden baslat; en cok 60 sn'de bir denemeyle sinirli."""
+    try:
+        if not ADC_STATE.get("path"):
+            return
+        p = ADC_STATE.get("proc")
+        if (p is None or p.poll() is not None) and time.time() >= ADC_STATE.get("next", 0) and server_up():
+            adc_start()
+    except Exception:
+        pass
+
+
 # ---- pencereleri başlığa göre bul (yalnız Edge pencereleri)
 EnumWindowsProc = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
 
@@ -371,6 +400,8 @@ def _host_tick():
         else:                              # program başka yoldan kapandı: tepsiyi kaldır ve çık
             _host_cleanup()
             user32.PostQuitMessage(0)
+            return
+    adc_watch()                            # veri toplayıcı ölmüşse (güncelleme-restart sonrası dahil) geri getir
 
 
 def _show_menu(hwnd):
@@ -487,6 +518,7 @@ def run_legacy(srv):
                         time.sleep(0.5)
                     continue
                 break  # program başka yoldan kapandı
+            adc_watch()                   # veri toplayıcı ölmüşse geri getir
     else:
         srv.wait()
     try:
@@ -555,7 +587,8 @@ def main():
             os.replace(log, os.path.join(HERE, "albiondata-client.eski.log"))
         except OSError:
             pass
-    run_hidden([adc, "-debug", "-i", URL, "-p", URL])
+    ADC_STATE["path"] = adc
+    adc_start()
 
     # Tepsi simgesi + pencere. Pencere kapanınca program ve Data Client arka planda çalışmaya devam eder;
     # yalnız tepsideki "Çıkış" hepsini kapatır. Tepsi kurulamazsa eski davranışa düşülür.

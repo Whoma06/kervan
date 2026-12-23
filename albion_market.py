@@ -34,7 +34,7 @@ import hashlib
 import html
 import shutil
 
-KERVAN_VER = "1.33"
+KERVAN_VER = "1.34"
 
 # ---------------------------------------------------------------- ayarlar
 PORT = 8090

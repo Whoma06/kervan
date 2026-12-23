@@ -1,18 +1,18 @@
 {
- "surum": "1.33",
- "notlar": "Dil denetimi: 36 sayfanın tamamında İngilizce/Türkçe karışıklıkları giderildi. Bugün planı artık tek bir piyasa satış emrini hem Kara Pazar hem taşıma işine aynı anda yazmıyor (çift sayım düzeltildi). Taşıma rotası en yüksek birim kâr yerine ulaşılabilir toplam kâra göre seçiliyor. Refine kâr tahminleri değer değişince anında yenileniyor. Hedef düzenlemede eşzamanlı değişiklik çakışması koruması eklendi.",
+ "surum": "1.34",
+ "notlar": "Bildirim zili (🔔) Organizasyon grubundan çıkarıldı — artık guild çubuğunda her zaman görünür, grup kapalıyken de kaybolmuyor. Albion Data Client (veri toplayıcı) herhangi bir sebeple durursa otomatik yeniden başlatılıyor (güncelleme-restart sonrası dahil); artık arka planda ölü kalmıyor.",
  "dosyalar": {
   "arayuz.html": {
    "url": "arayuz.html",
-   "sha256": "7daf9bf56df1381f2c892e30483b49f0b50f652cd4d3bab1aafe42720f50e667"
+   "sha256": "94da755456229cf66019617dbac38378eccad8fed108e8aa7d69e8f1d6d95327"
   },
   "albion_market.py": {
    "url": "albion_market.py",
-   "sha256": "559bcb2232eb30a631798afbd74dfe5588c3e05dff8d4eda64c98aaf7d4bbaeb"
+   "sha256": "b743032f2d9c0928e8697f71b2588a5ef502463bc992bd57f2d6b6c08ca0afbc"
   },
   "kervan_baslat.pyw": {
    "url": "kervan_baslat.pyw",
-   "sha256": "0c69ec8384b37e3f0222091d830d1b6a5f2e321fb5815cd34e4a2cb04131e8e6"
+   "sha256": "0a6dee755bc806a943e6e8b3a5fc1c34027fbf916330d7e7efbc459620ebea3d"
   },
   "baslat.bat": {
    "url": "baslat.bat",
