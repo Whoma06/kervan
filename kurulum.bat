@@ -72,7 +72,6 @@ echo   Kurulum bitti!  /  Setup complete!
 echo.
 echo   Masaustundeki "Kervan" kisayoluyla programi ac, sonra oyuna gir.
 echo   Open the app with the "Kervan" desktop shortcut, then start the game.
-echo   "Kervan Mini": oyunun yaninda duran kucuk pencere / small always-on-top window.
 echo  ===============================================================
 echo.
 pause

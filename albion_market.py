@@ -34,7 +34,7 @@ import hashlib
 import html
 import shutil
 
-KERVAN_VER = "1.37"
+KERVAN_VER = "1.38"
 
 # ---------------------------------------------------------------- ayarlar
 PORT = 8090
@@ -1614,7 +1614,7 @@ DPS_OLAYLARI = ("evHealthUpdate", "evHealthUpdates", "evCastSpell", "evEnergyUpd
 
 def savas_reset(kapsam="hepsi"):
     """Canlı ölçümü sıfırla. Kaydedilmiş savaşlar (fights tablosu) ve geçmiş karşılaşma özetleri iki durumda da silinmez.
-    kapsam="dps"  (Mini ↺): yalnız DPS ölçümü — oyuncuların hasar/iyileştirme/DPS tabloları, DPS zaman çizelgesi, açık
+    kapsam="dps"  (Savaş sayfası "Yalnız DPS'i sıfırla"): yalnız DPS ölçümü — oyuncuların hasar/iyileştirme/DPS tabloları, DPS zaman çizelgesi, açık
                   karşılaşma (geçmişe yazılır) ve DPS süresi baştan başlar. Fame, silver, loot, ölümler, öldürmeler ve
                   oturum süresi korunur.
     kapsam="hepsi" (Savaş sayfası "Sıfırla" ve "Kaydet + yeni bölüm"): oturum sayaçlarının tamamı sıfırlanır.
@@ -2035,7 +2035,7 @@ def guild_merkez_post(body):
 
 # ---------------------------------------------------------------- Kervan güncellemesi (yayın adresinden, onaylı)
 UPD_PATH = os.path.join(BASE, "guncelleme_adresi.txt")
-UPD_FILES = ("arayuz.html", "albion_market.py", "kervan_baslat.pyw", "baslat.bat", "mini.bat",
+UPD_FILES = ("arayuz.html", "albion_market.py", "kervan_baslat.pyw", "baslat.bat",
              "kisayol_olustur.bat", "veri_indir.py", "kurulum.bat", "kadro_apps_script.gs", "guild_merkez.gs",
              "skilldata.json",   # yetenek paneli verisi (arayüz /api/skilldata ile okur)
              "harita.jpg", "harita_k2.jpg")   # Map sekmesindeki dünya haritası (büyük ve küçük)
@@ -2724,7 +2724,7 @@ def settings_post(body):
     data = json.loads(body.decode("utf-8") or "{}")
     metin = json.dumps(data.get("s") or {}, ensure_ascii=False)
     tmp = SETTINGS_PATH + ".tmp"
-    # Ana pencere ile Mini aynı anda kaydedebilir: sıraya al. Antivirüs dosyayı kısa süre tutarsa birkaç kez dene.
+    # Birden çok pencere aynı anda kaydedebilir: sıraya al. Antivirüs dosyayı kısa süre tutarsa birkaç kez dene.
     with _ayar_kilit:
         for i in range(8):
             try:
@@ -3267,9 +3267,6 @@ class Handler(BaseHTTPRequestHandler):
         try:
             n = int(self.headers.get("Content-Length") or 0)
             body = self.rfile.read(n) if n else b""
-            if self.path.startswith("/api/miniping"):
-                STATS["mini_ts"] = int(time.time())
-                return self.send(200, {"ok": True})
             if self.path.startswith("/api/savas/save"):
                 return self.send(200, savas_save(body))
             if self.path.startswith("/api/fights"):
@@ -3341,6 +3338,8 @@ class Handler(BaseHTTPRequestHandler):
                     return self.send(404, b"", "text/plain")
                 return self.send(200, data, "image/png", {"Cache-Control": "max-age=2592000"})
             if u.path in ("/", "/index.html"):
+                if "mini" in urllib.parse.parse_qs(u.query, keep_blank_values=True):   # 1.38: oyunun üstünde duran pencere kaldırıldı
+                    return self.send(200, MINI_YOK, "text/html; charset=utf-8")
                 return self.send(200, load_page(), "text/html; charset=utf-8")
             if u.path == "/api/book":
                 return self.send(200, api_book(qs))
@@ -3455,6 +3454,12 @@ def get_icon(name, size, quality):
     except OSError:
         pass
     return data
+
+
+MINI_YOK = """<!doctype html><meta charset="utf-8"><title>Kervan</title>
+<body style="background:#0f1218;color:#e8ebf2;font:15px system-ui;padding:24px;line-height:1.6">
+<h3>Kervan Mini kaldırıldı</h3><p>Oyunun üstünde duran küçük pencere artık yok. Her şey Kervan'ın kendi penceresinde.<br>
+Bu pencereyi kapatabilirsin.</p><p style="opacity:.7">Kervan Mini has been removed. Everything is in the main Kervan window; you can close this one.</p>"""
 
 
 def load_page():

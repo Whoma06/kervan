@@ -1,30 +1,26 @@
 {
- "surum": "1.37",
- "notlar": "DPS ölçümü artık yalnız seni ve partini gösterir; partinin silahı, seti ve skilleri görünür, başka oyuncular kaydedilmez. Emirlerim sayfasında her emrin karakteri yazar; karakter, şehir, satış/alış ve geçilenlere göre filtrelenir. Uzmanlık, focus ve emirler oyundan kendiliğinden gelir: güncelledikten sonra oyunda bir kez bölge değiştir, markette kendi emirlerinin sekmesini aç.",
+ "surum": "1.38",
+ "notlar": "Kervan Mini kaldırıldı: oyunun üstünde duran pencere artık yok, her şey Kervan'ın kendi penceresinde. Bildirimler ana pencereden gelir. Savaş sayfasına yalnız DPS'i sıfırlayan düğme eklendi. Güncelledikten sonra saatin yanındaki Kervan simgesine sağ tıklayıp Çıkış de, sonra Kervan'ı yeniden aç.",
  "dosyalar": {
   "arayuz.html": {
    "url": "arayuz.html",
-   "sha256": "27cf9b8de0d0939df66c8ae2034855cca1c3bdf0774b35d186033ffa76d44690"
+   "sha256": "4dbfd34144e053ba6a7c12059ea5b4cdfabc35b47af86f54092af1efbbd1b5c1"
   },
   "albion_market.py": {
    "url": "albion_market.py",
-   "sha256": "54be9e86dac7d8b6750d037d23f3fc1d8c767d278e2a3c3d9ac8cc3b5c56e185"
+   "sha256": "453d1226bb261a79a4f0c66d49fc21c8c1b0fc4b63089cbe276e303d1175c61c"
   },
   "kervan_baslat.pyw": {
    "url": "kervan_baslat.pyw",
-   "sha256": "0a6dee755bc806a943e6e8b3a5fc1c34027fbf916330d7e7efbc459620ebea3d"
+   "sha256": "c5f45070d56f4567b549271287907e8410d326ddcf432484b6bea81abd79d36c"
   },
   "baslat.bat": {
    "url": "baslat.bat",
    "sha256": "30a9b3793fd40cd70c28362437dca27d764e690336ad65b3a12f5ff93b1e2ccf"
   },
-  "mini.bat": {
-   "url": "mini.bat",
-   "sha256": "8c4293a16e434389ef49906664fa55f3c0b53d38bb94f1e2d6f16d726c5cc5b4"
-  },
   "kisayol_olustur.bat": {
    "url": "kisayol_olustur.bat",
-   "sha256": "c8b1493da2d7ca3744950fe5461064bf595c2576c213591c0578fbe867080944"
+   "sha256": "71cf83bd3ca626491f97923ecbb1a95d164e21fff70f153b58536cd0be38c905"
   },
   "veri_indir.py": {
    "url": "veri_indir.py",
@@ -32,7 +28,7 @@
   },
   "kurulum.bat": {
    "url": "kurulum.bat",
-   "sha256": "d482a0f8ece07c3d73cac4264c783c4dc29cfd571078e72a50359ba31b206e64"
+   "sha256": "78a116949f7ea36d71c586acdb6020f9e7c891e6114d7bb9e39145e0e5e58702"
   },
   "kadro_apps_script.gs": {
    "url": "kadro_apps_script.gs",

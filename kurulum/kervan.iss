@@ -56,6 +56,7 @@ Type: files; Name: "{app}\simge_ayarli*.txt"
 Type: files; Name: "{app}\kervan.vbs"
 Type: files; Name: "{app}\kervan.ps1"
 Type: files; Name: "{app}\mini.ps1"
+Type: files; Name: "{app}\..\3 Kervan Mini.bat"
 Type: files; Name: "{app}\teshis.bat"
 Type: files; Name: "{app}\*.yeni"
 Type: files; Name: "{app}\*.tmp"
@@ -67,9 +68,7 @@ Source: "{#KAYNAK}\*"; DestDir: "{app}"; Excludes: "*.bat,__pycache__"; Flags: i
 
 [Icons]
 Name: "{userdesktop}\Kervan"; Filename: "{code:Pyw}"; Parameters: """{app}\kervan_baslat.pyw"""; WorkingDir: "{app}"; IconFilename: "{app}\kervan.ico"
-Name: "{userdesktop}\Kervan Mini"; Filename: "{code:Pyw}"; Parameters: """{app}\kervan_baslat.pyw"" --mini"; WorkingDir: "{app}"; IconFilename: "{app}\kervan_mini.ico"
 Name: "{userprograms}\Kervan"; Filename: "{code:Pyw}"; Parameters: """{app}\kervan_baslat.pyw"""; WorkingDir: "{app}"; IconFilename: "{app}\kervan.ico"
-Name: "{userprograms}\Kervan Mini"; Filename: "{code:Pyw}"; Parameters: """{app}\kervan_baslat.pyw"" --mini"; WorkingDir: "{app}"; IconFilename: "{app}\kervan_mini.ico"
 
 [Run]
 Filename: "{code:Pyw}"; Parameters: """{app}\veri_indir.py"" --sessiz"; WorkingDir: "{app}"; StatusMsg: "Oyun verileri indiriliyor (~60 MB)..."; Flags: waituntilterminated
@@ -218,10 +217,10 @@ var Istek: Variant;
 begin
   try
     Istek := CreateOleObject('WinHttp.WinHttpRequest.5.1');
-    Istek.Open('POST', 'http://127.0.0.1:8090/api/shutdown', False);
+    Istek.Open('GET', 'http://127.0.0.1:8090/api/shutdown', False);
     Istek.SetTimeouts(2000, 2000, 2000, 2000);
-    Istek.Send('{}');
-    Sleep(2500);
+    Istek.Send('');
+    Sleep(6000);
   except
   end;
 end;

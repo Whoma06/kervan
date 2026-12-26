@@ -8,7 +8,6 @@
 - Kervan güncellendiyse yalnızca programı yeniden başlatır (Data Client açık kalır).
 - Tepsi simgesi bir sebeple kurulamazsa eski davranışa düşer: pencere kapanınca her şey kapanır.
 Kullanım:  pythonw kervan_baslat.pyw          (ana pencere)
-           pythonw kervan_baslat.pyw --mini   (Kervan Mini penceresi)
 """
 import ctypes
 import os
@@ -23,7 +22,6 @@ PORT = 8090
 URL = "http://127.0.0.1:%d" % PORT
 LOCAL = os.environ.get("LOCALAPPDATA", HERE)
 APP_PROF = os.path.join(LOCAL, "AlbionMarketUygulama")
-MINI_PROF = os.path.join(LOCAL, "AlbionMarketMini")
 FLAG = os.path.join(HERE, "yeniden_baslat.flag")
 NOWIN = 0x08000000  # CREATE_NO_WINDOW
 
@@ -61,7 +59,7 @@ def lnk_bayt(hedef, argumanlar="", calisma="", simge="", simge_no=0):
 
 
 def kisayollari_olustur():
-    """Masaüstüne "Kervan" ve "Kervan Mini" kısayollarını yazar (pythonw ile, pencere açmadan başlar)."""
+    """Masaüstüne "Kervan" kısayolunu yazar (pythonw ile, pencere açmadan başlar)."""
     buf = ctypes.create_unicode_buffer(260)
     if ctypes.windll.shell32.SHGetFolderPathW(None, 0x10, None, 0, buf) != 0:  # CSIDL_DESKTOPDIRECTORY
         return False
@@ -69,10 +67,30 @@ def kisayollari_olustur():
     if not os.path.exists(pyw):
         pyw = sys.executable
     betik = os.path.join(HERE, "kervan_baslat.pyw")
-    for ad, ek, ico in (("Kervan", "", "kervan.ico"), ("Kervan Mini", " --mini", "kervan_mini.ico")):
-        with open(os.path.join(buf.value, ad + ".lnk"), "wb") as f:
-            f.write(lnk_bayt(pyw, '"%s"%s' % (betik, ek), HERE, os.path.join(HERE, ico)))
+    with open(os.path.join(buf.value, "Kervan.lnk"), "wb") as f:
+        f.write(lnk_bayt(pyw, '"%s"' % betik, HERE, os.path.join(HERE, "kervan.ico")))
     return True
+
+
+def mini_temizle():
+    """1.38'de kaldırılan Kervan Mini'nin Kervan'ın koyduğu kısayolunu ve başlatma dosyalarını siler."""
+    yollar = [os.path.join(HERE, "mini.bat"), os.path.join(HERE, "mini.ps1"), os.path.join(HERE, "kervan_mini.ico"),
+              os.path.join(os.path.dirname(HERE), "3 Kervan Mini.bat")]
+    for klasor in (0x10, 0x02):                 # masaüstü, başlat menüsü
+        buf = ctypes.create_unicode_buffer(260)
+        if ctypes.windll.shell32.SHGetFolderPathW(None, klasor, None, 0, buf) == 0 and buf.value:
+            yollar.append(os.path.join(buf.value, "Kervan Mini.lnk"))
+    for y in yollar:
+        try:
+            if y.endswith(".lnk"):              # yalnız Kervan'ı gösteren kısayol
+                with open(y, "rb") as f:
+                    veri = f.read()
+                if not any(a in veri for k in ("kervan_baslat.pyw", "kervan.vbs", "mini.ps1", "mini.bat")
+                           for a in (k.encode("utf-16-le"), k.encode())):
+                    continue
+            os.remove(y)
+        except OSError:
+            pass
 
 
 def say(msg):
@@ -192,40 +210,21 @@ def edge_windows(match):
 
 
 def is_main(t):
-    return t.startswith("Kervan") and not t.startswith("Kervan Mini")
+    return t.startswith("Kervan") and not is_mini(t)
 
 
-def is_mini(t):
+def is_mini(t):                # eski sürümden açık kalmış olabilir: yalnız kapatmak için
     return t.startswith("Kervan Mini")
 
 
-def open_window(mini=False):
+def open_window():
     edge = find_edge()
     if not edge:
-        os.startfile(URL + ("/?mini=1" if mini else ""))
+        os.startfile(URL)
         return False
-    if mini:
-        x = user32.GetSystemMetrics(0) - 400
-        args = [edge, "--app=%s/?mini=1" % URL, "--user-data-dir=" + MINI_PROF, "--window-size=380,660",
-                "--window-position=%d,60" % max(0, x)]
-    else:
-        args = [edge, "--app=" + URL, "--user-data-dir=" + APP_PROF, "--window-size=1440,920"]
+    args = [edge, "--app=" + URL, "--user-data-dir=" + APP_PROF, "--window-size=1440,920"]
     subprocess.Popen(args + ["--no-first-run", "--no-default-browser-check", "--disable-background-mode"])
     return True
-
-
-def mini_main():
-    if not server_up():
-        say("Önce Kervan'ı aç, sonra Kervan Mini'yi.\n\nOpen Kervan first, then Kervan Mini.")
-        return
-    open_window(mini=True)
-    for _ in range(40):  # her zaman üstte
-        time.sleep(0.5)
-        ws = edge_windows(is_mini)
-        if ws:
-            for h in ws:
-                user32.SetWindowPos(h, wintypes.HWND(-1), 0, 0, 0, 0, 0x0001 | 0x0002)
-            return
 
 
 SRV_LOG = os.path.join(HERE, "baslatma.log")
@@ -299,7 +298,7 @@ MF_STRING, MF_SEPARATOR = 0x0000, 0x0800
 TPM_RIGHTBUTTON = 0x0002
 IDI_APPLICATION = 32512
 TIMER_ID = 1
-CMD_OPEN, CMD_MINI, CMD_QUIT = 1, 2, 3
+CMD_OPEN, CMD_QUIT = 1, 3
 
 WNDPROC = ctypes.WINFUNCTYPE(wintypes.LPARAM, wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM)
 
@@ -359,7 +358,7 @@ HOST = {}   # host örneğinin durumu (srv, hwnd, nid, wndproc, cls, bitti)
 
 
 def _host_cleanup():
-    """Her şeyi düzgün kapat: program (/api/shutdown sonra kill), Data Client, Mini, tepsi simgesi."""
+    """Her şeyi düzgün kapat: program (/api/shutdown sonra kill), Data Client, tepsi simgesi."""
     if HOST.get("bitti"):
         return
     HOST["bitti"] = True
@@ -407,7 +406,6 @@ def _host_tick():
 def _show_menu(hwnd):
     menu = user32.CreatePopupMenu()
     user32.AppendMenuW(menu, MF_STRING, CMD_OPEN, "Kervan'ı aç")
-    user32.AppendMenuW(menu, MF_STRING, CMD_MINI, "Kervan Mini")
     user32.AppendMenuW(menu, MF_SEPARATOR, 0, None)
     user32.AppendMenuW(menu, MF_STRING, CMD_QUIT, "Çıkış (Data Client dahil)")
     pt = wintypes.POINT()
@@ -431,8 +429,6 @@ def _wndproc(hwnd, msg, wparam, lparam):
             cmd = wparam & 0xFFFF
             if cmd == CMD_OPEN:
                 open_window()
-            elif cmd == CMD_MINI:
-                open_window(mini=True)
             elif cmd == CMD_QUIT:
                 _host_cleanup()
                 user32.PostQuitMessage(0)
@@ -491,7 +487,7 @@ def run_host(srv):
 
 
 def run_legacy(srv):
-    """Tepsi kurulamazsa eski davranış: pencereyi aç, kapanınca program + Data Client + Mini kapanır."""
+    """Tepsi kurulamazsa eski davranış: pencereyi aç, kapanınca program + Data Client kapanır."""
     if open_window():
         seen, gone, t = False, 0, 0
         while True:
@@ -538,6 +534,9 @@ def run_legacy(srv):
 
 def main():
     os.chdir(HERE)
+    mini_temizle()
+    for h in edge_windows(is_mini):
+        user32.PostMessageW(h, WM_CLOSE, 0, 0)
     # Kervan zaten çalışıyorsa yalnızca pencereyi aç (Data Client'ı yeniden başlatma: konum kaybolur)
     if server_up():
         time.sleep(1.5)  # kapanmakta olan eski Kervan olabilir: tekrar bak
@@ -603,7 +602,9 @@ if __name__ == "__main__":
         if "--kisayol" in sys.argv:
             kisayollari_olustur()
         elif "--mini" in sys.argv:
-            mini_main()
+            mini_temizle()      # eski kısayol: Mini kaldırıldı, kısayolu da sil
+            say("Kervan Mini kaldırıldı. Her şey Kervan'ın kendi penceresinde.\n\n"
+                "Kervan Mini has been removed. Everything is in the main Kervan window.")
         else:
             main()
     except Exception as e:  # pythonw'da hata görünmez; kullanıcıya göster
