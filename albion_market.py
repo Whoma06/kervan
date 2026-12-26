@@ -34,7 +34,7 @@ import hashlib
 import html
 import shutil
 
-KERVAN_VER = "1.38"
+KERVAN_VER = "1.39"
 
 # ---------------------------------------------------------------- ayarlar
 PORT = 8090
@@ -47,7 +47,7 @@ ITEMS_PATH = os.path.join(BASE, "items.txt")
 ITEMS_URL = "https://raw.githubusercontent.com/ao-data/ao-bin-dumps/master/formatted/items.txt"
 DUMPS = "https://raw.githubusercontent.com/ao-data/ao-bin-dumps/master/"
 ITEMDATA_URL = DUMPS + "items.json"
-ITEMDATA_PATH = os.path.join(BASE, "esya_verisi_v5.json")
+ITEMDATA_PATH = os.path.join(BASE, "esya_verisi_v6.json")
 RAW_DIR = os.path.join(BASE, "oyun_verisi")
 BACKUP_DIR = os.path.join(BASE, "yedek")
 CLUSTER_CITY = {"0000": "Thetford", "1000": "Lymhurst", "2000": "Bridgewatch", "3004": "Martlock",
@@ -71,6 +71,8 @@ LOCATIONS = {
     "4000": "Fort Sterling", "4001": "Fort Sterling", "3006": "Caerleon",
     "5000": "Brecilien", "5001": "Brecilien", "5002": "Brecilien",
 }
+# Portal şehrinin marketi asıl şehirle ortak (aynı emir numaraları iki yerde de görünüyor): piyasa kayıtları asıl şehre yazılır
+PORTAL_ASIL = {v: v[:-len(" Portal")] for v in LOCATIONS.values() if v.endswith(" Portal")}
 # Açık dünya bölgeleri (ao-bin-dumps world.json): yalnız gösterim için; market kayıtlarındaki yer adları LOCATIONS'tan gelir
 ZONES = dict(x.split(":", 1) for x in (
     "0004:Swamp Cross;4206:Tharcal Fissure;4209:Cairn Darg;4210:Gwan Gorge;4215:Malag Crevasse;4216:Creag Morr;"
@@ -181,6 +183,51 @@ def fix_unknown_locations():
         log_error("konum-duzelt", e)
 
 
+def portal_birlestir():
+    """Eskiden 'X Portal' adıyla yazılmış piyasa kayıtlarını asıl şehre taşı. Aynı kayıt iki yerde de varsa:
+    açık veri fiyatında taze olan taraf, satış geçmişinde daha dolu olan kalır. Defter ve savaş kayıtlarına dokunmaz."""
+    with db_lock:
+        try:
+            for portal, sehir in PORTAL_ASIL.items():
+                for t in ("orders", "price_log"):
+                    conn.execute("UPDATE %s SET location=? WHERE location=?" % t, (sehir, portal))
+                conn.execute("""INSERT INTO histories SELECT item, ?, quality, timescale, ts, amount, silver
+                    FROM histories WHERE location=?
+                    ON CONFLICT(item, location, quality, timescale, ts) DO UPDATE SET amount=excluded.amount, silver=excluded.silver
+                        WHERE excluded.amount > histories.amount""", (sehir, portal))
+                ext_yaz([(i, q, sehir, s, st, b, bt, f) for i, q, s, st, b, bt, f in conn.execute(
+                    "SELECT item, quality, sell, sell_ts, buy, buy_ts, fetched FROM ext_prices WHERE location=?", (portal,)).fetchall()],
+                        eskiyle=True)
+                conn.execute("""INSERT INTO ext_hist SELECT item, quality, ?, day, count, avg FROM ext_hist WHERE location=?
+                    ON CONFLICT(item, quality, location, day) DO UPDATE SET count=excluded.count, avg=excluded.avg
+                        WHERE excluded.count > ext_hist.count""", (sehir, portal))
+                for t in ("histories", "ext_prices", "ext_hist"):
+                    conn.execute("DELETE FROM %s WHERE location=?" % t, (portal,))
+            conn.commit()
+        except Exception as e:
+            conn.rollback()
+            log_error("portal-birlestir", e)
+
+
+def ext_yaz(rows, eskiyle=False):
+    """Açık veri fiyatlarını yaz (db_lock içinde çağrılır). Portal satırı asıl şehirle birleşir: satış ve alış için ayrı ayrı taze olan kalır.
+    eskiyle=True: veritabanındaki satırla da karşılaştır (yoksa yeni çekilen veri eskisinin yerine geçer)."""
+    son = {}
+    for i, q, loc, s, st, b, bt, f in rows:
+        k = (i, q, PORTAL_ASIL.get(loc, loc))
+        e = son.get(k)
+        if e is None and eskiyle:
+            e = conn.execute("SELECT sell, sell_ts, buy, buy_ts, fetched FROM ext_prices WHERE item=? AND quality=? AND location=?", k).fetchone()
+        if e:
+            if not s or (e[0] and (e[1] or 0) >= (st or 0)):
+                s, st = e[0], e[1]
+            if not b or (e[2] and (e[3] or 0) >= (bt or 0)):
+                b, bt = e[2], e[3]
+            f = max(f or 0, e[4] or 0)
+        son[k] = (s, st, b, bt, f)
+    conn.executemany("INSERT OR REPLACE INTO ext_prices VALUES(?,?,?,?,?,?,?,?)", [k + v for k, v in son.items()])
+
+
 def init_db():
     with db_lock:
         conn.executescript("""
@@ -258,6 +305,12 @@ def loc_name(raw):
     if name is None:
         return "Konum " + s
     return name + (" (" + suffix + ")" if suffix else "")
+
+
+def market_loc(raw):
+    """Piyasa kaydının yeri: portal şehri asıl şehir sayılır."""
+    ad = loc_name(raw)
+    return PORTAL_ASIL.get(ad, ad)
 
 
 def zone_name(ad):
@@ -407,6 +460,10 @@ def build_itemdata(raw, loot=None, mods=None, formatted=None):
                 if rc:
                     e["f"] = rc["f"]
                     e["r"] = rc
+                # yükseltme malzemesi (.1 rün, .2 ruh, .3 kalıntı); yemek ve iksirdeki sos/özüt yolu alınmaz, .4'te yükseltme yok
+                for u in _arr((en.get("upgraderequirements") or {}).get("upgraderesource"))[:1]:
+                    if re.match(r"^T\d_(RUNE|SOUL|RELIC)$", u.get("@uniquename", "")) and to_int(u.get("@count")) > 0:
+                        e["u"] = [u["@uniquename"], to_int(u.get("@count"))]
                 items[base + "@%d" % lvl] = e
             # ciftlik
             if key == "farmableitem":
@@ -464,7 +521,7 @@ def build_itemdata(raw, loot=None, mods=None, formatted=None):
                 tr[u] = ln["TR-TR"]
             if ln.get("EN-US"):
                 en[u] = ln["EN-US"]
-    return {"items": items, "farm": farm, "journals": journals, "bonus": bonus, "tr": tr, "en": en, "v": 4}
+    return {"items": items, "farm": farm, "journals": journals, "bonus": bonus, "tr": tr, "en": en, "v": 5}
 
 
 def _fetch_json(name, url):
@@ -585,7 +642,7 @@ def ingest_orders(orders):
             item += "@%d" % ench
         quality = to_int(lo.get("qualitylevel"), 1) or 1
         raw_loc = lo.get("locationid")
-        loc = loc_name(raw_loc)
+        loc = market_loc(raw_loc)
         price = to_int(lo.get("unitpricesilver")) / PRICE_DIVISOR
         amount = to_int(lo.get("amount"))
         typ = str(lo.get("auctiontype") or "").lower()
@@ -2435,7 +2492,7 @@ def emir_listesi(line):
             sehir = r[0] if r else None
     if not sehir:
         return
-    sehir = sehir.replace(" Portal", "")     # portal şehrinin marketi asıl şehirle ortak
+    sehir = PORTAL_ASIL.get(sehir, sehir)
     e = _krk(ad).setdefault("emir", {}).setdefault(sehir, {})
     yon = "sell" if m.group(1) == "1" else "buy"
     if ts < (e.get(yon) or {}).get("ts", 0):
@@ -2681,6 +2738,8 @@ def api_itemdata():
         if "r" in d:
             ids.add(k)
             ids.update(x[0] for x in d["r"]["in"])
+        if "u" in d:
+            ids.update((k, k.split("@")[0], d["u"][0]))
     for p in (ITEMDATA.get("farm", {}).get("plants", {}) or {}).values():
         ids.add(p.get("crop") or "")
     names = {i: display_name(i) for i in ids if i}
@@ -2825,7 +2884,7 @@ def ext_loop():
                                      x.get("sell_price_min") or None, ts(x.get("sell_price_min_date")),
                                      x.get("buy_price_max") or None, ts(x.get("buy_price_max_date")), int(now)))
                     with db_lock:
-                        conn.executemany("INSERT OR REPLACE INTO ext_prices VALUES(?,?,?,?,?,?,?,?)", rows)
+                        ext_yaz(rows)
                         conn.commit()
                     for i in chunk:
                         EXT["last"][i] = now
@@ -2841,11 +2900,13 @@ def ext_loop():
                         EXT_HOSTS[EXT["region"]], ",".join(chunk), ",".join(c.replace(" ", "%20") for c in EXT_CITIES))
                     rows = []
                     for x in _ext_get(url):
+                        yer = PORTAL_ASIL.get(x.get("location"), x.get("location"))
                         for d in x.get("data") or []:
                             day = _iso_ts(d.get("timestamp"))
                             if day:
-                                rows.append((x.get("item_id"), to_int(x.get("quality"), 1), x.get("location"),
+                                rows.append((x.get("item_id"), to_int(x.get("quality"), 1), yer,
                                              day, to_int(d.get("item_count")), float(d.get("avg_price") or 0)))
+                    rows.sort(key=lambda r: r[4])     # aynı gün iki kez gelirse (portal + şehir) dolu olan kalsın
                     with db_lock:
                         conn.executemany("INSERT OR REPLACE INTO ext_hist VALUES(?,?,?,?,?,?)", rows)
                         conn.commit()
@@ -2902,7 +2963,7 @@ def ingest_history(d):
     if not item:
         aid = to_int(d.get("albionid"), -1)
         item = INDEX_TO_ID.get(aid) or "#%s" % aid
-    loc = loc_name(d.get("locationid"))
+    loc = market_loc(d.get("locationid"))
     q = to_int(d.get("qualitylevel"), 1) or 1
     scale = to_int(d.get("timescale"))
     rows = []
@@ -3495,6 +3556,7 @@ def load_page():
 def main():
     init_db()
     fix_unknown_locations()
+    portal_birlestir()
     load_items()
     threading.Thread(target=items_background, daemon=True).start()
     threading.Thread(target=itemdata_background, daemon=True).start()
