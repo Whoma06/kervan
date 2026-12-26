@@ -1,14 +1,14 @@
 {
- "surum": "1.36",
- "notlar": "Uzmanlık, focus ve market emirlerin artık oyundan kendiliğinden geliyor. DPS herkes için aynı savaş süresine bölünüyor. Parti dışındaki oyuncuların silahı ve seti artık gösterilmiyor. Bölge adları düzeldi; ayar kaydetme ve Güncelle düğmesi hataları giderildi. Güncelledikten sonra oyunda bir kez bölge değiştir; emirlerin için markette kendi emirlerinin sekmesini aç.",
+ "surum": "1.37",
+ "notlar": "DPS ölçümü artık yalnız seni ve partini gösterir; partinin silahı, seti ve skilleri görünür, başka oyuncular kaydedilmez. Emirlerim sayfasında her emrin karakteri yazar; karakter, şehir, satış/alış ve geçilenlere göre filtrelenir. Uzmanlık, focus ve emirler oyundan kendiliğinden gelir: güncelledikten sonra oyunda bir kez bölge değiştir, markette kendi emirlerinin sekmesini aç.",
  "dosyalar": {
   "arayuz.html": {
    "url": "arayuz.html",
-   "sha256": "5eb631aa6ebb79551499fb758924c385bad1a0a1bdb364f41b1a1e42e28b9e1e"
+   "sha256": "27cf9b8de0d0939df66c8ae2034855cca1c3bdf0774b35d186033ffa76d44690"
   },
   "albion_market.py": {
    "url": "albion_market.py",
-   "sha256": "6114ec7b7fd56fff2aa0026193574a314fb131e433299aa2a614ee74615d4197"
+   "sha256": "54be9e86dac7d8b6750d037d23f3fc1d8c767d278e2a3c3d9ac8cc3b5c56e185"
   },
   "kervan_baslat.pyw": {
    "url": "kervan_baslat.pyw",

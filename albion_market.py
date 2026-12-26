@@ -34,7 +34,7 @@ import hashlib
 import html
 import shutil
 
-KERVAN_VER = "1.36"
+KERVAN_VER = "1.37"
 
 # ---------------------------------------------------------------- ayarlar
 PORT = 8090
@@ -886,15 +886,52 @@ def _saat(ts):
     COMBAT["ft_last"] = ts
 
 
-def _duzelt_ps(ps, sure):
-    """Kayıtlı oyuncu listesi: DPS'i ortak süreyle yeniden hesapla, parti dışındakilerin set bilgisini çıkar."""
+DIS = "Parti dışı oyuncular"   # sen ve partin dışındaki oyuncular adsız tek satırda toplanır
+
+
+def _birlestir(L, izin, n=8):
+    """[[ad, sayı]] listesinde parti dışı adları tek satırda topla. '@12' = parti dışı hedef, '#12' = yaratık."""
+    t = {}
+    for ad, v in L or []:
+        a = ad if ad in izin or ad == "Yaratık" or str(ad).startswith("#") else DIS
+        t[a] = t.get(a, 0) + v
+    return sorted(([a, round(v)] for a, v in t.items()), key=lambda z: -z[1])[:n]
+
+
+def _duzelt(k, sure, izin=None):
+    """Eski kayıt (karşılaşma ya da kaydedilmiş savaş): DPS'i ortak süreyle yeniden hesapla, parti dışındakileri çıkar."""
     sure = max(sure, 1)
-    for x in ps or []:
+    k["players"] = ps = [x for x in k.get("players") or [] if x.get("me") or x.get("party")]
+    izin = {x.get("name") for x in ps} | set(izin or ())
+    for x in ps:
         x["dps"] = round((x.get("dmg") or 0) / sure, 1)
         x["hps"] = round((x.get("heal") or 0) / sure, 1)
-        if not (x.get("me") or x.get("party")):
-            x.update({"eq": None, "role": "", "cons": [], "ncons": 0})
-    return ps
+        for a in ("tgt", "src", "hin"):
+            if x.get(a):
+                x[a] = _birlestir(x[a], izin)
+    ad = lambda n: n if not n or n in izin or n in ("Yaratık", "?") else DIS
+    ol = []
+    for d in k.get("deaths") or []:
+        if d.get("victim") in izin or d.get("killer") in izin:
+            for a, g in (("victim", "vguild"), ("killer", "kguild")):
+                if ad(d.get(a)) != d.get(a):
+                    d[a], d[g] = DIS, ""
+            ol.append(d)
+    k["deaths"] = ol
+    k["recaps"] = [_recap_gizle(y, ad) for y in k.get("recaps") or [] if y.get("victim") in izin]
+    if str(k.get("label") or "").startswith("Düello: ") and k["label"][8:] not in izin:
+        k["label"] = "Düello"
+    return k
+
+
+def _recap_gizle(y, ad):
+    y["killer"] = ad(y.get("killer"))
+    y["hits"] = [[h[0], ad(h[1])] + list(h[2:]) for h in y.get("hits") or []]
+    t = {}
+    for n, v in y.get("by") or []:
+        t[ad(n)] = t.get(ad(n), 0) + v
+    y["by"] = sorted(([n, v] for n, v in t.items()), key=lambda z: -z[1])
+    return y
 
 
 def _ours(name):
@@ -939,7 +976,7 @@ def _enc_touch(ts):
         e = None
     if not e:
         du = COMBAT.get("duel")
-        label = ("Düello: " + du["opp"]) if du and ts - du["ts"] <= 120 else ""
+        label = ("Düello: " + du["opp"] if _ours(du["opp"]) else "Düello") if du and ts - du["ts"] <= 120 else ""
         zone = MAILSTAT.get("loc") if "MAILSTAT" in globals() else None
         e = COMBAT["enc"] = {"start": ts, "last": ts, "players": {}, "deaths": [], "fame0": COMBAT["fame"],
                              "silver0": COMBAT["silver"], "label": label, "zone": zone or ""}
@@ -958,7 +995,8 @@ def _health(target, delta, causer, spell, ts, newhp=None, etype=None):
     chars, me = COMBAT["chars"], COMBAT["me_id"]
     cname = COMBAT["me"] if causer == me else chars.get(causer)
     tname = COMBAT["me"] if target == me else chars.get(target)
-    mine = _ours(cname) or _ours(tname)
+    vuran, vurulan = _ours(cname), _ours(tname)   # yalnız sen ve partin ölçülür
+    mine = vuran or vurulan
     if mine:
         COMBAT["last"]["fight"] = ts
     e = _enc_touch(ts) if mine else None
@@ -970,7 +1008,7 @@ def _health(target, delta, causer, spell, ts, newhp=None, etype=None):
             COMBAT["hp"].clear()
     if delta < 0:
         dmg = -delta
-        if cname and causer != target:
+        if vuran and causer != target:
             _saat(ts)
             typ = {"1": "fiz", "2": "buyu"}.get(str(etype), "diger")
             for p in ([_pl(cname)] + ([_encp(e, cname)] if e else [])):
@@ -978,7 +1016,7 @@ def _health(target, delta, causer, spell, ts, newhp=None, etype=None):
                 p["hits"] += 1
                 p["sp"][sp] = p["sp"].get(sp, 0) + dmg
                 p["typ"][typ] = p["typ"].get(typ, 0) + dmg
-                tk = tname or ("#%s" % target)
+                tk = tname if vurulan else ("@%s" if tname else "#%s") % target
                 p["tgt"][tk] = p["tgt"].get(tk, 0) + dmg
                 if len(p["tgt"]) > 300:
                     for k in sorted(p["tgt"], key=p["tgt"].get)[:100]:
@@ -996,7 +1034,7 @@ def _health(target, delta, causer, spell, ts, newhp=None, etype=None):
                 if newhp is not None and newhp <= 0 and (prev is None or prev > 0):
                     p["kills"] += 1
                 _active(p, ts)
-            if newhp is not None and newhp <= 0 and (prev is None or prev > 0) and _ours(cname):
+            if newhp is not None and newhp <= 0 and (prev is None or prev > 0) and vuran:
                 COMBAT["kills"] += 1
             b = ts - ts % 5
             row = COMBAT["tl"].setdefault(b, {})
@@ -1004,8 +1042,8 @@ def _health(target, delta, causer, spell, ts, newhp=None, etype=None):
             if len(COMBAT["tl"]) > 1500:
                 for k in sorted(COMBAT["tl"])[:300]:
                     COMBAT["tl"].pop(k, None)
-        if tname and cname != tname:
-            who = cname if cname else "Yaratık"
+        if vurulan and cname != tname:
+            who = cname if vuran else DIS if cname else "Yaratık"
             for p in ([_pl(tname)] + ([_encp(e, tname)] if e else [])):
                 p["taken"] += dmg
                 p["src"][who] = p["src"].get(who, 0) + dmg
@@ -1013,26 +1051,26 @@ def _health(target, delta, causer, spell, ts, newhp=None, etype=None):
                 if len(p["src"]) > 200:
                     for k in sorted(p["src"], key=p["src"].get)[:80]:
                         p["src"].pop(k, None)
-            if _ours(tname):
-                _recap_add(tname, ts, who, sp, -dmg, newhp)
-                if newhp is not None and newhp <= 0 and (prev is None or prev > 0):
-                    _recap_close(tname, ts, who)
+            _recap_add(tname, ts, who, sp, -dmg, newhp)
+            if newhp is not None and newhp <= 0 and (prev is None or prev > 0):
+                _recap_close(tname, ts, who)
     elif delta > 0 and cname:
         eff = delta
         if prev is not None and newhp is not None:
             eff = max(0.0, min(delta, newhp - prev))
-        _saat(ts)
-        for p in ([_pl(cname)] + ([_encp(e, cname)] if e else [])):
+        if vuran:
+            _saat(ts)
+        for p in ([_pl(cname)] + ([_encp(e, cname)] if e else [])) if vuran else []:
             p["heal"] += delta
             p["eheal"] += eff
             p["over"] += delta - eff
             p["hsp"][sp] = p["hsp"].get(sp, 0) + delta
             _active(p, ts)
-        if tname and eff > 0 and (_ours(tname) or tname in COMBAT["players"]):
+        if vurulan and eff > 0:
+            kim = cname if vuran else DIS
             for p in ([_pl(tname)] + ([_encp(e, tname)] if e else [])):
-                p["hin"][cname] = p["hin"].get(cname, 0) + eff
-            if _ours(tname):
-                _recap_add(tname, ts, cname, sp, eff, newhp)
+                p["hin"][kim] = p["hin"].get(kim, 0) + eff
+            _recap_add(tname, ts, kim, sp, eff, newhp)
 
 
 def _recap_add(name, ts, who, sp, amt, hp):
@@ -1075,7 +1113,7 @@ def _spell_kind(idx):
 
 def _cast(caster, spell, ts):
     name = COMBAT["me"] if caster == COMBAT["me_id"] else COMBAT["chars"].get(caster)
-    if not name or not (_ours(name) or name in COMBAT["players"]):
+    if not _ours(name):
         return
     kind = _spell_kind(spell)
     if not kind:
@@ -1097,7 +1135,7 @@ def _energy(target, delta, causer):
     if delta >= 0 or target != causer:
         return
     name = COMBAT["me"] if target == COMBAT["me_id"] else COMBAT["chars"].get(target)
-    if not name or not (_ours(name) or name in COMBAT["players"]):
+    if not _ours(name):
         return
     e = COMBAT["enc"]
     for p in ([_pl(name)] + ([_encp(e, name)] if e else [])):
@@ -1325,19 +1363,23 @@ def combat_line(line, live):
                 COMBAT["respec"] += g / 10000.0
     elif name == "evDied":
         victim, vg, killer, kg = p.get(2) or "?", p.get(3) or "", p.get(10) or "", p.get(11) or ""
-        d = {"ts": ts, "victim": victim, "vguild": vg, "killer": killer if killer != victim else "", "kguild": kg}
-        if _ours(victim) or _ours(killer) or victim in COMBAT["players"]:
+        o, v = _ours(killer), _ours(victim)
+        d = {"ts": ts, "victim": victim if v else DIS, "vguild": vg if v else "",
+             "killer": "" if killer in ("", victim) else killer if o else DIS, "kguild": kg if o else ""}
+        if v or o:
             COMBAT["deaths"].append(d)
             del COMBAT["deaths"][:-300]
-            _pl(victim)["deaths"] += 1
-            if d["killer"]:
-                _pl(d["killer"])["kills"] += 1
-            if _ours(victim):
+            if v:
+                _pl(victim)["deaths"] += 1
+            if o and d["killer"]:
+                _pl(killer)["kills"] += 1
+            if v:
                 _recap_close(victim, ts, d["killer"] or "?")
             e = COMBAT["enc"]
             if e and ts - e["last"] <= _gap():
                 e["deaths"].append(d)
-                _encp(e, victim)["deaths"] += 1
+                if v:
+                    _encp(e, victim)["deaths"] += 1
     elif name == "evUpdateMoney":
         if p.get(0) == COMBAT["me_id"]:
             v = _num(p.get(1), None)
@@ -1404,13 +1446,12 @@ def _spname(k):
 
 def _ps_out(players, with_spells=False, sure=None):
     """sure = herkes için ortak savaş süresi (sn). Kişinin kendi vuruş süresine (act) bölmek, az vuranı üstte gösteriyordu.
-    Set bilgisi (silah, ekipman, iksir/yemek) yalnız oyuncunun kendisi ve partisi için verilir."""
+    Listede yalnız sen ve partin vardır (başkası hiç kaydedilmez); partiden sonradan ayrılan da o oturumda kalır."""
     ps = []
     for n, p in players.items():
         d = max(sure or p["act"], 1)
-        biz = _ours(n)
-        eq = COMBAT["eq"].get(n) if biz else None
-        x = {"name": n, "guild": COMBAT["guild"].get(n, "") or ((BEN.get("guild") or "") if n == COMBAT["me"] else ""), "me": n == COMBAT["me"], "party": n in COMBAT["party"],
+        eq = COMBAT["eq"].get(n)
+        x = {"name": n, "guild": COMBAT["guild"].get(n, "") or ((BEN.get("guild") or "") if n == COMBAT["me"] else ""), "me": n == COMBAT["me"], "party": n != COMBAT["me"],
              "dmg": round(p["dmg"]), "heal": round(p["heal"]), "eheal": round(p.get("eheal", 0)), "over": round(p.get("over", 0)),
              "taken": round(p["taken"]), "dps": round(p["dmg"] / d, 1), "hps": round(p["heal"] / d, 1), "dur": max(p["act"], 1),
              "last": p["last"], "span": max(p["last"] - p["first"], 1) if p["first"] else 0, "hits": p["hits"],
@@ -1419,17 +1460,18 @@ def _ps_out(players, with_spells=False, sure=None):
              "bigsp": spell_name(p.get("bigsp")) if p.get("bigsp") is not None else None,
              "ncast": p.get("ncast", 0), "cpm": round(p.get("ncast", 0) / (max(p["act"], (p.get("clast") or 0) - (p.get("cfirst") or 0) + 1, 20) / 60.0), 1)
              if p.get("ncast") else 0,
-             "mana": round(p.get("mana", 0)), "ncons": sum(p.get("cons", {}).values()) if biz else 0}
+             "mana": round(p.get("mana", 0)), "ncons": sum(p.get("cons", {}).values())}
         if with_spells:
             x["sp"] = sorted(([spell_name(k), round(v), _spname(k)] for k, v in p["sp"].items()), key=lambda z: -z[1])[:15]
             x["hsp"] = sorted(([spell_name(k), round(v), _spname(k)] for k, v in p["hsp"].items()), key=lambda z: -z[1])[:10]
             x["typ"] = {k: round(v) for k, v in p.get("typ", {}).items()}
-            x["tgt"] = sorted(([k, round(v)] for k, v in p.get("tgt", {}).items()), key=lambda z: -z[1])[:8]
+            izin = set(players) | COMBAT["party"]
+            x["tgt"] = _birlestir(p.get("tgt", {}).items(), izin)
             x["casts"] = sorted(([spell_name(k), v, _spname(k)] for k, v in p.get("casts", {}).items()), key=lambda z: -z[1])[:12]
-            x["cons"] = sorted(([spell_name(k), v, _spname(k)] for k, v in p.get("cons", {}).items()), key=lambda z: -z[1])[:8] if biz else []
-            x["src"] = sorted(([k, round(v)] for k, v in p.get("src", {}).items()), key=lambda z: -z[1])[:8]
+            x["cons"] = sorted(([spell_name(k), v, _spname(k)] for k, v in p.get("cons", {}).items()), key=lambda z: -z[1])[:8]
+            x["src"] = _birlestir(p.get("src", {}).items(), izin)
             x["insp"] = sorted(([spell_name(k), round(v), _spname(k)] for k, v in p.get("insp", {}).items()), key=lambda z: -z[1])[:8]
-            x["hin"] = sorted(([k, round(v)] for k, v in p.get("hin", {}).items()), key=lambda z: -z[1])[:6]
+            x["hin"] = _birlestir(p.get("hin", {}).items(), izin, 6)
         ps.append(x)
     ps.sort(key=lambda x: -x["dmg"])
     return ps
@@ -1498,7 +1540,7 @@ def api_fights():
         # Elle kaydedilen eski oturumda savaş süresi yazmıyor; en uzun kişisel savaş süresi alınır.
         sure = f.get("ft") or (f.get("now", 0) - f.get("start", 0) if f.get("auto")
                                else max([p.get("dur") or 0 for p in f.get("players") or []] or [0]))
-        _duzelt_ps(f.get("players"), sure)
+        _duzelt(f, sure, [f.get("me")])
         f["ft"] = max(int(sure), 1)
         if f.get("zone"):
             f["zone"] = zone_name(f["zone"])
@@ -1601,6 +1643,7 @@ def session_save():
         snap = {k: COMBAT.get(k) for k in SESSION_KEYS}
         snap["saved"] = int(time.time())
         snap["players"] = {n: {k: v for k, v in p.items() if k != "win"} for n, p in COMBAT["players"].items()}
+        snap["biz"] = sorted(set(COMBAT["players"]) | COMBAT["party"])
         snap["tl"] = [[b, row] for b, row in COMBAT["tl"].items()]
         snap["encs"] = list(COMBAT["encs"])
         snap["recaps"] = list(COMBAT["recaps"])
@@ -1624,20 +1667,29 @@ def session_load(max_age=3 * 3600):
         for k in SESSION_KEYS:
             if k in snap and snap[k] is not None:
                 COMBAT[k] = snap[k]
+        # 1.37 öncesi oturumda parti dışındakiler de kayıtlıydı: yalnız sen ve o oturumda partinde olanlar alınır
+        biz = {BEN.get("ad")} | set(snap.get("biz") or []) | {p.get("name") for e in snap.get("encs") or [] for p in e.get("players") or []
+                                            if p.get("me") or p.get("party")}
+        COMBAT["tl"] = {int(b): {n: v for n, v in row.items() if n in biz} for b, row in snap.get("tl") or []}
         for n, p in (snap.get("players") or {}).items():
+            if n not in biz:
+                continue
             b = _blank()
             b.update(p)
             b["win"] = deque()
             COMBAT["players"][n] = b
-        COMBAT["tl"] = {int(b): row for b, row in snap.get("tl") or []}
         for e in snap.get("encs") or []:
-            _duzelt_ps(e.get("players"), e.get("dur") or 1)
+            _duzelt(e, e.get("dur") or 1)
+            if not e["players"]:
+                continue
             e["zone"] = zone_name(e.get("zone") or "")
             COMBAT["encs"].append(e)
         if not snap.get("ft"):   # 1.35 öncesi oturum: ortak süreyi karşılaşmalardan çıkar
             COMBAT["ft"] = max([sum(e.get("dur") or 0 for e in COMBAT["encs"] if e.get("start", 0) >= COMBAT["start"])] +
                                [p["act"] for p in COMBAT["players"].values()])
-        COMBAT["recaps"].extend(snap.get("recaps") or [])
+        gec = _duzelt({"recaps": snap.get("recaps"), "deaths": COMBAT["deaths"]}, 1, biz)
+        COMBAT["recaps"].extend(gec["recaps"])
+        COMBAT["deaths"] = gec["deaths"]
     except Exception as e:
         log_error("oturum-yukle", e)
 
