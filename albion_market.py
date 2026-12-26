@@ -34,7 +34,7 @@ import hashlib
 import html
 import shutil
 
-KERVAN_VER = "1.34"
+KERVAN_VER = "1.36"
 
 # ---------------------------------------------------------------- ayarlar
 PORT = 8090
@@ -71,6 +71,85 @@ LOCATIONS = {
     "4000": "Fort Sterling", "4001": "Fort Sterling", "3006": "Caerleon",
     "5000": "Brecilien", "5001": "Brecilien", "5002": "Brecilien",
 }
+# Açık dünya bölgeleri (ao-bin-dumps world.json): yalnız gösterim için; market kayıtlarındaki yer adları LOCATIONS'tan gelir
+ZONES = dict(x.split(":", 1) for x in (
+    "0004:Swamp Cross;4206:Tharcal Fissure;4209:Cairn Darg;4210:Gwan Gorge;4215:Malag Crevasse;4216:Creag Morr;"
+    "4213:Cairn Camain;4212:Cairn Glascore;4207:Pen Gent;4201:Pen Garn;4203:Crose Gorge;3201:Birken Fell;"
+    "3204:Eldon Hill;3203:Lewsdon Hill;3207:Blackthorn Quarry;3206:Haytor;3209:Brent Knoll;3210:Mase Knoll;"
+    "3212:Croker Hill;3215:Goffers Knoll;3213:Vixen Tor;2215:Prospector's Hope;2213:Steelhide Meadow;2212:Longmarch Meadow;"
+    "2209:Lazygrass Plain;2210:Snapshaft Trough;2207:Drywater Meadow;2206:Parchthroat Plain;2204:Deadvein Gully;2203:Roastcorpse Steppe;"
+    "2201:Kindlegrass Steppe;1215:Ferndell;1213:Wyre Forest;1212:Stagbourne;1210:Murkweald;1209:Longtimber Glen;"
+    "1207:Birchcopse;1206:Willow Wood;1204:Oakcopse;1203:Rowanwood;1201:Larchroad;4204:Pen Kerrig;"
+    "0214:Slimehag;0212:Bonepool Marsh;0211:Spectral Sump;0203:Willowsigh Marsh;0208:Stumprot Swamp;0206:Dusklight Fen;"
+    "0209:Dewleaf Fen;0205:Stinkhag;0202:Chillhag;2208:Slowtree Plain;2211:Smoothfloor Cleft;3205:Gutras Hill;"
+    "3202:Mardale;0210:Wispwhisper Marsh;0213:Curlew Fen;3211:Saddle Tor;0204:Windripple Fen;4208:Mawar Gorge;"
+    "1202:Russerdell;4202:Bryn Gorge;4205:Cairn Gorm;3208:Bowscale Fell;4214:Cairn Fidair;4211:Creag Garr;"
+    "0207:Nightcreak Marsh;2214:Fractured Ground;2202:Cracked Earth;1208:Redlake;1211:Yew Wood;1205:Highbole Glen;"
+    "1214:Hornbeam Wood;2002:Steppe Cross;3002:Highland Cross;3214:Haldon Tor;3004:Martlock;4000:Fort Sterling;"
+    "1006:Forest Cross;4006:Mountain Cross;0000:Thetford;0201:Sleetwater Basin;1000:Lymhurst;0005:Camlann;"
+    "2009:Astolat;2000:Bridgewatch;3003:Caerleon;3245:Runnel Sink;1007:Inis Mon;1246:Cedarcopse;"
+    "3249:Bellever Tor;4249:Pen Uchaf;2205:Shiftshadow Expanse;3005:Caerleon Market;3006:Bank of Caerleon;0006:Bank of Thetford;"
+    "0007:Thetford Market;1001:Bank of Lymhurst;1002:Lymhurst Market;2003:Bank of Bridgewatch;2004:Bridgewatch Market;3007:Bank of Martlock;"
+    "3008:Martlock Market;4001:Bank of Fort Sterling;4002:Fort Sterling Market;1008:The Lighthouse;1009:Forgotten Woods;1010:Mountain Fort;"
+    "1011:The Cove;2305:Northstrand Dunes;2326:Northstrand Beach;0324:Scuttlesink Mouth;1306:Deepwood Dell;4308:Whitebank Stream;"
+    "4309:Whitebank Shore;4311:Whitebank Cross;4326:Whitebank Wall;0307:Meltwater Bog;4305:Whitebank Descent;4338:Whitebank Ridge;"
+    "1326:Timberslope Dell;1340:Deepwood Pines;4306:Frostpeak Vista;4324:Frostpeak Ascent;4327:Floatshoal Fissure;4339:Floatshoal Bight;"
+    "0325:Meltwater Delta;0338:Meltwater Sump;2307:Skysand Plateau;4307:Everwinter Crossing;4323:Everwinter Plain;4325:Everwinter Gorge;"
+    "0353:Scuttlesink Marsh;1305:Brambleshore Hinterlands;3338:Shaleheath Steep;4321:Everwinter Reach;4322:Everwinter Peak;4337:Everwinter Passage;"
+    "4340:Everwinter Expanse;4353:Everwinter Incline;0306:Scuttlesink Pools;1325:Timbertop Dale;1338:Timbertop Wood;1353:Timbertop Escarp;"
+    "3326:Shaleheath Hills;4310:Everwinter Shores;0305:Wetgrave Bog;0339:Wetgrave Swale;0342:Wetgrave Marsh;1339:Timberslope Grove;"
+    "1354:Timberslope Bridge;2306:Swiftsands Plain;2308:Drybasin Riverbed;2339:Swiftsands Basin;2354:Swiftsands Chaparral;3327:Skylake Bridge;"
+    "1355:Greenshore Bay;3305:Flatrock Cliffs;0315:Skullmarsh Lower;0343:Skullmarsh Upper;1307:Greenshore Peninsula;1308:Giantweald Dale;"
+    "1311:Watchwood Precipice;1315:Watchwood Grove;1328:Giantweald Woods;1329:Watchwood Lakeside;1330:Watchwood Bluffs;1341:Giantweald Edge;"
+    "2309:Slakesands Canyon;2341:Drybasin Oasis;2342:Slakesands Mesa;3328:Flatrock Plateau;4315:Munten Rise;4331:Munten Tundra;"
+    "4345:Munten Fell;1313:Hightree Steep;1316:Hightree Lake;1317:Hightree Dale;1319:Hightree Strand;1320:Hightree Glade;"
+    "1322:Hightree Enclave;1332:Hightree Pass;1335:Hightree Levee;1336:Hightree Cliffs;1345:Hightree Isle;1347:Hightree Hillock;"
+    "4332:Glacierbreak Summit;0308:Drownfield Course;0309:Widemoor Shore;0312:Widemoor Pool;0314:Willowshade Wetlands;0316:Widemoor Estuary;"
+    "0327:Widemoor Hills;0328:Drownfield Wetland;0330:Widemoor End;0331:Willowshade Pools;0333:Widemoor Woods;0344:Willowshade Hills;"
+    "1309:Timberscar Dell;1342:Timberscar Copse;2327:Drytop Riverbed;2328:Drytop Pillars;0310:Drownfield Mire;0313:Drownfield Fen;"
+    "0329:Drownfield Slough;0332:Drownfield Rut;0340:Drownfield Quag;0354:Meltwater Channel;0355:Drownfield Sink;1312:Deadpine Forest;"
+    "2340:Skysand Ridge;2355:Citadel of Ash;4312:Glacierfall Passage;4317:Whitepeak Ascent;4329:Glacierfall Canyon;4341:Everwinter Gap;"
+    "4343:Glacierfall Cross;4344:Glacierfall Valley;4348:Whitepeak Spring;4355:Glacierfall Pass;4357:Whitepeak Tundra;0321:Springsump Basin;"
+    "0335:Springsump Wetland;0351:Springsump Melt;1314:Southgrove Escarp;1337:Southgrove Copse;1350:Southgrove Thicket;2315:Dryvein Cross;"
+    "2316:Sunstrand Shoal;2317:Sunstrand Delta;2319:Dryvein Plain;2320:Farshore Esker;2334:Dryvein Oasis;2335:Sunstrand Dunes;"
+    "2336:Farshore Heath;2348:Sunstrand Quicksands;3317:Battlebrae Peaks;3325:Stonelake Fields;3336:Stonelake Hillock;3358:Stonemouth Southbluff;"
+    "4336:Frostspring Passage;4351:Frostspring Volcano;4352:Whitewall Ridge;4359:Whitewall Pass;0311:Runnelvein Slough;0326:Runnelvein Bog;"
+    "0341:Runnelvein Sink;1310:Giantweald Copse;1327:Deepwood Gorge;1331:Giantweald Roots;1343:Deepwood Copse;1344:Giantweald Glade;"
+    "1356:Eye of the Forest;1357:Eldersleep;3339:Skylake Hinterlands;3353:Thunderrock Draw;4313:Floatshoal Floe;4318:Iceburn Firth;"
+    "4319:Flammog Fork;4328:Iceburn Peaks;4330:Flammog Valley;4342:Iceburn Cliffs;4346:Iceburn Tundra;4354:Flammog Desolation;"
+    "4356:Glacierfall Fissure;0317:Widemoor Delta;0318:Willowshade Mire;0319:Willowshade Lake;0320:Willowshade Icemarsh;0334:Widemoor Flats;"
+    "0345:Willowshade Sink;0348:Widemoor Fen;0350:Twinchannel Narrows;0357:Unhallowed Cloister;1323:Westweald Thicket;1334:Driftwood Glen;"
+    "1351:Westweald Shore;2312:Sandmount Strand;2314:Bleachskull Steppe;2318:Sandmount Esker;2321:Sandrift Steppe;2322:Sandrift Prairie;"
+    "2323:Sandrift Coast;2324:Sandrift Shore;2325:Farshore Bay;2333:Bleachskull Desert;2337:Sandrift Expanse;2338:Farshore Lagoon;"
+    "2349:Sandmount Desert;2350:Sandrift Dunes;2351:Farshore Drylands;2352:Sandrift Fringe;2353:Farshore Cape;2358:Sandmount Ascent;"
+    "3309:Braemore Upland;3318:Windgrass Border;3320:Windgrass Gully;3321:Windgrass Rill;3322:Windgrass Precipice;3331:Braemore Lowland;"
+    "3333:Windgrass Fields;3334:Windgrass Coast;3346:Highstone Mound;4314:Avalanche Ravine;4316:Frostbite Chasm;4320:Frostseep Ravine;"
+    "4335:Frostbite Mountain;4347:Frostseep Crevasse;0322:Longfen Marsh;0323:Mudfoot Sump;0337:Mudfoot Mounds;0352:Longfen Veins;"
+    "0359:Deathreach Priory;1324:Greenhollow Vale;1352:Greenhollow Copse;3315:Highstone Plains;3316:Battlebrae Flatland;3319:Highstone Grassland;"
+    "3323:Gravemound Brim;3324:Gravemound Hills;3337:Gravemound Slope;3349:Battlebrae Meadow;3350:Windgrass Terrace;3351:Gravemound Knoll;"
+    "3352:Gravemound Cliffs;3357:Highstone Loch;3359:Redtree Enclave;0346:Deathwisp Sink;0347:Deathwisp Bog;0349:Sunkenbough Woods;"
+    "0356:Black Monastery;0358:Sunkenbough Spring;1318:Rivercopse Crossing;1321:Driftwood Vale;1333:Hightree Borderlands;1346:Rivercopse Curve;"
+    "1348:Driftwood Hollow;1349:Rivercopse Path;1358:Darkbough Snag;1359:Rivercopse Fount;2310:Sunfang Ravine;2330:Sunfang Approach;"
+    "2331:Parchsand Cliffs;2343:Sunfang Cliffs;2344:Sunfang Wasteland;2356:Wailing Bulwark;2357:Sunfang Dawn;2359:Parchsand Drought;"
+    "3306:Murdergulch Cross;3307:Murdergulch Gap;3308:Razorrock Passage;3310:Razorrock Valley;3311:Highstone Meadow;3312:Battlebrae Plain;"
+    "3313:Battlebrae Lake;3314:Stonemouth Northbluff;3329:Thunderrock Rapids;3330:Razorrock Ravine;3332:Razorrock Edge;3335:Stonemouth Bay;"
+    "3340:Thunderrock Ascent;3341:Thunderrock Upland;3342:Murdergulch Trail;3343:Razorrock Chasm;3344:Razorrock Verge;3345:Razorrock Bank;"
+    "3347:Highstone Plateau;3348:Battlebrae Grassland;3354:Murdergulch Divide;3355:Murdergulch Ravine;3356:Razorrock Gulch;4333:Firesink Caldera;"
+    "4334:Whitecliff Peak;4349:Firesink Trench;4350:Whitecliff Expanse;4358:Avalanche Incline;0336:Longfen Arms;2311:Thirstwater Steppe;"
+    "2313:Dryvein Riverbed;2329:Thirstwater Waste;2332:Dryvein Steppe;2345:Dryvein End;2346:Thirstwater Gully;2347:Dryvein Confluence;"
+    "2360:Daemonium Keep;4300:Arthur's Rest;1012:Merlyn's Rest;0008:Morgana's Rest;0215:Murky Fen;0216:Fog Fen;"
+    "0217:Drownhorse Basin;0218:Slithertail Marsh;0219:Wanderlure Basin;0220:Falsestep Marsh;0221:Darkground Swamp;0222:Anklesnag Mire;"
+    "0223:Dusktree Swamp;1216:Flynsdell;1217:Pinecopse;1218:Deeproot Wood;1220:Aspenwood;1221:Spindlewood;"
+    "1222:Owlsong Glen;1223:Nightbloom Forest;2216:Dryfield Meadow;2217:Sandgust Cleft;2218:Longshadow Plain;2219:Flatriver Trough;"
+    "2220:Redstone Plain;2221:Flimmerair Steppe;2222:Goldshimmer Plain;3216:Kilmar Tor;3217:Carns Hill;3218:Brons Hill;"
+    "3219:Felniks Hill;3220:Adrens Hill;3221:Garrow Fell;3222:Broken Fell;4217:Pen Fenair;4218:Cairn Drain;"
+    "4219:Caulder Fissure;4220:Cairn Cloch;4221:Creag Dhor;4222:Creag Meagir;4223:Domhain Chasm;0301:Thetford Portal;"
+    "1301:Lymhurst Portal;2301:Bridgewatch Portal;3301:Martlock Portal;4301:Fort Sterling Portal;0302:0302;0303:0303;"
+    "0304:0304;1302:1302;1303:1303;1304:1304;2302:2302;2303:2303;"
+    "2304:2304;3302:3302;3303:3303;3304:3304;4302:4302;4303:4303;"
+    "4304:4304;5000:Brecilien;5001:Brecilien;5002:Brecilien Bank;5003:Brecilien Market;5100:Brecilien Weald;"
+    "5101:Brecilien Copse;5102:Brecilien Grove;5103:Brecilien Thicket;3010:3010;"
+).split(";") if x)
 CITY_ORDER = ["Thetford", "Fort Sterling", "Lymhurst", "Bridgewatch", "Martlock",
               "Caerleon", "Brecilien", "Black Market"]
 
@@ -179,6 +258,13 @@ def loc_name(raw):
     if name is None:
         return "Konum " + s
     return name + (" (" + suffix + ")" if suffix else "")
+
+
+def zone_name(ad):
+    """'Konum 3325' -> 'Stonelake Fields'. Bilinmeyen numara olduğu gibi kalır."""
+    if isinstance(ad, str) and ad.startswith("Konum "):
+        return ZONES.get(ad[6:].strip().lstrip("0") or "0", ad)
+    return ad
 
 
 def parse_expires(v):
@@ -511,6 +597,9 @@ def ingest_orders(orders):
     if not rows:
         return 0
     with db_lock:
+        yid = {x[0] for x in rows}
+        benim = any(yid <= b for b in BENIM_LISTE)   # kendi emir listem market sayfası değildir: rakipleri gizleme
+        gizlenen, kayit = [], []
         conn.executemany("""
             INSERT INTO orders(id,item,quality,location,location_raw,type,price,amount,expires_ts,first_seen,last_seen,gone)
             VALUES(?,?,?,?,?,?,?,?,?,?,?,0)
@@ -518,6 +607,8 @@ def ingest_orders(orders):
                 expires_ts=excluded.expires_ts, last_seen=excluded.last_seen,
                 location=excluded.location, gone=0""", rows)
         for (item, q, loc, typ), lst in groups.items():
+            if benim:
+                continue
             lst = clean(lst, typ) or lst
             prices = [p for p, _ in lst]
             # Market ucuzdan pahaliya (alis emirlerinde tersine) siralar. Sayfada gorunmeyen,
@@ -526,17 +617,19 @@ def ingest_orders(orders):
             # ama bu bakista gorunmeyen eski emirler de artik yok demektir.
             if typ == "offer":
                 best, edge = min(prices), max(prices)
-                conn.execute("""UPDATE orders SET gone=1 WHERE item=? AND quality=? AND location=?
-                    AND type='offer' AND gone=0 AND price<? AND last_seen<?""",
-                             (item, q, loc, edge if edge > best else best, now - 120))
+                kosul = "item=? AND quality=? AND location=? AND type='offer' AND gone=0 AND price<? AND last_seen<?"
+                deg = (item, q, loc, edge if edge > best else best, now - 120)
             else:
                 best, edge = max(prices), min(prices)
-                conn.execute("""UPDATE orders SET gone=1 WHERE item=? AND quality=? AND location=?
-                    AND type='request' AND gone=0 AND price>? AND last_seen<?""",
-                             (item, q, loc, edge if edge < best else best, now - 120))
+                kosul = "item=? AND quality=? AND location=? AND type='request' AND gone=0 AND price>? AND last_seen<?"
+                deg = (item, q, loc, edge if edge < best else best, now - 120)
+            gizlenen += [x[0] for x in conn.execute("SELECT id FROM orders WHERE " + kosul, deg)]
+            conn.execute("UPDATE orders SET gone=1 WHERE " + kosul, deg)
             best_amt = sum(a for p, a in lst if p == best)
-            conn.execute("INSERT INTO price_log VALUES(?,?,?,?,?,?,?,?)",
-                         (now, item, q, loc, typ, best, best_amt, len(lst)))
+            kayit.append(conn.execute("INSERT INTO price_log VALUES(?,?,?,?,?,?,?,?)",
+                                      (now, item, q, loc, typ, best, best_amt, len(lst))).lastrowid)
+        if not benim:
+            SON_YUKLER.append((yid, gizlenen, kayit))
         conn.commit()
     locs = sorted({k[2] for k in groups})
     items = sorted({display_name(k[0]) for k in groups})
@@ -665,6 +758,8 @@ COMBAT = {"me_id": None, "me": None, "chars": {}, "guild": {}, "start": int(time
           "autosave": False, "fame_ts": [], "eq": {}, "hp": {}, "fsrc": {}, "last": {}, "kills": 0, "fame_log": [],
           "might": None, "favor": None, "respec": 0.0, "inc": {}, "recaps": deque(maxlen=60), "duel": None,
           # parti: üyeler oyunun kimlik numarasıyla (guid) tutulur; pn = guid -> ad, pid = parti no, ptam = tam liste görüldü mü
+          # ft = oturumdaki ortak savaş süresi (sn), ft_last = son vuruş/iyileştirme zamanı
+          "ft": 0, "ft_last": 0,
           "pg": set(), "pn": {}, "pid": None, "ptam": False, "me_g": None, "log_ts": 0}
 PARTI_BAYAT = 30 * 60   # günlükteki son olay bundan eskiyse oradan okunan parti geçersiz sayılır
 SESSION_PATH = os.path.join(BASE, "savas_oturum.json")
@@ -779,6 +874,29 @@ def _active(p, ts):
     p["last"] = ts
 
 
+FT_GAP = 15           # ortak savaş saati: iki olay arası bundan uzunsa ara savaş sayılmaz
+
+
+def _saat(ts):
+    """Herkesin DPS'i aynı süreye bölünsün: ekranda savaş olan saniyeleri bir kez say."""
+    son = COMBAT["ft_last"]
+    if son and ts <= son:
+        return
+    COMBAT["ft"] += ts - son if son and ts - son <= FT_GAP else 1
+    COMBAT["ft_last"] = ts
+
+
+def _duzelt_ps(ps, sure):
+    """Kayıtlı oyuncu listesi: DPS'i ortak süreyle yeniden hesapla, parti dışındakilerin set bilgisini çıkar."""
+    sure = max(sure, 1)
+    for x in ps or []:
+        x["dps"] = round((x.get("dmg") or 0) / sure, 1)
+        x["hps"] = round((x.get("heal") or 0) / sure, 1)
+        if not (x.get("me") or x.get("party")):
+            x.update({"eq": None, "role": "", "cons": [], "ncons": 0})
+    return ps
+
+
 def _ours(name):
     return bool(name) and (name == COMBAT["me"] or name in COMBAT["party"])
 
@@ -792,7 +910,7 @@ def _enc_close(force_ts=None):
     tot = sum(p["dmg"] for p in e["players"].values())
     if tot <= 0 or dur < 3:
         return
-    ps = [x for x in _ps_out(e["players"], True) if x["dmg"] > 0 or x["heal"] > 0]
+    ps = [x for x in _ps_out(e["players"], True, dur) if x["dmg"] > 0 or x["heal"] > 0]
     ps.sort(key=lambda x: -x["dmg"])
     enc = {"start": e["start"], "end": e["last"], "dur": dur, "players": ps, "deaths": e["deaths"],
            "fame": round(COMBAT["fame"] - e["fame0"]), "silver": round(COMBAT["silver"] - e["silver0"]),
@@ -853,6 +971,7 @@ def _health(target, delta, causer, spell, ts, newhp=None, etype=None):
     if delta < 0:
         dmg = -delta
         if cname and causer != target:
+            _saat(ts)
             typ = {"1": "fiz", "2": "buyu"}.get(str(etype), "diger")
             for p in ([_pl(cname)] + ([_encp(e, cname)] if e else [])):
                 p["dmg"] += dmg
@@ -902,6 +1021,7 @@ def _health(target, delta, causer, spell, ts, newhp=None, etype=None):
         eff = delta
         if prev is not None and newhp is not None:
             eff = max(0.0, min(delta, newhp - prev))
+        _saat(ts)
         for p in ([_pl(cname)] + ([_encp(e, cname)] if e else [])):
             p["heal"] += delta
             p["eheal"] += eff
@@ -1282,28 +1402,31 @@ def _spname(k):
     return SPELLS[i] if 0 <= i < len(SPELLS) else None
 
 
-def _ps_out(players, with_spells=False):
+def _ps_out(players, with_spells=False, sure=None):
+    """sure = herkes için ortak savaş süresi (sn). Kişinin kendi vuruş süresine (act) bölmek, az vuranı üstte gösteriyordu.
+    Set bilgisi (silah, ekipman, iksir/yemek) yalnız oyuncunun kendisi ve partisi için verilir."""
     ps = []
     for n, p in players.items():
-        d = max(p["act"], 1)
-        eq = COMBAT["eq"].get(n)
-        x = {"name": n, "guild": COMBAT["guild"].get(n, ""), "me": n == COMBAT["me"], "party": n in COMBAT["party"],
+        d = max(sure or p["act"], 1)
+        biz = _ours(n)
+        eq = COMBAT["eq"].get(n) if biz else None
+        x = {"name": n, "guild": COMBAT["guild"].get(n, "") or ((BEN.get("guild") or "") if n == COMBAT["me"] else ""), "me": n == COMBAT["me"], "party": n in COMBAT["party"],
              "dmg": round(p["dmg"]), "heal": round(p["heal"]), "eheal": round(p.get("eheal", 0)), "over": round(p.get("over", 0)),
-             "taken": round(p["taken"]), "dps": round(p["dmg"] / d, 1), "hps": round(p["heal"] / d, 1), "dur": d,
+             "taken": round(p["taken"]), "dps": round(p["dmg"] / d, 1), "hps": round(p["heal"] / d, 1), "dur": max(p["act"], 1),
              "last": p["last"], "span": max(p["last"] - p["first"], 1) if p["first"] else 0, "hits": p["hits"],
              "deaths": p["deaths"], "kills": p["kills"], "big": round(p.get("big", 0)), "b5": round(p.get("b5", 0)),
              "b10": round(p.get("b10", 0)), "tgtn": len(p.get("tgt", {})), "eq": eq, "role": _role(eq),
              "bigsp": spell_name(p.get("bigsp")) if p.get("bigsp") is not None else None,
              "ncast": p.get("ncast", 0), "cpm": round(p.get("ncast", 0) / (max(p["act"], (p.get("clast") or 0) - (p.get("cfirst") or 0) + 1, 20) / 60.0), 1)
              if p.get("ncast") else 0,
-             "mana": round(p.get("mana", 0)), "ncons": sum(p.get("cons", {}).values())}
+             "mana": round(p.get("mana", 0)), "ncons": sum(p.get("cons", {}).values()) if biz else 0}
         if with_spells:
             x["sp"] = sorted(([spell_name(k), round(v), _spname(k)] for k, v in p["sp"].items()), key=lambda z: -z[1])[:15]
             x["hsp"] = sorted(([spell_name(k), round(v), _spname(k)] for k, v in p["hsp"].items()), key=lambda z: -z[1])[:10]
             x["typ"] = {k: round(v) for k, v in p.get("typ", {}).items()}
             x["tgt"] = sorted(([k, round(v)] for k, v in p.get("tgt", {}).items()), key=lambda z: -z[1])[:8]
             x["casts"] = sorted(([spell_name(k), v, _spname(k)] for k, v in p.get("casts", {}).items()), key=lambda z: -z[1])[:12]
-            x["cons"] = sorted(([spell_name(k), v, _spname(k)] for k, v in p.get("cons", {}).items()), key=lambda z: -z[1])[:8]
+            x["cons"] = sorted(([spell_name(k), v, _spname(k)] for k, v in p.get("cons", {}).items()), key=lambda z: -z[1])[:8] if biz else []
             x["src"] = sorted(([k, round(v)] for k, v in p.get("src", {}).items()), key=lambda z: -z[1])[:8]
             x["insp"] = sorted(([spell_name(k), round(v), _spname(k)] for k, v in p.get("insp", {}).items()), key=lambda z: -z[1])[:8]
             x["hin"] = sorted(([k, round(v)] for k, v in p.get("hin", {}).items()), key=lambda z: -z[1])[:6]
@@ -1322,15 +1445,16 @@ def api_savas():
     if COMBAT["party"]:
         for n in COMBAT["party"] | ({COMBAT["me"]} if COMBAT["me"] else set()):
             oyn.setdefault(n, _blank())
-    ps = _ps_out(oyn, True)
+    ps = _ps_out(oyn, True, COMBAT["ft"])
     keep = {p["name"] for p in ps[:8]} | {p["name"] for p in ps if p["me"] or p["party"]}
     tl = [[b, {n: round(v) for n, v in row.items() if n in keep}] for b, row in sorted(COMBAT["tl"].items()) if b >= COMBAT["start"]]
     cur = None
     if COMBAT["enc"]:
         ce = COMBAT["enc"]
-        cur = {"start": ce["start"], "end": ce["last"], "dur": max(ce["last"] - ce["start"], 1), "players": _ps_out(ce["players"])}
+        csure = max(ce["last"] - ce["start"], 1)
+        cur = {"start": ce["start"], "end": ce["last"], "dur": csure, "players": _ps_out(ce["players"], False, csure)}
     m0, m1 = COMBAT["money0"], COMBAT["money"]
-    return {"me": COMBAT["me"], "start": COMBAT["start"], "dps_start": max(COMBAT.get("dps_start") or 0, COMBAT["start"]), "now": now, "players": ps, "fame": round(COMBAT["fame"]),
+    return {"me": COMBAT["me"], "start": COMBAT["start"], "dps_start": max(COMBAT.get("dps_start") or 0, COMBAT["start"]), "now": now, "ft": COMBAT["ft"], "players": ps, "fame": round(COMBAT["fame"]),
             "silver": round(COMBAT["silver"]), "loot": COMBAT["loot"][-500:], "party": sorted(COMBAT["party"]),
             "party_adsiz": sum(1 for g in COMBAT["pg"] if g not in COMBAT["pn"] and g != COMBAT["me_g"]),
             "deaths": COMBAT["deaths"][-100:], "tl": tl[-720:], "encs": list(COMBAT["encs"])[:40], "enc": cur,
@@ -1367,7 +1491,20 @@ def savas_save(body):
 def api_fights():
     with db_lock:
         rows = conn.execute("SELECT id, ts, name, data FROM fights ORDER BY id DESC LIMIT 300").fetchall()
-    return {"rows": [{"id": i, "ts": t, "name": n, **json.loads(d)} for i, t, n, d in rows]}
+    out = []
+    for i, t, n, d in rows:
+        f = json.loads(d)
+        # 1.35 öncesi kayıtlar kişinin kendi süresine bölünmüştü: gösterirken ortak süreyle düzelt (veritabanı değişmez).
+        # Elle kaydedilen eski oturumda savaş süresi yazmıyor; en uzun kişisel savaş süresi alınır.
+        sure = f.get("ft") or (f.get("now", 0) - f.get("start", 0) if f.get("auto")
+                               else max([p.get("dur") or 0 for p in f.get("players") or []] or [0]))
+        _duzelt_ps(f.get("players"), sure)
+        f["ft"] = max(int(sure), 1)
+        if f.get("zone"):
+            f["zone"] = zone_name(f["zone"])
+        n = re.sub(r"Konum \d+", lambda m: zone_name(m.group(0)), n or "")
+        out.append({"id": i, "ts": t, "name": n, **f})
+    return {"rows": out}
 
 
 def fights_post(body):
@@ -1444,18 +1581,18 @@ def savas_reset(kapsam="hepsi"):
     _enc_close()
     now = time.time()
     if kapsam == "dps":
-        COMBAT.update({"players": {}, "tl": {}, "enc": None, "dps_start": int(now), "dps_reset_ts": now})
+        COMBAT.update({"players": {}, "tl": {}, "enc": None, "ft": 0, "ft_last": 0, "dps_start": int(now), "dps_reset_ts": now})
     else:
         kapsam = "hepsi"
         COMBAT.update({"start": int(now), "players": {}, "fame": 0.0, "silver": 0.0, "loot": [], "deaths": [],
                        "tl": {}, "money0": COMBAT["money"], "fsrc": {}, "fame_log": [], "kills": 0, "respec": 0.0,
-                       "inc": {}, "enc": None, "last": {}, "hp": {}, "duel": None, "reset_ts": now,
+                       "inc": {}, "enc": None, "last": {}, "hp": {}, "duel": None, "reset_ts": now, "ft": 0, "ft_last": 0,
                        "dps_start": int(now), "dps_reset_ts": now})
     session_save()
     return {"ok": True, "kapsam": kapsam, "reset_ts": int(now)}
 
 
-SESSION_KEYS = ("start", "fame", "silver", "loot", "deaths", "fame_log", "fsrc", "kills", "respec", "money0", "autosave", "gap")
+SESSION_KEYS = ("start", "fame", "silver", "loot", "deaths", "fame_log", "fsrc", "kills", "respec", "money0", "autosave", "gap", "ft", "ft_last", "dps_start")
 
 
 def session_save():
@@ -1493,7 +1630,13 @@ def session_load(max_age=3 * 3600):
             b["win"] = deque()
             COMBAT["players"][n] = b
         COMBAT["tl"] = {int(b): row for b, row in snap.get("tl") or []}
-        COMBAT["encs"].extend(snap.get("encs") or [])
+        for e in snap.get("encs") or []:
+            _duzelt_ps(e.get("players"), e.get("dur") or 1)
+            e["zone"] = zone_name(e.get("zone") or "")
+            COMBAT["encs"].append(e)
+        if not snap.get("ft"):   # 1.35 öncesi oturum: ortak süreyi karşılaşmalardan çıkar
+            COMBAT["ft"] = max([sum(e.get("dur") or 0 for e in COMBAT["encs"] if e.get("start", 0) >= COMBAT["start"])] +
+                               [p["act"] for p in COMBAT["players"].values()])
         COMBAT["recaps"].extend(snap.get("recaps") or [])
     except Exception as e:
         log_error("oturum-yukle", e)
@@ -1885,6 +2028,7 @@ def upd_check():
     UPD["checked"] = int(time.time())
 
 
+UPD_BEKLE = 5
 EKSIK_INDIR = {}
 
 
@@ -1934,7 +2078,29 @@ def upd_loop():
         time.sleep(6 * 3600)
 
 
+_upd_kilit = threading.Lock()
+
+
+def _upd_indir():
+    """Listedeki bütün dosyaları indirip parmak iziyle doğrular; biri tutmazsa ValueError."""
+    got = {}
+    for name, x in UPD["files"].items():
+        req = urllib.request.Request(x["url"] + ("&" if "?" in x["url"] else "?") + "t=%d" % int(time.time()),
+                                     headers={"User-Agent": "Kervan/" + KERVAN_VER, "Cache-Control": "no-cache"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            data = r.read()
+        if hashlib.sha256(data).hexdigest() != x["sha256"]:
+            raise ValueError("%s doğrulanamadı (sha256 tutmuyor); hiçbir dosya değiştirilmedi." % name)
+        got[name] = data
+    return got
+
+
 def upd_post(body):
+    with _upd_kilit:
+        return _upd_post(body)
+
+
+def _upd_post(body):
     b = json.loads(body.decode("utf-8") or "{}")
     if b.get("islem") == "adres":
         u = (b.get("url") or "").strip()
@@ -1948,18 +2114,22 @@ def upd_post(body):
         upd_check()
         return {"ok": True, **UPD}
     if b.get("islem") == "uygula":
+        if UPD["state"] == "yuklendi":
+            return {"ok": False, "hata": "Güncelleme zaten yüklendi; Kervan yeniden başlıyor."}
+        upd_check()   # eldeki liste 6 saat eski olabilir: her zaman yayındaki son listeyi kullan
+        if UPD.get("err"):
+            return {"ok": False, "hata": "Güncelleme listesi alınamadı: " + UPD["err"]}
         if not UPD.get("update"):
             return {"ok": False, "hata": "Uygulanacak güncelleme yok."}
-        got = {}
         try:
-            for name, x in UPD["files"].items():
-                req = urllib.request.Request(x["url"] + ("&" if "?" in x["url"] else "?") + "t=%d" % int(time.time()),
-                                             headers={"User-Agent": "Kervan/" + KERVAN_VER})
-                with urllib.request.urlopen(req, timeout=60) as r:
-                    data = r.read()
-                if hashlib.sha256(data).hexdigest() != x["sha256"]:
-                    raise ValueError("%s doğrulanamadı (sha256 tutmuyor); hiçbir dosya değiştirilmedi." % name)
-                got[name] = data
+            try:
+                got = _upd_indir()
+            except ValueError:   # yayın tam o sırada değişmiş olabilir: listeyi bir kez daha alıp dene
+                time.sleep(UPD_BEKLE)
+                upd_check()
+                if UPD.get("err"):
+                    raise
+                got = _upd_indir()
             bak = os.path.join(BASE, "yedek", "surum_" + KERVAN_VER + "_" + datetime.now().strftime("%Y%m%d_%H%M%S"))
             os.makedirs(bak, exist_ok=True)
             for name in got:   # önce hepsinin yedeği, sonra değiştirme
@@ -1999,8 +2169,318 @@ def upd_post(body):
             with open(RESTART_FLAG, "w") as f:
                 f.write(UPD["latest"] or "")
             threading.Thread(target=lambda: (time.sleep(1), session_save(), SERVER.shutdown()), daemon=True).start()
-        return {"ok": True, "yedek": bak, "dosyalar": sorted(got), "yeniden": bool(b.get("yeniden"))}
+        return {"ok": True, "surum": UPD["latest"], "yedek": bak, "dosyalar": sorted(got), "yeniden": bool(b.get("yeniden"))}
     return {"ok": False, "hata": "bilinmeyen işlem"}
+
+
+# ---------------------------------------------------------------- Oyundan kendiliğinden okunanlar: uzmanlık, focus, açık emirler
+# Hepsi Data Client'ın -debug günlüğünden gelir; oyuna ya da başka yere hiçbir şey gönderilmez.
+KRK_PATH = os.path.join(BASE, "karakter_verisi.json")
+KRK = {"k": {}, "kirli": False, "yazildi": 0}
+ACH = {"ad": [], "gear": {}}     # ad = oyundaki sıra -> uzmanlık adı; gear = eşya hattı -> [(uzmanlık adı, FCE/seviye)]
+UZ_BEKLE = {}                    # çözülmeyi bekleyen uzmanlık listesi
+EMIR_OFS = {"1": 0, "2": 0}
+SON_YUKLER = deque(maxlen=12)    # son market yükleri: (emir id'leri, gizlenen emirler, price_log satırları)
+BENIM_LISTE = deque(maxlen=12)   # oyunun "Emirlerim" listelerindeki id kümeleri
+_RE_EMIR = re.compile(r'\\"Id\\":(\d+),\\"UnitPriceSilver\\":(\d+),.*?\\"Amount\\":(\d+),.*?\\"AuctionType\\":\\"(\w+)')
+_RE_KEND = re.compile(r' 2:([12]) 253:81\b')
+
+
+def krk_yukle():
+    try:
+        with open(KRK_PATH, encoding="utf-8") as f:
+            KRK["k"] = json.load(f).get("k") or {}
+    except (OSError, ValueError, AttributeError):
+        pass
+
+
+def krk_kaydet(zorla=False):
+    if not KRK["kirli"] or (not zorla and time.time() - KRK["yazildi"] < 10):
+        return
+    try:
+        json_yaz(KRK_PATH, {"k": KRK["k"]}, ensure_ascii=False)
+        KRK["kirli"] = False
+    except OSError as e:
+        log_error("karakter-verisi", e)
+    KRK["yazildi"] = time.time()
+
+
+def _krk(ad):
+    return KRK["k"].setdefault(ad, {})
+
+
+def _log_ts(line):
+    m = _RE_LOGTS.search(line)
+    return int(datetime.fromisoformat(m.group(1)).timestamp()) if m else int(time.time())
+
+
+def ach_yukle(path):
+    """achievements.xml: uzmanlıkların oyundaki sırası ve ekipman craft'ında seviye başına focus verimi (FCE)."""
+    import fnmatch
+    import xml.etree.ElementTree as ET
+    els = [c for c in ET.parse(path).getroot() if c.tag != "template"]
+    ad = [c.get("id") or "" for c in els]
+    hatlar = {}
+    for u in set(ITEM_INDEX.values()):
+        m = re.match(r"T([4-8])_([A-Z0-9_]+)$", u)
+        if m and not m.group(2).endswith(("_BP", "_QUESTITEM")):
+            hatlar.setdefault(m.group(2), u)
+    gear = {}
+    for c in els:
+        if not (c.get("id") or "").startswith("CRAFT_") or "_REFINE" in c.get("id"):
+            continue
+        for b in c.findall("./baserewards/bonus"):
+            if b.get("type") != "craftingfocuscostreduction":
+                continue
+            ps = [x.get("pattern") or "" for x in b.findall("itempattern")]
+            rx = re.compile("|".join(fnmatch.translate(p) for p in ps)) if ps else None
+            for h, u in hatlar.items():
+                if rx and rx.match(u):
+                    gear.setdefault(h, []).append((c.get("id"), float(b.get("bonus")) * 100))
+    if len(ad) < 500 or "CRAFT_REFINE_HIDE_T6" not in ad:
+        raise ValueError("beklenmeyen uzmanlık dosyası")
+    ACH["gear"], ACH["ad"] = gear, ad
+
+
+def ach_background():
+    try:
+        path = os.path.join(RAW_DIR, "achievements.xml")
+        if not (os.path.exists(path) and time.time() - os.path.getmtime(path) < 7 * 86400):
+            os.makedirs(RAW_DIR, exist_ok=True)
+            try:
+                with urllib.request.urlopen(DUMPS + "achievements.xml", timeout=120) as r:
+                    data = r.read()
+                with open(path + ".tmp", "wb") as f:
+                    f.write(data)
+                os.replace(path + ".tmp", path)
+            except Exception:
+                if not os.path.exists(path):
+                    raise
+        for _ in range(60):          # eşya listesi günlük okuyucusunda yükleniyor
+            if ITEM_INDEX:
+                break
+            time.sleep(1)
+        ach_yukle(path)
+    except Exception as e:
+        log_error("uzmanlik-listesi", e)
+
+
+def _sayilar(v):
+    """'[1 2 3]' listesi ya da '[]byte(len=3) 010203' -> sayılar; kısaltılmışsa None."""
+    if isinstance(v, list):
+        return [int(x) for x in v] if all(re.match(r"^\d+$", x) for x in v) else None
+    m = re.match(r"^\[\]byte\(len=(\d+)\) ([0-9a-f]+)$", v or "")
+    if not m or len(m.group(2)) != 2 * int(m.group(1)):
+        return None
+    return list(bytes.fromhex(m.group(2)))
+
+
+def seviye_coz(ids, v, ipucu):
+    """Seviye baytları günlükte '32×4' gibi kısaltılıyor; '500×45' birden çok biçimde okunabildiği için uzunluk ve
+    ilerleme satırlarındaki bilinen seviyelerle (ipucu) eşleştirilir. Kesin olmayan uzmanlıklar sonuca konmaz."""
+    d = _sayilar(v)
+    if d is not None:
+        return dict(zip(ids, d)) if len(d) == len(ids) else {}
+    m = re.match(r"^\[\]byte\(len=(\d+)\) ([0-9a-f×]+)$", v or "")
+    if not m or int(m.group(1)) != len(ids):
+        return {}
+    h, n, NEG = m.group(2), len(ids), -10 ** 9
+    puan = lambda q, x: 0 if ids[q] not in ipucu else (1 if ipucu[ids[q]] == x else -3)
+
+    def adimlar(i, j):
+        if not re.match(r"[0-9a-f]{2}", h[i:i + 2]):
+            return
+        x = int(h[i:i + 2], 16)
+        if h[i + 2:i + 3] == "×":
+            e = i + 3
+            while e < len(h) and h[e].isdigit() and e - i - 3 < 3:
+                e += 1
+                c = int(h[i + 3:e])
+                if c >= 2 and j + c <= n:
+                    yield e, j + c, x, sum(puan(q, x) for q in range(j, j + c))
+        elif j < n:
+            yield i + 2, j + 1, x, puan(j, x)
+    # erişilebilen durumlar, sonra sondan başa en iyi puan
+    durum, sira = {(0, 0)}, [(0, 0)]
+    for s in sira:
+        for e, j, _, _ in adimlar(*s):
+            if (e, j) not in durum:
+                durum.add((e, j))
+                sira.append((e, j))
+    iyi = {}
+    for i, j in sorted(durum, reverse=True):
+        iyi[(i, j)] = (0 if j == n else NEG) if i >= len(h) else \
+            max([p + iyi[(e, k)] for e, k, _, p in adimlar(i, j) if iyi[(e, k)] > NEG // 2] or [NEG])
+    if iyi[(0, 0)] <= NEG // 2:
+        return {}
+    # en iyi yolların hepsini gez: bir uzmanlık hepsinde aynı değerdeyse kesindir
+    aday, kuyruk, gor = [set() for _ in ids], [(0, 0)], {(0, 0)}
+    for i, j in kuyruk:
+        for e, k, x, p in adimlar(i, j):
+            if iyi[(e, k)] > NEG // 2 and p + iyi[(e, k)] == iyi[(i, j)]:
+                for q in range(j, k):
+                    aday[q].add(x)
+                if (e, k) not in gor:
+                    gor.add((e, k))
+                    kuyruk.append((e, k))
+    return {ids[q]: next(iter(a)) for q, a in enumerate(aday) if len(a) == 1}
+
+
+def _uz_isle(zorla=False):
+    """Toplanan uzmanlık olayını, hangi karakterin olduğu belli olunca çöz ve sakla."""
+    b = UZ_BEKLE
+    if not b or not ACH["ad"]:
+        return
+    if not (zorla or b["n"] >= 3 or time.time() - b["geldi"] > 2):
+        return
+    if b["p"].get(0) != COMBAT["me_id"] or not COMBAT["me"]:
+        if time.time() - b["geldi"] > 30:
+            b.clear()
+        return
+    p, ipucu, ts = b["p"], b["ipucu"], b["ts"]
+    b.clear()
+    tam, ids = _sayilar(p.get(1)) or [], _sayilar(p.get(2))
+    if not ids or max(ids + tam) >= len(ACH["ad"]):
+        return
+    lv = seviye_coz(ids, p.get(3), ipucu)
+    lv.update({i: 100 for i in tam})
+    yeni = {ACH["ad"][i]: s for i, s in lv.items() if ACH["ad"][i].startswith(("CRAFT_", "FARM_"))}
+    k = _krk(COMBAT["me"])
+    eski = k.get("uz") or {}
+    if ts < k.get("uz_ts", 0) or not yeni:
+        return
+    # Seviye düşmez. Birden çok düşüş görülürse oyun güncellenmiş, sıra kaymış olabilir: eski doğru değerleri koru.
+    dusen = [a for a, s in yeni.items() if s < eski.get(a, 0)]
+    if len(dusen) >= 3:
+        log_error("uzmanlik", "seviye listesi öncekiyle uyuşmuyor (%d düşüş); eski değerler korundu" % len(dusen))
+        return
+    k["uz"] = {**eski, **yeni}
+    k["uz_ts"] = ts
+    KRK["kirli"] = True
+
+
+def emir_listesi(line):
+    """Oyundaki 'Emirlerim' sekmesinin yanıtı (2:1 satış, 2:2 alış). O şehirdeki açık emirlerin tamamıdır."""
+    m = _RE_KEND.search(line[-60:])
+    ad = COMBAT["me"] or BEN.get("ad")
+    if not m or not ad:
+        return
+    L = [[int(a), int(b) / PRICE_DIVISOR, int(c)] for a, b, c, _ in _RE_EMIR.findall(line)]
+    ids = {x[0] for x in L}
+    ts, ofs = _log_ts(line), EMIR_OFS.get(m.group(1), 0)
+    sehir = MAILSTAT.get("loc")
+    with db_lock:
+        if L:
+            BENIM_LISTE.append(ids)
+            for y in list(SON_YUKLER):    # bu liste market sayfası sanıldıysa gizlediği rakip emirleri geri getir
+                if y[0] == ids:
+                    conn.executemany("UPDATE orders SET gone=0 WHERE id=?", [(i,) for i in y[1]])
+                    conn.executemany("DELETE FROM price_log WHERE rowid=?", [(i,) for i in y[2]])
+                    SON_YUKLER.remove(y)
+            conn.commit()
+        if not sehir and L:
+            r = conn.execute("SELECT location FROM orders WHERE id IN (%s) LIMIT 1" % ",".join(map(str, ids))).fetchone()
+            sehir = r[0] if r else None
+    if not sehir:
+        return
+    sehir = sehir.replace(" Portal", "")     # portal şehrinin marketi asıl şehirle ortak
+    e = _krk(ad).setdefault("emir", {}).setdefault(sehir, {})
+    yon = "sell" if m.group(1) == "1" else "buy"
+    if ts < (e.get(yon) or {}).get("ts", 0):
+        return
+    if ofs and e.get(yon):
+        L = [x for x in e[yon]["l"] if x[0] not in ids] + L
+    e[yon] = {"ts": ts, "l": L}
+    KRK["kirli"] = True
+
+
+def karakter_satir(line):
+    m = _RE_EVNAME.search(line)
+    if not m:
+        return
+    ad = m.group(1)
+    if ad == "opAuctionGetMyOpenAuctions":
+        p = _params(line)
+        EMIR_OFS[p.get(9) or "1"] = int(_num(p.get(10), 0))
+    elif ad == "opAuctionGetOffers":
+        emir_listesi(line)
+    elif ad == "evFullAchievementInfo":
+        UZ_BEKLE.clear()
+        UZ_BEKLE.update(p=_params(line), ipucu={}, n=0, ts=_log_ts(line), geldi=time.time())
+    elif ad == "evFullAchievementProgressInfo" and UZ_BEKLE:
+        p = _params(line)
+        a, b = _sayilar(p.get(1)), _sayilar(p.get(2))
+        UZ_BEKLE["n"] += 1
+        if a and b and len(a) == len(b):
+            UZ_BEKLE["ipucu"].update(zip(a, b))
+    elif ad == "evAchievementProgressInfo":
+        p = _params(line)
+        i, s, k = int(_num(p.get(1), -1)), int(_num(p.get(2), -1)), KRK["k"].get(COMBAT["me"] or "")
+        if k and k.get("uz") and p.get(0) == COMBAT["me_id"] and 0 <= i < len(ACH["ad"]):
+            a = ACH["ad"][i]
+            if a.startswith(("CRAFT_", "FARM_")) and 0 < s - k["uz"].get(a, 0) <= 5:
+                k["uz"][a] = s
+                k["uz_ts"] = max(k.get("uz_ts", 0), _log_ts(line))
+                KRK["kirli"] = True
+    elif ad == "evCraftingFocusUpdate":
+        p = _params(line)
+        f, ts = _num(p.get(3), None), _log_ts(line)
+        if f is not None and COMBAT["me"] and p.get(0) == COMBAT["me_id"]:
+            k = _krk(COMBAT["me"])
+            if ts >= (k.get("focus") or [0, 0])[1]:
+                k["focus"] = [round(f), ts]
+                KRK["kirli"] = True
+    elif ad == "opJoin":
+        p = _params(line)
+        if p.get(2) and p.get(28):   # 28 = focus tavanı, 30 = saniyede dolan (premium yoksa gelmez)
+            _krk(p[2])["dolum"] = [_num(p.get(28), 30000), _num(p.get(30), 0.0)]
+
+
+KRK_KEYS = (b"]opAuctionGetMyOpenAuctions", b"]evFullAchievement", b"]evAchievementProgressInfo", b"]evCraftingFocusUpdate")
+
+
+def krk_ilgili(raw):
+    return any(k in raw for k in KRK_KEYS) or (b"]opAuctionGetOffers" in raw and b"OperationResponse" in raw and b" 2:" in raw[-60:])
+
+
+COOK_AD = {"MEAT": "butcher", "PRODUCTS": "ingredients", "OMELETTE": "omelettes", "PIE": "pies", "ROAST": "roasts",
+           "SALAD": "salads", "SANDWICH": "sandwiches", "SOUP": "soups", "STEW": "stews"}
+
+
+def api_karakter():
+    now, out = int(time.time()), {}
+    for ad, k in list(KRK["k"].items()):
+        x = {}
+        uz = k.get("uz")
+        if uz:
+            x["uz_ts"] = k.get("uz_ts", 0)
+            x["ref"] = {f: [uz.get("CRAFT_REFINE_%s_T%d" % (f, t), 0) for t in range(4, 9)]
+                        for f in ("ORE", "HIDE", "FIBER", "WOOD", "ROCK")}
+            x["cook"] = {v: uz.get("FARM_COOK_" + n, 0) for n, v in COOK_AD.items()}
+            g = {}
+            for hat, bs in ACH["gear"].items():
+                fce = sum(uz.get(a, 0) * v for a, v in bs)
+                if fce:
+                    oz = [a for a, v in bs if v >= 200]
+                    ana = [a for a, v in bs if v < 200 and any(o.startswith(a + "_") for o in oz)]
+                    g[hat] = [max([uz.get(a, 0) for a in oz] or [0]), max([uz.get(a, 0) for a in ana] or [0]), round(fce)]
+            x["gear"] = g
+        if k.get("focus"):
+            f, ts = k["focus"]
+            tavan, hiz = k.get("dolum") or [30000, 0.0]
+            x["focus"] = {"v": f, "ts": ts, "simdi": int(max(f, min(tavan, f + max(0, now - ts) * hiz))), "tavan": int(tavan)}
+        ids = [i[0] for e in (k.get("emir") or {}).values() for y in e.values() for i in y["l"]]
+        if k.get("emir"):
+            with db_lock:
+                bil = {r[0]: r[1:] for n in range(0, len(ids), 400) for r in conn.execute(
+                    "SELECT id, item, quality, expires_ts FROM orders WHERE id IN (%s)" % ",".join(map(str, ids[n:n + 400])))}
+            x["emir"] = [{"oid": i, "id": bil[i][0], "q": bil[i][1], "city": c, "side": yon, "price": f, "qty": a, "ts": y["ts"], "kim": ad}
+                         for c, e in k["emir"].items() for yon, y in e.items() for i, f, a in y["l"]
+                         if i in bil and not (bil[i][2] and bil[i][2] < now)]
+            x["emir_ts"] = {c: max(y["ts"] for y in e.values()) for c, e in k["emir"].items() if e}
+        if x:
+            out[ad] = x
+    return {"k": out, "ben": BEN.get("ad"), "now": now}
 
 
 def mail_log_loop():
@@ -2040,16 +2520,33 @@ def mail_log_loop():
                             elif b"Updating player location to" in raw:
                                 m = re.search(rb"location to (\S+?)\.?\s*$", raw.strip())
                                 if m:
-                                    MAILSTAT["loc"] = loc_name(m.group(1).decode())
+                                    MAILSTAT["loc"] = zone_name(loc_name(m.group(1).decode()))
                                     MAILSTAT["loc_ts"] = int(time.time())
                                     MAILSTAT["noloc_ts"] = 0
+                                    MAILSTAT["dustu_ts"] = 0
+                            elif raw.startswith(b"FATA["):
+                                # Data Client kapandı (ör. guild penceresindeki bölge listesi): başlatıcı yeniden açar,
+                                # ama bölge değişene kadar konumu bilmez ve fiyat göndermez
+                                if not first:
+                                    MAILSTAT["dustu_ts"] = int(time.time())
                             elif b"not yet been set" in raw:
                                 MAILSTAT["noloc_ts"] = int(time.time())
+                            elif krk_ilgili(raw):
+                                karakter_satir(raw.decode("utf-8", "replace"))
                             elif any(k in raw for k in COMBAT_KEYS):
-                                combat_line(raw.decode("utf-8", "replace"), not first)
+                                line = raw.decode("utf-8", "replace")
+                                if b"]opJoin - 0" in raw:
+                                    karakter_satir(line)
+                                combat_line(line, not first)
+                                if b"]opJoin - 0" in raw:
+                                    _uz_isle()
+                            if UZ_BEKLE and UZ_BEKLE["n"] >= 3:
+                                _uz_isle()
                         pos += cut + 1
                         if first:
                             _party_bayat()
+                _uz_isle()
+                krk_kaydet()
                 MAILSTAT["pos"] = pos
                 MAILSTAT["log_ts"] = int(st.st_mtime)
             first = False
@@ -2160,9 +2657,12 @@ def api_gold(qs):
 SETTINGS_PATH = os.path.join(BASE, "ayarlar.json")
 
 
+_ayar_kilit = threading.Lock()
+
+
 def api_settings():
     try:
-        with open(SETTINGS_PATH, encoding="utf-8") as f:
+        with _ayar_kilit, open(SETTINGS_PATH, encoding="utf-8") as f:
             return {"s": json.load(f)}
     except (OSError, ValueError):
         return {"s": None}
@@ -2170,10 +2670,20 @@ def api_settings():
 
 def settings_post(body):
     data = json.loads(body.decode("utf-8") or "{}")
+    metin = json.dumps(data.get("s") or {}, ensure_ascii=False)
     tmp = SETTINGS_PATH + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(data.get("s") or {}, f, ensure_ascii=False)
-    os.replace(tmp, SETTINGS_PATH)
+    # Ana pencere ile Mini aynı anda kaydedebilir: sıraya al. Antivirüs dosyayı kısa süre tutarsa birkaç kez dene.
+    with _ayar_kilit:
+        for i in range(8):
+            try:
+                with open(tmp, "w", encoding="utf-8") as f:
+                    f.write(metin)
+                os.replace(tmp, SETTINGS_PATH)
+                break
+            except PermissionError:
+                if i == 7:
+                    raise
+                time.sleep(0.05 * (i + 1))
     return {"ok": True}
 
 
@@ -2833,6 +3343,8 @@ class Handler(BaseHTTPRequestHandler):
                     return self.send(200, f.read(), "text/plain; charset=utf-8")
             if u.path == "/api/guncelle":
                 return self.send(200, dict({k: v for k, v in UPD.items() if k != "files"}, n=len(UPD["files"])))
+            if u.path == "/api/karakter":
+                return self.send(200, api_karakter())
             if u.path == "/api/savas":
                 return self.send(200, api_savas())
             if u.path == "/api/settings":
@@ -2933,6 +3445,8 @@ def main():
     threading.Thread(target=backup_loop, daemon=True).start()
     threading.Thread(target=mail_log_loop, daemon=True).start()
     threading.Thread(target=spells_background, daemon=True).start()
+    krk_yukle()
+    threading.Thread(target=ach_background, daemon=True).start()
     threading.Thread(target=adc_update_loop, daemon=True).start()
     session_load()
     _ben_yukle()
