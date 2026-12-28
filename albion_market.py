@@ -34,7 +34,7 @@ import hashlib
 import html
 import shutil
 
-KERVAN_VER = "1.39"
+KERVAN_VER = "1.40"
 
 # ---------------------------------------------------------------- ayarlar
 PORT = 8090
@@ -258,6 +258,7 @@ def init_db():
         CREATE TABLE IF NOT EXISTS ledger(
             id INTEGER PRIMARY KEY AUTOINCREMENT, mail_id INT UNIQUE, ts INT, kind TEXT,
             item TEXT, quality INT, location TEXT, amount INT, price REAL, note TEXT);
+        CREATE TABLE IF NOT EXISTS posta(id INTEGER PRIMARY KEY, typ TEXT, loc TEXT, ts INT);
         """)
         conn.commit()
 
@@ -627,7 +628,7 @@ def clean(lst, typ, key=lambda x: x[0]):
     return [x for x in lst if med / 10 <= key(x) <= med * 10]
 
 
-def ingest_orders(orders):
+def ingest_orders(orders, sayfa=True):
     now = int(time.time())
     groups = {}
     rows = []
@@ -655,7 +656,7 @@ def ingest_orders(orders):
         return 0
     with db_lock:
         yid = {x[0] for x in rows}
-        benim = any(yid <= b for b in BENIM_LISTE)   # kendi emir listem market sayfası değildir: rakipleri gizleme
+        benim = not sayfa or any(yid <= b for b in BENIM_LISTE)   # kendi emir listem market sayfası değildir: rakipleri gizleme
         gizlenen, kayit = [], []
         conn.executemany("""
             INSERT INTO orders(id,item,quality,location,location_raw,type,price,amount,expires_ts,first_seen,last_seen,gone)
@@ -743,8 +744,15 @@ def _mail_loc(x):
     return x
 
 
+def _posta_bilgi(mid):
+    """Posta listesi oturumda bir kez gelir; Kervan sonradan açıldıysa kayıtlı bilgiyi kullan."""
+    with db_lock:
+        r = conn.execute("SELECT typ, loc, ts FROM posta WHERE id=?", (mid,)).fetchone()
+    return tuple(r) if r else None
+
+
 def _mail_save(mid, body):
-    info = MAILINFO.get(mid)
+    info = MAILINFO.get(mid) or _posta_bilgi(mid)
     if not info:
         MAILPEND[mid] = body
         return 0
@@ -784,18 +792,74 @@ def _mail_line(line):
         locs = re.findall(r'"([^"]*)"', b.group(1))
         types = re.findall(r'"([^"]*)"', c.group(1))
         times = [int(x) for x in d.group(1).split()] if d else []
+        yeni = []
         for i, mid in enumerate(ids):
             MAILINFO[mid] = (types[i] if i < len(types) else "",
                              _mail_loc(locs[i]) if i < len(locs) else "",
                              ticks_to_unix(times[i]) if i < len(times) else 0)
+            if "ORDER_FINISHED" in MAILINFO[mid][0]:
+                yeni.append((mid,) + MAILINFO[mid])
             if mid in MAILPEND:
                 _mail_save(mid, MAILPEND.pop(mid))
+        if yeni:
+            with db_lock:
+                conn.executemany("INSERT OR IGNORE INTO posta(id, typ, loc, ts) VALUES(?,?,?,?)", yeni)
+                conn.commit()
     elif "opReadMail - 0:" in line:
         m = _RE_READ.search(line)
         if m:
             MAILSTAT["read"] += 1
             _mail_save(int(m.group(1)), m.group(2))
 
+
+
+# ---------------------------------------------------------------- markette anında alım-satım
+# Oyun bunun için posta göndermez. İstekte emrin numarası ve adet var; hangi alanın adet olduğuna güvenilmez:
+# kayıt ancak hemen ardından gelen silver değişimi emrin fiyatı × adet ile birebir tutuyorsa yazılır.
+ANLIK = {"para": None, "bekle": []}
+ANLIK_ALIS, ANLIK_SURE = "opAuctionBuyOffer", 15
+
+
+def anlik_ilgili(raw):
+    return b"]evUpdateMoney" in raw or (b"OperationRequest" in raw and (b"]opAuctionBuyOffer" in raw or b"]opAuctionSell" in raw))
+
+
+def anlik_satir(line):
+    m = _RE_EVNAME.search(line)
+    if not m:
+        return
+    p, ts = _params(line), _log_ts(line)
+    if m.group(1) != "evUpdateMoney":
+        s = {to_int(v) for k, v in p.items() if k < 250 and re.fullmatch(r"\d+", str(v))}
+        with db_lock:
+            for oid in s:
+                r = conn.execute("SELECT item, quality, location, price, amount, type FROM orders WHERE id=?", (oid,)).fetchone() if oid > 1000 else None
+                alis = m.group(1) == ANLIK_ALIS
+                if r and r[5] == ("offer" if alis else "request"):
+                    ANLIK["bekle"].append((ts, oid, alis, r, sorted(a for a in s if a != oid and 0 < a <= max(1, r[4])) or [1]))
+        return
+    if COMBAT["me_id"] is None or p.get(0) != COMBAT["me_id"]:
+        return
+    v = _num(p.get(1), None)
+    if v is None:
+        return
+    v, eski = v / 10000.0, ANLIK["para"]
+    ANLIK["para"] = v
+    ANLIK["bekle"] = [b for b in ANLIK["bekle"] if abs(ts - b[0]) <= ANLIK_SURE]
+    if eski is None:
+        return
+    for b in ANLIK["bekle"]:
+        _, oid, alis, r, adetler = b
+        for a in adetler:
+            for carpan in ((-1.0,) if alis else (0.96, 0.92)):
+                if abs((v - eski) - a * r[3] * carpan) <= max(1.0, a * 0.5):
+                    ANLIK["bekle"].remove(b)
+                    kim = -int(hashlib.md5(("%s|%s|%s" % (ts, oid, a)).encode()).hexdigest()[:14], 16)
+                    with db_lock:
+                        conn.execute("""INSERT OR IGNORE INTO ledger(mail_id, ts, kind, item, quality, location, amount, price, note)
+                            VALUES(?,?,?,?,?,?,?,?,?)""", (kim, ts, "buy" if alis else "sell", r[0], r[1], r[2], a, r[3], "anında"))
+                        conn.commit()
+                    return
 
 
 # ---------------------------------------------------------------- savas: DPS, iyilestirme, fame, loot (client gunlugunden)
@@ -2543,6 +2607,12 @@ def karakter_satir(line):
         p = _params(line)
         if p.get(2) and p.get(28):   # 28 = focus tavanı, 30 = saniyede dolan (premium yoksa gelmez)
             _krk(p[2])["dolum"] = [_num(p.get(28), 30000), _num(p.get(30), 0.0)]
+        if p.get(2):                 # 27 = şimdiki focus, 33 = eldeki silver (x10000); her bölge değişiminde gelir
+            k, ts = _krk(p[2]), _log_ts(line)
+            for ad2, v in (("focus", _num(p.get(27), None)), ("silver", _num(p.get(33), None))):
+                if v is not None and ts >= (k.get(ad2) or [0, 0])[1]:
+                    k[ad2] = [round(v / 10000) if ad2 == "silver" else round(v), ts]
+                    KRK["kirli"] = True
 
 
 KRK_KEYS = (b"]opAuctionGetMyOpenAuctions", b"]evFullAchievement", b"]evAchievementProgressInfo", b"]evCraftingFocusUpdate")
@@ -2566,6 +2636,8 @@ def api_karakter():
             x["ref"] = {f: [uz.get("CRAFT_REFINE_%s_T%d" % (f, t), 0) for t in range(4, 9)]
                         for f in ("ORE", "HIDE", "FIBER", "WOOD", "ROCK")}
             x["cook"] = {v: uz.get("FARM_COOK_" + n, 0) for n, v in COOK_AD.items()}
+            if "FARM_COOK" in uz:
+                x["cook"]["ana"] = uz["FARM_COOK"]
             g = {}
             for hat, bs in ACH["gear"].items():
                 fce = sum(uz.get(a, 0) * v for a, v in bs)
@@ -2578,6 +2650,10 @@ def api_karakter():
             f, ts = k["focus"]
             tavan, hiz = k.get("dolum") or [30000, 0.0]
             x["focus"] = {"v": f, "ts": ts, "simdi": int(max(f, min(tavan, f + max(0, now - ts) * hiz))), "tavan": int(tavan)}
+        if k.get("env"):
+            x["env"] = k["env"]
+        if k.get("silver"):
+            x["silver"] = {"v": k["silver"][0], "ts": k["silver"][1]}
         ids = [i[0] for e in (k.get("emir") or {}).values() for y in e.values() for i in y["l"]]
         if k.get("emir"):
             with db_lock:
@@ -2592,6 +2668,376 @@ def api_karakter():
     return {"k": out, "ben": BEN.get("ad"), "now": now}
 
 
+# ---------------------------------------------------------------- banka: oyunda açılan kendi bankan ve guild sandığı
+# Oyun önce eşyaları (evNew…Item), sonra sekmenin içindekileri (evAttachItemContainer) yollar. evBankVaultInfo kendi bankan
+# (k: karakter -> yer), evGuildVaultInfo guild sandığı (g: yer). İkisi ayrı tutulur; loot sandığı gibi başka kutular kaydedilmez.
+# Bu bilgi yalnız bu bilgisayarda durur, guild sunucusuna gönderilmez.
+BANKA_PATH = os.path.join(BASE, "banka.json")
+BANKA = {"k": None, "g": {}, "ts": 0, "kirli": False, "esya": {}, "no": None, "acik": {}, "ada": {}, "guild": ""}
+banka_lock = threading.Lock()
+BANKA_KEYS = (b"]evNewSimpleItem - ", b"]evNewEquipmentItem - ", b"]evNewFurnitureItem - ", b"]evNewJournalItem - ",
+              b"]evBankVaultInfo - ", b"]evGuildVaultInfo - ", b"]evAttachItemContainer - ", b'opChangeCluster - 0:"@ISLAND@',
+              b"]evInventoryPutItem - ", b"]evInventoryDeleteItem - ", b"]opInventoryMove", b"]opInventoryDropAll - ")
+
+
+def banka_yukle():
+    if BANKA["k"] is None:
+        try:
+            with open(BANKA_PATH, encoding="utf-8") as f:
+                d = json.load(f)
+            BANKA["k"], BANKA["g"], BANKA["ts"] = dict(d["k"]), dict(d.get("g") or {}), int(d.get("ts") or 0)
+        except (OSError, ValueError, KeyError, TypeError):
+            BANKA["k"], BANKA["g"] = {}, {}
+
+
+def banka_kaydet():
+    with banka_lock:
+        if not BANKA["kirli"]:
+            return
+        try:
+            json_yaz(BANKA_PATH, {"k": BANKA["k"], "g": BANKA["g"], "ts": BANKA["ts"]}, ensure_ascii=False)
+            BANKA["kirli"] = False
+        except OSError as e:
+            log_error("banka", e)
+
+
+def _banka_degisti():
+    BANKA.update(kirli=True, ts=max(BANKA["ts"] + 1, int(time.time())))
+
+
+def banka_ilgili(raw):
+    return any(k in raw for k in BANKA_KEYS)
+
+
+def _hex(v):
+    """'[]byte(len=80) 9b4e…' -> '9b4e…'. Günlük tekrar eden baytı '00×99' diye kısaltır ve ardına ayraç koymaz
+    ('00×160b' = 16 sıfır + 0b); doğru bölünme toplam uzunluktan bulunur. Tek çözüm yoksa boş döner."""
+    m = re.match(r"\[\]byte\(len=(\d+)\) ([0-9a-f×]+)$", str(v or ""))
+    if not m:
+        return ""
+    n, sonuc = int(m.group(1)), []
+
+    def coz(x, bas):
+        if len(sonuc) > 1 or len(bas) > 2 * n:
+            return
+        a, isaret, b = x.partition("×")
+        if not isaret:
+            if len(bas) + len(a) == 2 * n:
+                sonuc.append(bas + a)
+            return
+        if len(a) < 2 or len(a) % 2:
+            return
+        for k in range(1, len(re.match(r"\d*", b).group(0)) + 1):
+            if int(b[:k]) <= n:
+                coz(b[k:], bas + a[:-2] + a[-2:] * int(b[:k]))
+    coz(m.group(2), "")
+    return sonuc[0] if len(sonuc) == 1 else ""
+
+
+def _banka_kutular(v, n):
+    """Sekmedeki dolu kutuların eşya numaraları. Liste yarım gelmişse None (eski kayıt bozulmasın)."""
+    if isinstance(v, list):
+        ids, top = [], 0
+        for x in v:
+            m = re.match(r"…?\((\d+)×(\d+)\)$", x)
+            if m:
+                k, no = int(m.group(1)), m.group(2)
+            elif x.isdigit():
+                k, no = 1, x
+            else:
+                return None
+            top += k
+            if no != "0":
+                ids.append(no)
+    else:
+        h = _hex(v)
+        top = len(h) // 2
+        ids = [str(int(h[i:i + 2], 16)) for i in range(0, len(h), 2) if h[i:i + 2] != "00"]
+    return ids if top and top == n else None
+
+
+def _banka_ac(p, line, guild):
+    """Banka penceresi açıldı: sekmelerin kimliklerini ve adlarını kaydet."""
+    if p.get(0) != BANKA["no"]:
+        BANKA["no"], BANKA["acik"] = p.get(0), {}
+    BANKA["acik"] = {g: b for g, b in BANKA["acik"].items() if b["guild"] != guild}
+    # kendi bankan: "bina@yer", guild sandığı: "guild@bina@yer"; yer "0006" ya da "@ISLAND@…"
+    x = str(p.get(1) or "").split("@", 2 if guild else 1)
+    yer = x[-1] if len(x) == (3 if guild else 2) else ""
+    h = _hex(p.get(2))
+    gs = [h[i:i + 32] for i in range(0, len(h), 32)]
+    x2 = re.search(r' 3:\[("(?:[^"\\]|\\.)*"(?: "(?:[^"\\]|\\.)*")*)\]', line)
+    adlar = [re.sub(r"\\(.)", r"\1", a) for a in re.findall(r'"((?:[^"\\]|\\.)*)"', x2.group(1))] if x2 else []
+    if not (COMBAT["me"] and yer and gs and len(adlar) == len(gs)):
+        return
+    ada = BANKA["ada"].get(yer) or {}
+    with banka_lock:
+        banka_yukle()
+        kap = BANKA["g"] if guild else BANKA["k"].setdefault(COMBAT["me"], {})
+        b = kap.setdefault(x[0] + "@" + yer if guild else yer, {})
+        eski = {s["g"]: s for s in b.get("sekme", [])}
+        yeni = dict(b, yer=yer, sekme=[dict(eski.get(g) or {"ts": 0, "l": []}, g=g, ad="" if a.startswith("@") else a.strip())
+                                       for g, a in zip(gs, adlar)])
+        if ada:
+            yeni.update(ada)
+        if guild:
+            yeni["guild"] = ada.get("sahip") or b.get("guild") or BANKA["guild"]
+        if yeni != b:
+            b.clear()
+            b.update(yeni)
+            _banka_degisti()
+        for g in gs:
+            BANKA["acik"][g] = {"guild": guild, "b": b}
+
+
+def _envanter(p, ts):
+    """opJoin: 54 = envanterin kimliği, 55 = 48 gözdeki eşya numaraları; eşyalar hemen önceki evNew… satırlarındadır.
+    Her bölge değişiminde tam gelir. Bilinmeyen eşya varsa eski kayıt korunur."""
+    ad, ids = p.get(2), _banka_kutular(p.get(55), 48)
+    BANKA["env"] = None
+    if not ad or ids is None or any(i not in BANKA["esya"] for i in ids):
+        return
+    BANKA["env"] = (ad, _hex(p.get(54)), set(ids))
+    k = _krk(ad)
+    if ts < (k.get("env") or {}).get("ts", 0):
+        return
+    top = {}
+    for i in ids:
+        e = BANKA["esya"][i]
+        o = top.setdefault((e[0], e[1]), [e[0], e[1], 0])
+        o[2] += e[2]
+    k["env"] = {"ts": ts, "l": list(top.values()), "deg": 0}
+    KRK["kirli"] = True
+
+
+def _envanter_deg(ad, p, line):
+    """Envantere bir şey girdi ya da çıktı: içindekiler bir sonraki bölge değişimine kadar kesin değildir."""
+    e = BANKA.get("env")
+    if not e or not e[1]:
+        return
+    if (p.get(0) in e[2]) if ad == "evInventoryDeleteItem" else (e[1] in line):
+        k = _krk(e[0]).get("env")
+        ts = _log_ts(line)
+        if k and ts >= k["ts"] and k.get("deg", 0) < ts:
+            k["deg"] = ts
+            KRK["kirli"] = True
+
+
+def banka_satir(line):
+    m = _RE_EVNAME.search(line)
+    if not m:
+        return
+    ad, p = m.group(1), _params(line)
+    if ad == "opChangeCluster":          # adanın türü ve sahibi yalnız burada yazıyor
+        if "OperationResponse" in line and str(p.get(1) or "").startswith("ISLAND-"):
+            BANKA["ada"][p[0]] = {"tur": "guild" if p[1].startswith("ISLAND-GUILD") else "ada", "sahip": str(p.get(2) or "")}
+    elif ad.startswith(("evInventory", "opInventory")):
+        _envanter_deg(ad, p, line)
+    elif ad == "opJoin":                 # eşya numaraları her bölgede yeniden verilir
+        _envanter(p, _log_ts(line))
+        BANKA["esya"], BANKA["no"], BANKA["acik"] = {}, None, {}
+        BANKA["guild"] = str(p.get(58) or "")
+        if str(p.get(8) or "").startswith("@ISLAND@"):   # 81 = adanın bağlı olduğu şehir
+            sehir = loc_name(str(p.get(81) or "").rpartition("@")[2])
+            if sehir in CLUSTER_CITY.values():
+                BANKA["ada"].setdefault(p[8], {})["sehir"] = sehir
+    elif ad.startswith("evNew"):
+        i = to_int(p.get(1))
+        BANKA["esya"][str(p.get(0))] = [ITEM_INDEX.get(i) or "ITEM_%d" % i, to_int(p.get(7), 1) if ad == "evNewEquipmentItem" else 1,
+                                        max(1, to_int(p.get(2), 1)), int(_num(p.get(4), 0) // 10000)]
+    elif ad in ("evBankVaultInfo", "evGuildVaultInfo"):
+        _banka_ac(p, line, ad == "evGuildVaultInfo")
+    elif ad == "evAttachItemContainer":
+        g = _hex(p.get(2))
+        a = BANKA["acik"].get(g) if p.get(0) == BANKA["no"] else None
+        ids, ts = _banka_kutular(p.get(3), to_int(p.get(5))) if a else None, _log_ts(line)
+        if ids is None:
+            return
+        top, eksik = {}, 0
+        for i in ids:
+            e = BANKA["esya"].get(i)
+            if not e:
+                eksik += 1
+                continue
+            o = top.setdefault((e[0], e[1]), [e[0], e[1], 0, 0])
+            o[2] += e[2]
+            o[3] += e[2] * e[3]
+        with banka_lock:
+            for s in a["b"]["sekme"]:
+                if s["g"] == g and ts >= s["ts"]:
+                    yeni = dict(s, ts=ts, eksik=eksik, l=list(top.values()))
+                    if yeni != s:
+                        s.update(yeni)
+                        _banka_degisti()
+
+
+def _banka_yer(b):
+    """(görünen ad, fiyatlarda kullanılan şehir)"""
+    yer = b.get("yer") or ""
+    if yer.startswith("@ISLAND@"):
+        return "Guild adası" if b.get("tur") == "guild" else "Ada", b.get("sehir") or ""
+    if yer.upper().startswith("@HIDEOUT@"):
+        return "Hideout (%s)" % zone_name(loc_name(yer.split("@")[2])), ""
+    ad = loc_name(yer)
+    sehir = PORTAL_ASIL.get(ad, ad)
+    return zone_name(ad), sehir if sehir in CLUSTER_CITY.values() else ""
+
+
+def api_banka():
+    """[{id, tur: ben|guild, kim, yer, sehir, sekme: [{ad, ts, eksik, l: [[eşya, kalite, adet, oyundaki toplam değer]]}]}]"""
+    out = []
+    with banka_lock:
+        banka_yukle()
+        hepsi = [("ben", kim, kim + "|" + k, b) for kim, ys in BANKA["k"].items() for k, b in ys.items()]
+        hepsi += [("guild", b.get("guild") or "", "g|" + k, b) for k, b in BANKA["g"].items()]
+        for tur, kim, bid, b in hepsi:
+            ad, sehir = _banka_yer(b)
+            out.append({"id": bid, "tur": tur, "kim": kim, "yer": ad, "sehir": sehir, "sekme": [
+                {"ad": s["ad"], "ts": s["ts"], "eksik": s.get("eksik", 0), "l": [list(x) for x in s["l"]]} for s in b.get("sekme", [])]})
+    return out
+
+
+# ---------------------------------------------------------------- Loadout'u marketten alma ekranı: her eşyanın en ucuz satışı tek yanıtta
+LOADOUT = {"oku": {}, "istek": "", "son": None}
+LO_KEYS = (b"]opLoadoutRead - ", b"]opAuctionGetLoadoutOffers - ")
+_RE_LO_PARCA = re.compile(r'"((?:[^"\\]|\\.)*)"(…\(len=(\d+)\))?|[\[\]]')
+_RE_LO_EMIR = re.compile(rb'\{"Id":(\d+),"UnitPriceSilver":(\d+),"DistanceFee":\d+,"TotalPriceSilver":(\d+),"Amount":(\d+),"Tier":(\d+),"IsFinished":false,"AuctionType":"offer"')
+_RE_LO_ESYA = re.compile(rb'"ItemTypeId":"([A-Z0-9_]+(?:@\d)?)","ItemGroupTypeId":"[A-Z0-9_]+","EnchantmentLevel":(\d),"QualityLevel":(\d)')
+_LO_KACIS = {"a": 7, "b": 8, "f": 12, "n": 10, "r": 13, "t": 9, "v": 11, "\\": 92, '"': 34}
+_LO_KALITELI = re.compile(r"^T\d_(2H|MAIN|OFF|HEAD|ARMOR|SHOES|BAG|CAPE|CAPEITEM|MOUNT)")
+LO_PAZAR = {}
+for _k, _v in LOCATIONS.items():
+    if _v in CLUSTER_CITY.values():
+        LO_PAZAR.setdefault(_v, _k)
+
+
+def loadout_ilgili(raw):
+    return any(k in raw for k in LO_KEYS) or (b"UnitPriceSilver" in raw and b"]opPing - " in raw and b"OperationResponse" in raw)
+
+
+def _lo_bayt(t):
+    """Günlükteki tırnaklı yazının (Go %q) gerçek baytları."""
+    out, i = bytearray(), 0
+    while i < len(t):
+        if t[i] != "\\":
+            out += t[i].encode("utf-8")
+            i += 1
+            continue
+        e = t[i + 1]
+        if e in "xuU":
+            n = {"x": 2, "u": 4, "U": 8}[e]
+            x = int(t[i + 2:i + 2 + n], 16)
+            out += bytes([x]) if e == "x" else chr(x).encode("utf-8", "replace")
+            i += 2 + n
+        else:
+            out.append(_LO_KACIS.get(e, 63))
+            i += 2
+    return bytes(out)
+
+
+def _lo_say(n):
+    return bytes([n]) if n < 128 else bytes([n & 127 | 128, n >> 7])
+
+
+def loadout_coz(line, sira=None, bilgi=None):
+    """Yanıtı Data Client tanımıyor ve parçalıyor: parçalar arasında kaybolan bayt sonraki parçanın uzunluğu, köşeli bölümler
+    arasında kaybolan bayt da sonraki bölümün parça sayısıdır; ikisi de geri konur. 240 bayttan uzun parçanın sonu günlükte
+    kesiktir: o emrin eşyası, diğerleri loadout sırasıyla birebir uyuşuyorsa sıradan bulunur. Toplam = fiyat × adet tutmayan emir atılır.
+    O şehirde satılmayan eşya için oyun boş (G 00) gönderir; sayısı bilgi['yok'] olur."""
+    i = line.find(" 1:[[")
+    B = []                                     # bölümler: [(yazı, gerçek uzunluk, kesik mi)]
+    for m in _RE_LO_PARCA.finditer(line, i + 4 if i >= 0 else len(line)):
+        if m.group(0) == "[":
+            B.append([])
+        elif B and m.group(0) != "]":
+            try:
+                x = _lo_bayt(m.group(1))
+            except (ValueError, IndexError):
+                break
+            B[-1].append((x, int(m.group(3)) if m.group(2) else len(x), bool(m.group(2))))
+    if not B or not B[0]:
+        return []
+    buf = b""
+    for L in B[1:]:
+        buf += _lo_say(len(L))
+        for x, u, kesik in L:
+            buf += _lo_say(u) + x + (b"\xff" if kesik else b"")
+    P = buf.split(b'{"Id":')
+    ham, yer, bos = [B[0][0][0]] + [b'{"Id":' + x for x in P[1:]], [], 0
+    for q in range(len(ham)):                   # yer: emrin loadout'taki sırası (aradaki boşlar sayılarak)
+        yer.append(q + bos)
+        ara = P[0] if q == 0 else re.split(rb'"LocationId":null\}|\xff', P[q], maxsplit=1)[-1]
+        bos += len(re.match(rb"(?:G\x00)*", ara).group(0)) // 2
+    if bilgi is not None:
+        bilgi["yok"] = bos
+    out, yarim, uyumlu = [], [], bool(sira) and len(sira) == len(ham) + bos
+    for q, x in enumerate(ham):
+        m = _RE_LO_EMIR.match(x)
+        if not m:
+            continue
+        f, top, n, tier = (int(m.group(k)) for k in (2, 3, 4, 5))
+        if f <= 0 or n <= 0 or f * n != top:
+            continue
+        o = {"Id": int(m.group(1)), "UnitPriceSilver": f, "Amount": n, "AuctionType": "offer"}
+        e = _RE_LO_ESYA.search(x)
+        if not e:
+            yarim.append((q, tier, o))
+            continue
+        o["ItemTypeId"] = e.group(1).decode()
+        o["EnchantmentLevel"], o["QualityLevel"] = int(e.group(2)), int(e.group(3))
+        uyumlu = uyumlu and sira[yer[q]] == o["ItemTypeId"]
+        out.append(o)
+    for q, tier, o in yarim if uyumlu else []:
+        it = sira[yer[q]]
+        if it and not _LO_KALITELI.match(it) and (not re.match(r"T\d_", it) or it.startswith("T%d_" % tier)):
+            out.append({**o, "ItemTypeId": it, "QualityLevel": 1, "EnchantmentLevel": int(it.split("@")[1]) if "@" in it else 0})
+    return out
+
+
+def loadout_satir(line):
+    """Bozuk tek satır günlük okumasını durdurmasın."""
+    try:
+        _loadout_satir(line)
+    except (ValueError, IndexError, KeyError, TypeError) as e:
+        log_error("loadout", e)
+
+
+def _loadout_satir(line):
+    if "opLoadoutRead - " in line:
+        if "OperationResponse" in line:
+            p = _params(line)
+            esya = [x for x in (p.get(6) or [])] + [x for x in (p.get(15) or [])] if isinstance(p.get(6), list) else []
+            LOADOUT["oku"] = {p.get(1): (esya, list(bytes.fromhex(_hex(p.get(17)))))}
+        return
+    if "UnitPriceSilver" not in line:
+        if "OperationRequest" in line:
+            LOADOUT["istek"] = _params(line).get(2) or ""
+        return
+    ts = _log_ts(line)
+    if time.time() - ts > 120:       # açılışta eski günlük baştan okunur; eski fiyat yeni gibi yazılmasın
+        return
+    esya, adet = LOADOUT["oku"].get(LOADOUT["istek"]) or ([], [])
+    m = re.search(r" - 0:(\[\]byte\(len=\d+\) \S+) 1:", line)
+    yer = list(bytes.fromhex(_hex(m.group(1)))) if m else []
+    sira = [esya[i] for i in yer] if yer and max(yer) < len(esya) else None
+    bilgi = {}
+    L = [o for o in loadout_coz(line, sira, bilgi) if not esya or o["ItemTypeId"] in esya]
+    sehir = MAILSTAT.get("loc") or ""
+    sehir = re.sub(r"^Bank of | Market$", "", PORTAL_ASIL.get(sehir, sehir))
+    toplam = sum(1 for x in esya if x) or len(yer)
+    if not L or sehir not in LO_PAZAR:
+        LOADOUT["son"] = {"ts": ts, "n": 0, "toplam": toplam, "sehir": ""}
+        return
+    # Birden çok adet istenen eşyada gelen emir en ucuzu olmayabilir: o zaman yalnız emir yazılır, ucuz emirler gizlenmez
+    cok = {esya[10 + i] for i, n in enumerate(adet) if n != 1 and 10 + i < len(esya)}
+    for o in L:
+        o["LocationId"] = LO_PAZAR[sehir]
+    ingest_orders([o for o in L if o["ItemTypeId"] not in cok])
+    ingest_orders([o for o in L if o["ItemTypeId"] in cok], sayfa=False)
+    STATS["last_post"] = int(time.time())
+    LOADOUT["son"] = {"ts": ts, "n": len({o["ItemTypeId"] for o in L}), "toplam": toplam, "sehir": sehir, "yok": bilgi.get("yok", 0)}
+
+
 def mail_log_loop():
     pos, ino = 0, None
     load_item_index()
@@ -2603,6 +3049,12 @@ def mail_log_loop():
                     # Est. değerleri + parti (Kervan parti ortasında yeniden açılırsa üyeler kaybolmasın)
                     if b"EstimatedMarketValueUpdate" in raw or b"]evParty" in raw or b"]evNewCharacter" in raw or b"]opJoin - 0" in raw:
                         combat_line(raw.decode("utf-8", "replace"), False)
+                    if b"]opJoin - 0" in raw:
+                        karakter_satir(raw.decode("utf-8", "replace"))   # son focus ve silver
+                    if b"]opJoin - 0" in raw or banka_ilgili(raw):
+                        banka_satir(raw.decode("utf-8", "replace"))
+                    if b"MailInfos - 0" in raw or b"opReadMail - 0:" in raw:
+                        _mail_line(raw.decode("utf-8", "replace"))   # aynı posta ikinci kez yazılmaz
             _party_bayat()
     except Exception as e:
         log_error("est-eski", e)
@@ -2620,6 +3072,8 @@ def mail_log_loop():
                     cut = data.rfind(b"\n")
                     if cut >= 0:
                         for raw in data[:cut].split(b"\n"):
+                            if anlik_ilgili(raw):
+                                anlik_satir(raw.decode("utf-8", "replace"))
                             if b"MailInfos - 0" in raw or b"opReadMail - 0:" in raw:
                                 _mail_line(raw.decode("utf-8", "replace"))
                             elif b"Starting Albion Data Client, version:" in raw:
@@ -2640,12 +3094,17 @@ def mail_log_loop():
                                     MAILSTAT["dustu_ts"] = int(time.time())
                             elif b"not yet been set" in raw:
                                 MAILSTAT["noloc_ts"] = int(time.time())
+                            elif banka_ilgili(raw):
+                                banka_satir(raw.decode("utf-8", "replace"))
+                            elif loadout_ilgili(raw):
+                                loadout_satir(raw.decode("utf-8", "replace"))
                             elif krk_ilgili(raw):
                                 karakter_satir(raw.decode("utf-8", "replace"))
                             elif any(k in raw for k in COMBAT_KEYS):
                                 line = raw.decode("utf-8", "replace")
                                 if b"]opJoin - 0" in raw:
                                     karakter_satir(line)
+                                    banka_satir(line)
                                 combat_line(line, not first)
                                 if b"]opJoin - 0" in raw:
                                     _uz_isle()
@@ -2656,6 +3115,7 @@ def mail_log_loop():
                             _party_bayat()
                 _uz_isle()
                 krk_kaydet()
+                banka_kaydet()
                 MAILSTAT["pos"] = pos
                 MAILSTAT["log_ts"] = int(st.st_mtime)
             first = False
@@ -2693,12 +3153,14 @@ def api_ledger(qs):
     with db_lock:
         rows = conn.execute("""SELECT id, ts, kind, item, quality, location, amount, price, note FROM ledger
             WHERE ts>=? ORDER BY ts DESC""", (int(time.time() - days * 86400),)).fetchall()
+        kapali = conn.execute("""SELECT ts, typ FROM posta WHERE ts>=? AND id NOT IN
+            (SELECT mail_id FROM ledger WHERE mail_id IS NOT NULL) ORDER BY ts""", (int(time.time() - days * 86400),)).fetchall()
     out = []
     for r in rows:
         d = dict(zip(["id", "ts", "kind", "item", "q", "loc", "amount", "price", "note"], r))
         d.update(item_meta(d["item"]))
         out.append(d)
-    return {"rows": out}
+    return {"rows": out, "acilmamis": [[t, "buy" if "BUYORDER" in y else "sell"] for t, y in kapali]}
 
 
 def ledger_post(path, body):
@@ -2719,9 +3181,11 @@ def ledger_post(path, body):
 def stok_get():
     try:
         with open(STOK_PATH, encoding="utf-8") as f:
-            return json.load(f)
+            d = json.load(f)
+        d = d if isinstance(d, dict) else {"rows": []}
     except (OSError, ValueError):
-        return {"rows": []}
+        d = {"rows": []}
+    return dict(d, banka=api_banka(), banka_ts=BANKA["ts"])
 
 
 def stok_post(body):
@@ -3206,7 +3670,7 @@ def api_status():
     return {"orders": n_orders, "items": n_items, "price_log": n_log, "histories": n_hist,
             "captures": list(CAPTURES), "raw": list(RAW_LAST), "names": len(ITEM_NAMES),
             "divisor": PRICE_DIVISOR, "db": DB_PATH, "now": int(time.time()), "bandit": BANDIT, **STATS,
-            "kervan": KERVAN_VER, "upd": {k: v for k, v in UPD.items() if k != "files"},
+            "kervan": KERVAN_VER, "banka_ts": BANKA["ts"], "loadout": LOADOUT["son"], "upd": {k: v for k, v in UPD.items() if k != "files"},
             "ben": {k: BEN.get(k) for k in ("ad", "guild", "ittifak")}}
 
 

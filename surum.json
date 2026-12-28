@@ -1,14 +1,14 @@
 {
- "surum": "1.39",
- "notlar": "Content'e elle kişi ekleme (content'i kuran ve yöneticiler), büyük build penceresi, yoklama listesi, Discord botu kartı. Enchant kârı, emirlerin tahmini dolma süresi ve hideout üretimi. Comp maliyeti ve sabit regear fiyatları. Telefona uygun düzen. Güncelledikten sonra saatin yanındaki Kervan simgesine sağ tıklayıp Çıkış de, sonra Kervan'ı yeniden aç.",
+ "surum": "1.40",
+ "notlar": "Yeni: Refine, Yemek ve Fish Sauce hesaplayıcıları (en kârlı ürün, tane başı maliyet, en fazla alış fiyatı). Banka ve guild bankası kendiliğinden okunur, envanterden doldurma. En iyi 3 iş, gerçek kazanç, alışveriş ve taşıma listesi. Loadout ekranından hızlı fiyat. Yemek focus hesabı düzeltildi. Güncelledikten sonra saatin yanındaki Kervan simgesine sağ tıklayıp Çıkış de, sonra Kervan'ı yeniden aç ve oyunda bir kez bölge değiştir.",
  "dosyalar": {
   "arayuz.html": {
    "url": "arayuz.html",
-   "sha256": "ed90529e0248ad7da5791e3df63c4551a3619c5cec32a77293b6e7507ba2bef5"
+   "sha256": "ea073c518cb49351d725e73c1216cc02c25f87ab3443c2d69fba8da8ea32e04a"
   },
   "albion_market.py": {
    "url": "albion_market.py",
-   "sha256": "dbde87794380c10d1f21fdc780c00b529a76ce3a2035c3ff985f64ac546bc235"
+   "sha256": "57733a86b9c9d0ece5895f64e80ece4678adefc96be41e153f79d0515a2ac237"
   },
   "kervan_baslat.pyw": {
    "url": "kervan_baslat.pyw",
