@@ -1,14 +1,14 @@
 {
- "surum": "1.40",
- "notlar": "Yeni: Refine, Yemek ve Fish Sauce hesaplayıcıları (en kârlı ürün, tane başı maliyet, en fazla alış fiyatı). Banka ve guild bankası kendiliğinden okunur, envanterden doldurma. En iyi 3 iş, gerçek kazanç, alışveriş ve taşıma listesi. Loadout ekranından hızlı fiyat. Yemek focus hesabı düzeltildi. Güncelledikten sonra saatin yanındaki Kervan simgesine sağ tıklayıp Çıkış de, sonra Kervan'ı yeniden aç ve oyunda bir kez bölge değiştir.",
+ "surum": "1.41",
+ "notlar": "Yeni: Fish Sauce, Refine ve Yemek sayfalarında hangi bankada ne kadar malın olduğu, şehir ve karakter seçimi, guild bankalarını sayma seçeneği. Stok sayfasında sekmeleri tek tek gizleme. 1.40 ile gelenler: Refine, Yemek ve Fish Sauce hesaplayıcıları, banka ve envanterin okunması, en iyi 3 iş, alışveriş listesi. Güncelledikten sonra saatin yanındaki Kervan simgesine sağ tıklayıp Çıkış de, sonra Kervan'ı yeniden aç ve oyunda bir kez bölge değiştir.",
  "dosyalar": {
   "arayuz.html": {
    "url": "arayuz.html",
-   "sha256": "ea073c518cb49351d725e73c1216cc02c25f87ab3443c2d69fba8da8ea32e04a"
+   "sha256": "0f4ec4ee58627e4f1816e3f7f0df53e93ef2d5729300d0239ef5df69787c4ead"
   },
   "albion_market.py": {
    "url": "albion_market.py",
-   "sha256": "57733a86b9c9d0ece5895f64e80ece4678adefc96be41e153f79d0515a2ac237"
+   "sha256": "8c184a9f9e23468e6a052a0e6064133d66213cc22f42b087e2811cc94b657124"
   },
   "kervan_baslat.pyw": {
    "url": "kervan_baslat.pyw",
