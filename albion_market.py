@@ -34,7 +34,7 @@ import hashlib
 import html
 import shutil
 
-KERVAN_VER = "1.41"
+KERVAN_VER = "1.42"
 
 # ---------------------------------------------------------------- ayarlar
 PORT = 8090
@@ -47,7 +47,7 @@ ITEMS_PATH = os.path.join(BASE, "items.txt")
 ITEMS_URL = "https://raw.githubusercontent.com/ao-data/ao-bin-dumps/master/formatted/items.txt"
 DUMPS = "https://raw.githubusercontent.com/ao-data/ao-bin-dumps/master/"
 ITEMDATA_URL = DUMPS + "items.json"
-ITEMDATA_PATH = os.path.join(BASE, "esya_verisi_v6.json")
+ITEMDATA_PATH = os.path.join(BASE, "esya_verisi_v7.json")
 RAW_DIR = os.path.join(BASE, "oyun_verisi")
 BACKUP_DIR = os.path.join(BASE, "yedek")
 CLUSTER_CITY = {"0000": "Thetford", "1000": "Lymhurst", "2000": "Bridgewatch", "3004": "Martlock",
@@ -396,12 +396,13 @@ def _mid(name, ench):
 _TRADE_TOKEN = re.compile(r"^T1_FACTION_[A-Z]+_TOKEN_1$")  # sehir kalpleri: markette alinip satilir
 
 
-def _recipe(reqs):
-    """Jetonsuz ilk tarif; yoksa sadece markette satilan sehir kalbi iceren tarif.
+def _recipe(reqs, food=False):
+    """Jetonsuz ilk tarif; yoksa sadece markette satilan sehir kalbi (yemekte Avalon enerjisi) iceren tarif.
     {'a': adet, 'f': focus, 's': silver, 'in': [[id, adet, geri_donmez], ...]}"""
     reqs = _arr(reqs)
     ok = lambda r, allow: _arr(r.get("craftresource")) and all(
-        "TOKEN" not in x.get("@uniquename", "") or (allow and _TRADE_TOKEN.match(x.get("@uniquename", "")))
+        "TOKEN" not in x.get("@uniquename", "") or (allow and (_TRADE_TOKEN.match(x.get("@uniquename", ""))
+                                                                 or (food and x.get("@uniquename") == "QUESTITEM_TOKEN_AVALON")))
         for x in _arr(r.get("craftresource")))
     pick = [r for r in reqs if ok(r, False)] or [r for r in reqs if ok(r, True)]
     for r in pick[:1]:
@@ -447,7 +448,7 @@ def build_itemdata(raw, loot=None, mods=None, formatted=None):
                 d["jf"] = float(it["@destinyandjournalcraftfamefactor"])
             if it.get("@nutrition"):
                 d["nu"] = float(it["@nutrition"])
-            rc = _recipe(it.get("craftingrequirements"))
+            rc = _recipe(it.get("craftingrequirements"), cat == "food")
             if rc:
                 d["f"] = rc["f"]
                 d["r"] = rc
@@ -457,7 +458,7 @@ def build_itemdata(raw, loot=None, mods=None, formatted=None):
                 if lvl <= 0:
                     continue
                 e = {k: v for k, v in d.items() if k not in ("r", "f")}
-                rc = _recipe(en.get("craftingrequirements"))
+                rc = _recipe(en.get("craftingrequirements"), cat == "food")
                 if rc:
                     e["f"] = rc["f"]
                     e["r"] = rc
