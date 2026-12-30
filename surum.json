@@ -1,14 +1,14 @@
 {
- "surum": "1.42",
- "notlar": "Yeni: Avalon omlet, stew ve sandviç eklendi, her yemeğin bütün tier'ları resimli seçiliyor. Refine, Yemek ve Fish Sauce sayfaları sadeleşti. Düzeltmeler: ayarların silinebilmesi, uçuk ilanların sahte kâr göstermesi, Black Market, Opportunities ve Transport'ta 0 görünen adetler, telefonda taşan menü, yarım kalan İngilizce yazılar. Güncelledikten sonra saatin yanındaki Kervan simgesine sağ tıklayıp Çıkış de, sonra Kervan'ı yeniden aç ve oyunda bir kez bölge değiştir.",
+ "surum": "1.43",
+ "notlar": "Düzeltme: Refine ve Yemek hesaplayıcılarında \"en fazla\" fiyatı artık doğru; seçtiğin ürüne ve adede göre hesaplanıyor, malzemelerin hepsini o fiyatlara alırsan başa baş kalırsın. 1.42 ile gelenler: Avalon yemekleri, sade Refine, Yemek ve Fish Sauce sayfaları, ayarların silinebilmesi ve sahte kâr düzeltmeleri. Güncelledikten sonra saatin yanındaki Kervan simgesine sağ tıklayıp Çıkış de, sonra Kervan'ı yeniden aç ve oyunda bir kez bölge değiştir.",
  "dosyalar": {
   "arayuz.html": {
    "url": "arayuz.html",
-   "sha256": "33feb7f2044d86ae38269cf0f5d9a2ee51c47e7a36162c759c7aa558a6cc185b"
+   "sha256": "1b7bc21ae24ed5db699f2c5f3cd2d3df272644ae34a126b1d6b43436c2235d4e"
   },
   "albion_market.py": {
    "url": "albion_market.py",
-   "sha256": "286455550fce5d3ae999913806db0bdad91f14a0b401573140ed6cd7ec592249"
+   "sha256": "caebb8ca5e589ac264c8c2912777d0e9380af45fbcc84882a5af25dc6196c370"
   },
   "kervan_baslat.pyw": {
    "url": "kervan_baslat.pyw",
